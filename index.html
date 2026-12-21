@@ -635,8 +635,8 @@ const VIEWS = {
   } }],
   m: [
     { name: 'เรท', make() { const n = num('rateM'), p = mPromo(), day = thaiIso(iso(new Date())); return { need: n ? '' : 'ใส่เรท M ก่อน',
-      card: { title: 'เรท M วันนี้', sub: day, promo: p, big: ['1 M', nice(n), 'บาท'], note: 'ต้องการกี่ M แจ้งจำนวนได้เลยครับ' },
-      text: '💎 เรท M วันนี้ (' + day + ')\n1 M = ' + nice(n) + ' บาท\n' + (p ? '\n🎁 ' + p.name + '\n' + p.lines.join('\n') + '\n' + (val('mpEnd') ? 'ถึงวันที่ ' + thaiIso(val('mpEnd')) + '\n' : '') : '') + '\nต้องการกี่ M แจ้งจำนวนได้เลยครับ' }; } },
+      card: { title: 'ขาย M วันนี้', sub: day, promo: p, big: ['ขาย M ละ', nice(n), 'บาท'], note: 'ต้องการกี่ M แจ้งจำนวนได้เลยครับ' },
+      text: '💎 ขาย M ละ ' + nice(n) + ' บาท\nราคาวันที่ ' + day + '\n' + (p ? '\n🎁 ' + p.name + '\n' + p.lines.join('\n') + '\n' + (val('mpEnd') ? 'ถึงวันที่ ' + thaiIso(val('mpEnd')) + '\n' : '') : '') + '\nต้องการกี่ M แจ้งจำนวนได้เลยครับ' }; } },
     { name: 'ราคา', make() { const t = T.m(); return { need: t.net ? '' : 'ใส่จำนวน M ก่อน',
       card: { title: 'แปลง M เป็นบาท', rows: [who('mCustomer'), ['จำนวน', nice(t.m, 3) + ' M'], ['เรท', nice(num('rateM')) + ' บาท/M'], ['เทียบเป็น', fmt(t.cash, 0) + ' Cash'], ...mBill(t)], total: ['ราคา', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
       text: '💎 แปลงเงิน M เป็นบาท\n' + LINE + '\n' + whoText('mCustomer') + 'จำนวน: ' + nice(t.m, 3) + ' M\nเรท: ' + nice(num('rateM')) + ' บาท/M\nเทียบเป็น: ' + fmt(t.cash, 0) + ' Cash\n' + mBillText(t) + LINE + '\n💵 ราคา ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
@@ -787,7 +787,7 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     if (unit) { y += 44; t(unit, W - PAD, y + 194, F(400, 32), C.mute, 'right'); }
   };
   if (c.big) {                                    // เรทตัวใหญ่
-    box(PAD, y, W - PAD * 2, 400, 20, C.panel); t(c.big[0] + ' =', W / 2, y + 92, F(600, 60, 1), C.text, 'center');
+    box(PAD, y, W - PAD * 2, 400, 20, C.panel); t(c.big[0], W / 2, y + 96, F(600, 72, 1), C.text, 'center');
     let fs = 230; x.font = F(600, fs, 1); while (fs > 90 && x.measureText(c.big[1]).width > W - PAD * 2 - 80) { fs -= 6; x.font = F(600, fs, 1); }
     t(c.big[1], W / 2, y + 288, F(600, fs, 1), C.yel, 'center'); t(c.big[2], W / 2, y + 362, F(600, 56, 1), C.text, 'center'); y += 400;
   }
