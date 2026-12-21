@@ -861,19 +861,22 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     }
     y -= 20;
   }
-  if (c.working) {                                // กำลังทำงาน: เฟืองขบกันและแถบวิ่ง
-    const h = 400, BW = W - PAD * 2, gx = PAD + 178, gy = y + 172, r1 = 90, r2 = 60, th = .62, d = r1 + r2 + 5, bx = gx + Math.cos(th) * d, by = gy + Math.sin(th) * d;
-    box(PAD, y, BW, h, 20, C.panel);
-    x.save(); const g = x.createRadialGradient(gx + 40, gy + 30, 20, gx + 40, gy + 30, 260); g.addColorStop(0, `rgba(${C.foot},.75)`); g.addColorStop(1, `rgba(${C.foot},0)`); x.beginPath(); x.roundRect(PAD, y, BW, h, 20); x.clip(); x.fillStyle = g; x.fillRect(PAD, y, 520, h); x.restore();
-    gear(x, gx, gy, r1, 12, th, C.yel, C.panel); gear(x, bx, by, r2, 8, th + Math.PI + Math.PI / 8, C.text, C.panel);
-    spin(x, gx, gy, r1 + 38, -2.75, -1.25, C.yel); spin(x, bx, by, r2 + 34, 1.75, .1, C.text);
-    const tx = PAD + 420, tw = BW - 420 - 36;
-    x.save(); x.fillStyle = '#ff4b3e'; x.shadowColor = '#ff4b3e'; x.shadowBlur = 26; x.beginPath(); x.arc(tx + 15, y + 106, 15, 0, 7); x.fill(); x.restore();
-    t('กำลังทำงาน', tx + 48, y + 128, F(600, 72, 1), C.text);
-    let fs = 44; x.font = F(500, fs); while (fs > 28 && x.measureText(c.working).width > tw) { fs -= 2; x.font = F(500, fs); } t(c.working, tx, y + 200, F(500, fs), C.mute, 'left');
-    const px = tx, py = y + 250, pw = tw, ph = 44; x.save(); x.beginPath(); x.roundRect(px, py, pw, ph, 22); x.clip(); x.fillStyle = C.bg; x.fillRect(px, py, pw, ph);
-    x.fillStyle = C.yel; for (let i = -1; i < 14; i++) { const l = px + i * 46; x.globalAlpha = Math.min(1, .25 + Math.max(0, i) * .075); x.beginPath(); x.moveTo(l, py + ph); x.lineTo(l + 26, py); x.lineTo(l + 52, py); x.lineTo(l + 26, py + ph); x.closePath(); x.fill(); } x.restore();
-    t('กำลังทำให้ในไอดีของคุณ', tx, y + 346, F(400, 36), C.mute);
+  if (c.working) {                                // กำลังทำงาน: ป้ายเตือนเหลืองดำ มีเฟืองขบกัน
+    const h = 470, band = 50, BW = W - PAD * 2, INK = '#17120a', SIGN = '#ffb71f', gx = PAD + 184, gy = y + 204, r1 = 90, r2 = 60, th = .62, d = r1 + r2 + 5, bx = gx + Math.cos(th) * d, by = gy + Math.sin(th) * d;
+    x.save(); x.beginPath(); x.roundRect(PAD, y, BW, h, 20); x.clip();
+    const g = x.createLinearGradient(0, y, 0, y + h); g.addColorStop(0, '#ffc93a'); g.addColorStop(1, '#ffa51a'); x.fillStyle = g; x.fillRect(PAD, y, BW, h);
+    for (const by0 of [y, y + h - band]) {
+      x.fillStyle = INK; x.fillRect(PAD, by0, BW, band); x.fillStyle = SIGN;
+      for (let l = PAD - 60; l < PAD + BW; l += 78) { x.beginPath(); x.moveTo(l, by0 + band); x.lineTo(l + band, by0); x.lineTo(l + band + 39, by0); x.lineTo(l + 39, by0 + band); x.closePath(); x.fill(); }
+    }
+    x.restore();
+    gear(x, gx, gy, r1, 12, th, INK, '#ffbd2c'); gear(x, bx, by, r2, 8, th + Math.PI + Math.PI / 8, '#7a4300', '#ffb224');
+    spin(x, gx, gy, r1 + 34, -2.75, -1.25, INK); spin(x, bx, by, r2 + 32, 1.75, .1, '#7a4300');
+    const tx = PAD + 424;
+    t('กำลังทำงาน', tx, y + 206, F(600, 92, 1), INK);
+    t(c.working, tx, y + 286, F(600, 54, 1), INK);
+    x.fillStyle = '#d3200f'; x.beginPath(); x.arc(tx + 13, y + 344, 13, 0, 7); x.fill();
+    t('กำลังทำให้ในไอดีของคุณ', tx + 40, y + 358, F(500, 40), '#4a2c00');
     y += h + 20;
   }
   if (c.compare) {
