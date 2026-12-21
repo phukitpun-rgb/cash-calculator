@@ -689,7 +689,7 @@ const VIEWS = {
       card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who('jCustomer'), ['งาน', jType], ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], ['วันที่', thaiDate()], ['คาดว่าเสร็จ', endTime() && endTime() + ' น.'], freeRow(t)], total: ['เข้าไอดีเวลา', val('jStart') || '--:--', 'น.'], note: 'ตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' },
       text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText('jCustomer') + 'ยอด: ' + baht(t.net) + ' บาท\nวันที่: ' + thaiDate() + '\n⏰ เข้าไอดีเวลา ' + val('jStart') + ' น.\nคาดว่าเสร็จ ' + endTime() + ' น. (' + hoursText() + ')\n' + freeText(t) + '\nตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' }; } },
     { name: 'เริ่มงาน', make() { return { need: !val('jStart') ? 'ใส่เวลาเริ่มก่อน' : val('jYt') ? '' : 'ใส่ลิงก์ YouTube ก่อน', textFirst: true,
-      card: { title: 'เริ่มงานแล้ว', rows: [who('jCustomer'), ['งาน', jType], ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
+      card: { title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
       text: '🔴 เริ่มงานแล้วครับ\n' + whoText('jCustomer') + 'งาน: ' + jType + '\nคาดว่าเสร็จประมาณ ' + endTime() + ' น.\n\nดูสดได้ที่\n' + val('jYt') }; } },
     { name: 'ส่งงาน', make() {
       const a = val('jLvBefore'), b = val('jLvAfter'), ea = val('jExpBefore'), eb = val('jExpAfter'), up = Number(b) - Number(a), no = val('jNo');
@@ -782,6 +782,19 @@ function header(x, t) {              // หัวบิล: แสงแดง �
   t('วิ่งเควส · กด Cash · ขาย M', l + 4, 254, F(500, 41), C.tag);
   return 470;
 }
+function gear(x, cx, cy, r, n, rot, col, hole) {   // เฟือง: r คือรัศมีที่ฟันขบกัน n คือจำนวนฟัน
+  const m = 2 * r / n, out = r + m * .9, inn = r - m * 1.05, p = Math.PI * 2 / n;
+  x.beginPath();
+  for (let i = 0; i < n; i++) { const a = rot + i * p; [[inn, -.30], [out, -.16], [out, .16], [inn, .30]].forEach(([d, k]) => x.lineTo(cx + Math.cos(a + k * p) * d, cy + Math.sin(a + k * p) * d)); }
+  x.closePath(); x.fillStyle = col; x.fill();
+  x.fillStyle = hole; for (let i = 0; i < 5; i++) { const a = rot + (i + .5) * Math.PI * .4; x.beginPath(); x.arc(cx + Math.cos(a) * r * .52, cy + Math.sin(a) * r * .52, r * .15, 0, 7); x.fill(); }
+  x.beginPath(); x.arc(cx, cy, r * .2, 0, 7); x.fill();
+}
+function spin(x, cx, cy, r, from, to, col) {       // เส้นโค้งมีหัวลูกศร บอกทิศที่หมุน
+  const d = Math.sign(to - from), ex = cx + Math.cos(to) * r, ey = cy + Math.sin(to) * r, a = to + d * Math.PI / 2;
+  x.strokeStyle = x.fillStyle = col; x.lineWidth = 8; x.lineCap = 'round'; x.beginPath(); x.arc(cx, cy, r, from, to, d < 0); x.stroke();
+  x.beginPath(); x.moveTo(ex + Math.cos(a) * 26, ey + Math.sin(a) * 26); x.lineTo(ex + Math.cos(to) * 17, ey + Math.sin(to) * 17); x.lineTo(ex - Math.cos(to) * 17, ey - Math.sin(to) * 17); x.closePath(); x.fill();
+}
 function paint(x, c, H) {          // คืนความสูงที่ใช้จริง; เรียกครั้งแรกเพื่อวัด ครั้งที่สองเพื่อวาด
   const t = (s, px, y, font, col, al = 'left') => { x.font = font; x.fillStyle = col; x.textAlign = al; x.fillText(s, px, y); };
   const box = (l, top, w, h, r, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(l, top, w, h, r); x.fill(); };
@@ -847,6 +860,21 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
       y += 58;
     }
     y -= 20;
+  }
+  if (c.working) {                                // กำลังทำงาน: เฟืองขบกันและแถบวิ่ง
+    const h = 400, BW = W - PAD * 2, gx = PAD + 178, gy = y + 172, r1 = 90, r2 = 60, th = .62, d = r1 + r2 + 5, bx = gx + Math.cos(th) * d, by = gy + Math.sin(th) * d;
+    box(PAD, y, BW, h, 20, C.panel);
+    x.save(); const g = x.createRadialGradient(gx + 40, gy + 30, 20, gx + 40, gy + 30, 260); g.addColorStop(0, `rgba(${C.foot},.75)`); g.addColorStop(1, `rgba(${C.foot},0)`); x.beginPath(); x.roundRect(PAD, y, BW, h, 20); x.clip(); x.fillStyle = g; x.fillRect(PAD, y, 520, h); x.restore();
+    gear(x, gx, gy, r1, 12, th, C.yel, C.panel); gear(x, bx, by, r2, 8, th + Math.PI + Math.PI / 8, C.text, C.panel);
+    spin(x, gx, gy, r1 + 38, -2.75, -1.25, C.yel); spin(x, bx, by, r2 + 34, 1.75, .1, C.text);
+    const tx = PAD + 420, tw = BW - 420 - 36;
+    x.save(); x.fillStyle = '#ff4b3e'; x.shadowColor = '#ff4b3e'; x.shadowBlur = 26; x.beginPath(); x.arc(tx + 15, y + 106, 15, 0, 7); x.fill(); x.restore();
+    t('กำลังทำงาน', tx + 48, y + 128, F(600, 72, 1), C.text);
+    let fs = 44; x.font = F(500, fs); while (fs > 28 && x.measureText(c.working).width > tw) { fs -= 2; x.font = F(500, fs); } t(c.working, tx, y + 200, F(500, fs), C.mute, 'left');
+    const px = tx, py = y + 250, pw = tw, ph = 44; x.save(); x.beginPath(); x.roundRect(px, py, pw, ph, 22); x.clip(); x.fillStyle = C.bg; x.fillRect(px, py, pw, ph);
+    x.fillStyle = C.yel; for (let i = -1; i < 14; i++) { const l = px + i * 46; x.globalAlpha = Math.min(1, .25 + Math.max(0, i) * .075); x.beginPath(); x.moveTo(l, py + ph); x.lineTo(l + 26, py); x.lineTo(l + 52, py); x.lineTo(l + 26, py + ph); x.closePath(); x.fill(); } x.restore();
+    t('กำลังทำให้ในไอดีของคุณ', tx, y + 346, F(400, 36), C.mute);
+    y += h + 20;
   }
   if (c.compare) {
     const k = c.compare, w = (W - PAD * 2 - 80) / 2;
