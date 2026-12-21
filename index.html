@@ -190,7 +190,7 @@ dialog p{color:var(--muted);font-size:14px;margin-bottom:20px}
 /* ===== ชั้นตกแต่ง: แสงแดงจากโลโก้ ===== */
 .pane{padding:0 0 56px}
 .form{padding:28px 36px 0;max-width:672px}
-.hero{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,rgba(8,14,27,.8),rgba(8,14,27,.1) 65%),var(--burst) 50% 50%/cover #12275a;border-bottom:1px solid #35599c;box-shadow:0 14px 30px rgba(3,7,16,.45)}
+.hero{position:sticky;top:0;z-index:10;background:linear-gradient(90deg,rgba(8,14,27,.8),rgba(8,14,27,.1) 65%),var(--burst) 50% 50%/cover #12275a;border-bottom:1px solid var(--hero-line,#35599c);box-shadow:0 14px 30px rgba(3,7,16,.45)}
 .hero-in{max-width:672px;margin:0 auto;padding:22px 36px;min-height:138px;display:flex;justify-content:space-between;align-items:center;gap:20px}
 .hero h1{font-size:32px;line-height:1.25;margin:0}
 .hero p{color:#d5e0f3;font-size:14.5px}
@@ -683,10 +683,10 @@ const VIEWS = {
       card: { title: 'สรุปค่าบริการ', rows: [...jobRows(), ['ราคา', baht(t.r) + ' บาท/ชม. (' + bonusText() + ')'], t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['รวมค่าบริการ', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
       text: '📋 สรุปค่าบริการ\n' + LINE + '\n' + whoText('jCustomer') + 'งาน: ' + jType + '\nวันที่: ' + thaiDate() + '\n' + (timeRange() ? 'เวลา: ' + timeRange() + '\n' : '') + 'ระยะเวลา: ' + hoursText() + '\nราคา: ' + baht(t.r) + ' บาท/ชม. (' + bonusText() + ')\n' + (t.offName ? t.offName + ': -' + baht(t.off) + ' บาท\n' : '') + freeText(t) + LINE + '\n💵 รวม ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
     { name: 'โอนเงิน', make() { const t = T.job(); return { need: t.net ? needAcc() : 'ใส่ชั่วโมงและราคาก่อน',
-      card: { title: 'แจ้งชำระเงิน', rows: [who('jCustomer'), ['งาน', jType + ' ' + hoursText()], t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
+      card: { theme: 'amber', title: 'แจ้งชำระเงิน', rows: [who('jCustomer'), ['งาน', jType + ' ' + hoursText()], t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
       text: '💵 ยอดโอน ' + baht(t.net) + ' บาท\n' + whoText('jCustomer') + 'งาน: ' + jType + ' ' + hoursText() + (t.item ? '\n' + freeText(t).trim() : '') + accountText() + '\n\nโอนแล้วส่งสลิปในแชทได้เลยครับ' }; } },
     { name: 'ยืนยัน', make() { const t = T.job(); return { need: !t.net ? 'ใส่ชั่วโมงและราคาก่อน' : val('jStart') ? '' : 'ใส่เวลาเริ่มก่อน',
-      card: { title: 'ได้รับเงินแล้ว', rows: [who('jCustomer'), ['งาน', jType], ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], ['วันที่', thaiDate()], ['คาดว่าเสร็จ', endTime() && endTime() + ' น.'], freeRow(t)], total: ['เข้าไอดีเวลา', val('jStart') || '--:--', 'น.'], note: 'ตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' },
+      card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who('jCustomer'), ['งาน', jType], ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], ['วันที่', thaiDate()], ['คาดว่าเสร็จ', endTime() && endTime() + ' น.'], freeRow(t)], total: ['เข้าไอดีเวลา', val('jStart') || '--:--', 'น.'], note: 'ตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' },
       text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText('jCustomer') + 'ยอด: ' + baht(t.net) + ' บาท\nวันที่: ' + thaiDate() + '\n⏰ เข้าไอดีเวลา ' + val('jStart') + ' น.\nคาดว่าเสร็จ ' + endTime() + ' น. (' + hoursText() + ')\n' + freeText(t) + '\nตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' }; } },
     { name: 'เริ่มงาน', make() { return { need: !val('jStart') ? 'ใส่เวลาเริ่มก่อน' : val('jYt') ? '' : 'ใส่ลิงก์ YouTube ก่อน', textFirst: true,
       card: { title: 'เริ่มงานแล้ว', rows: [who('jCustomer'), ['งาน', jType], ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
@@ -727,7 +727,20 @@ const VIEWS = {
 };
 
 // ====== วาดรูป ======
-const W = 1080, PAD = 72, C = { bg: '#120c0d', panel: '#26191b', line: '#45302f', text: '#fbf6f4', mute: '#c4b3b1', yel: '#ffbe55', red: '#cf1f2c', name2: '#ff5563' };
+const W = 1080, PAD = 72;
+// สีของบิล: แดงใช้ทั่วไป เขียวคือเราขาย M ฟ้าคือเรารับซื้อ M ส่วนงานวิ่งเควส โอนเงินเป็นส้มเหลือง ยืนยันเป็นเขียว
+const THEMES = {
+  red: { bg: '#120c0d', panel: '#26191b', line: '#45302f', text: '#fbf6f4', mute: '#c4b3b1', yel: '#ffbe55', bar: '#cf1f2c', name2: '#ff5563', shade: '18,12,13', shade2: '18,6,7', foot: '150,20,24', ring: '#ffe3c2', glow: '#ff2a1a', tag: '#ffe9e2', url: '#b09f9d', edge: '255,190,150', ink: '#2b0c08', ink2: '#6b1d12',
+    hot: [[0, '#ff9a2e'], [.16, '#e3201b'], [.5, '#7d0d10'], [1, '#2a0809']], tone: [[0, '#e8261f'], [.3, '#b51518'], [.65, '#640b0e'], [1, '#22090a']], ray: ['rgba(20,2,2,.34)', 'rgba(255,90,70,.22)', 'rgba(255,120,70,.30)'] },
+  green: { bg: '#0a120d', panel: '#16261c', line: '#2c4736', text: '#f4fbf6', mute: '#aec7b7', yel: '#ffce5c', bar: '#12813f', name2: '#5fe08d', shade: '10,18,13', shade2: '4,16,9', foot: '18,130,64', ring: '#e2ffd9', glow: '#25e070', tag: '#e4fbea', url: '#98b3a2', edge: '180,255,200', ink: '#0a2614', ink2: '#1d5a31',
+    hot: [[0, '#b6f06a'], [.16, '#1fae55'], [.5, '#0b5f30'], [1, '#062214']], tone: [[0, '#25b85c'], [.3, '#158443'], [.65, '#0a4a26'], [1, '#061d11']], ray: ['rgba(1,18,8,.34)', 'rgba(110,255,160,.20)', 'rgba(150,255,150,.26)'] },
+  sky: { bg: '#0a1118', panel: '#142535', line: '#294459', text: '#f3f9fd', mute: '#aac2d3', yel: '#ffce5c', bar: '#0b78b8', name2: '#62ccff', shade: '10,17,24', shade2: '4,13,20', foot: '16,122,184', ring: '#dcf5ff', glow: '#22b8ff', tag: '#e2f5ff', url: '#94aec0', edge: '180,230,255', ink: '#08233a', ink2: '#15527c',
+    hot: [[0, '#8eeaff'], [.16, '#1aa3e6'], [.5, '#0b5a8c'], [1, '#06212f']], tone: [[0, '#28aeea'], [.3, '#147db8'], [.65, '#0b4769'], [1, '#061b28']], ray: ['rgba(1,14,24,.34)', 'rgba(130,220,255,.22)', 'rgba(150,230,255,.28)'] },
+  amber: { bg: '#141008', panel: '#2a2111', line: '#4d3d20', text: '#fdf9f0', mute: '#cfc0a2', yel: '#ffce5c', bar: '#d07a08', name2: '#ffcb47', shade: '20,16,8', shade2: '24,14,2', foot: '190,115,12', ring: '#fff0c8', glow: '#ffb11f', tag: '#fff3da', url: '#b8a988', edge: '255,232,170', ink: '#2e1a02', ink2: '#6e4308',
+    hot: [[0, '#ffe680'], [.16, '#f59a14'], [.5, '#9a5505'], [1, '#2c1803']], tone: [[0, '#ffb52e'], [.3, '#dd870f'], [.65, '#8a4d05'], [1, '#2a1703']], ray: ['rgba(30,14,0,.32)', 'rgba(255,220,120,.24)', 'rgba(255,225,130,.32)'] }
+};
+const VIEW_THEME = { m: 'green', msell: 'green', mbuy: 'sky' };
+let C = THEMES.red;
 const F = (w, s, n) => `${w} ${s}px ${n ? "Kanit, 'IBM Plex Sans Thai'" : "'IBM Plex Sans Thai', Kanit"}, sans-serif`;
 const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
 const gr = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
@@ -743,16 +756,16 @@ function wrap(x, s, max) {
   if (cur.trim()) out.push(cur.trim());
   return out;
 }
-const RED = [[0, '#e8261f'], [.3, '#b51518'], [.65, '#640b0e'], [1, '#22090a']], BLUE = [[0, '#2f7be8'], [.3, '#1f55b8'], [.65, '#143372'], [1, '#0b1730']];
-function burst(x, cx, cy, l, top, w, h, reach, hot, tone = RED) {   // แสงแดงพุ่ง ใช้ทั้งบิลและแบนเนอร์
+const BLUE = { tone: [[0, '#2f7be8'], [.3, '#1f55b8'], [.65, '#143372'], [1, '#0b1730']], ray: ['rgba(4,12,34,.32)', 'rgba(120,180,255,.20)'] };
+function burst(x, cx, cy, l, top, w, h, reach, hot, th = C) {   // แสงพุ่งตามสีธีม ใช้ทั้งบิลและแบนเนอร์
   x.save(); x.beginPath(); x.rect(l, top, w, h); x.clip();
   const g = x.createRadialGradient(cx, cy, reach / 15, cx, cy, reach);
-  (hot ? [[0, '#ff9a2e'], [.16, '#e3201b'], [.5, '#7d0d10'], [1, '#2a0809']] : tone).forEach(c => g.addColorStop(...c));
+  (hot ? th.hot : th.tone).forEach(c => g.addColorStop(...c));
   x.fillStyle = g; x.fillRect(l, top, w, h);
   for (let i = 0; i < 64; i++) {    // ความกว้างลำแสงคงที่ ทุกรูปจึงเหมือนกัน
     const a = i / 64 * Math.PI * 2 + (i * 37 % 11) * .006, d = .004 + (i * 29 % 7) * .0035, R = reach * 1.4;
     x.beginPath(); x.moveTo(cx, cy); x.lineTo(cx + Math.cos(a - d) * R, cy + Math.sin(a - d) * R); x.lineTo(cx + Math.cos(a + d) * R, cy + Math.sin(a + d) * R); x.closePath();
-    x.fillStyle = tone === BLUE ? (i % 3 ? 'rgba(4,12,34,.32)' : 'rgba(120,180,255,.20)') : i % 3 ? 'rgba(20,2,2,.34)' : hot ? 'rgba(255,120,70,.30)' : 'rgba(255,90,70,.22)'; x.fill();
+    x.fillStyle = th.ray[i % 3 ? 0 : hot ? 2 : 1]; x.fill();
   }
   x.restore();
 }
@@ -760,13 +773,13 @@ function header(x, t) {              // หัวบิล: แสงแดง �
   const h = 400, cx = 226, cy = 194, R = 150;
   x.save(); x.beginPath(); x.rect(0, 0, W, h); x.clip();
   burst(x, cx, cy, 0, 0, W, h, 900, true); let g;
-  g = x.createLinearGradient(0, h - 170, 0, h); g.addColorStop(0, 'rgba(18,12,13,0)'); g.addColorStop(1, C.bg); x.fillStyle = g; x.fillRect(0, h - 170, W, 171);
-  g = x.createLinearGradient(400, 0, 620, 0); g.addColorStop(0, 'rgba(18,6,7,0)'); g.addColorStop(1, 'rgba(18,6,7,.5)'); x.fillStyle = g; x.fillRect(400, 0, W - 400, h);
+  g = x.createLinearGradient(0, h - 170, 0, h); g.addColorStop(0, `rgba(${C.shade},0)`); g.addColorStop(1, C.bg); x.fillStyle = g; x.fillRect(0, h - 170, W, 171);
+  g = x.createLinearGradient(400, 0, 620, 0); g.addColorStop(0, `rgba(${C.shade2},0)`); g.addColorStop(1, `rgba(${C.shade2},.5)`); x.fillStyle = g; x.fillRect(400, 0, W - 400, h);
   x.restore();
   if (logo.naturalWidth) { x.save(); x.beginPath(); x.arc(cx, cy, R, 0, 7); x.clip(); x.imageSmoothingQuality = 'high'; const k = R / 120; x.drawImage(logo, cx - 126.5 * k, cy - 128.5 * k, logo.naturalWidth * k, logo.naturalHeight * k); x.restore(); }
-  x.save(); x.shadowColor = '#ff2a1a'; x.shadowBlur = 34; x.strokeStyle = '#ffe3c2'; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, R + 2, 0, 7); x.stroke(); x.stroke(); x.restore();
+  x.save(); x.shadowColor = C.glow; x.shadowBlur = 34; x.strokeStyle = C.ring; x.lineWidth = 7; x.beginPath(); x.arc(cx, cy, R + 2, 0, 7); x.stroke(); x.stroke(); x.restore();
   const f = F(600, 83, 1), l = 416; t('KAMPAN', l, 196, f, '#ffffff'); const kw = x.measureText('KAMPAN').width; t('SUTLO', l + kw, 196, f, C.name2);
-  t('วิ่งเควส · กด Cash · ขาย M', l + 4, 254, F(500, 41), '#ffe9e2');
+  t('วิ่งเควส · กด Cash · ขาย M', l + 4, 254, F(500, 41), C.tag);
   return 470;
 }
 function paint(x, c, H) {          // คืนความสูงที่ใช้จริง; เรียกครั้งแรกเพื่อวัด ครั้งที่สองเพื่อวาด
@@ -774,7 +787,7 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
   const box = (l, top, w, h, r, col) => { x.fillStyle = col; x.beginPath(); x.roundRect(l, top, w, h, r); x.fill(); };
   const rule = y => { x.fillStyle = C.line; x.fillRect(PAD, y, W - PAD * 2, 2); };
   let y; x.textBaseline = 'alphabetic'; x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
-  if (H > 400) { const g = x.createRadialGradient(W / 2, H + 120, 0, W / 2, H + 120, 760); g.addColorStop(0, 'rgba(150,20,24,.42)'); g.addColorStop(1, 'rgba(150,20,24,0)'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  if (H > 400) { const g = x.createRadialGradient(W / 2, H + 120, 0, W / 2, H + 120, 760); g.addColorStop(0, `rgba(${C.foot},.42)`); g.addColorStop(1, `rgba(${C.foot},0)`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
   y = header(x, t);
   y += 8; t(c.title, PAD, y, F(600, 84, 1), C.text); y += 54;
 
@@ -782,7 +795,7 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
 
   if (c.promo) {                                  // คูปอง: ซ้ายส่วนลดตัวใหญ่ ขวาชื่อโปรกับของแถม
     const p = c.promo, terms = p.lab ? p.terms : promoTerms(p), L = PAD, BW = W - PAD * 2, SW = 330, tx = L + SW + 44, tw = BW - SW - 80;
-    const ink = '#2b0c08', nf = p.item ? F(500, 40) : F(600, 58, 1), nh = p.item ? 52 : 70;
+    const ink = C.ink, nf = p.item ? F(500, 40) : F(600, 58, 1), nh = p.item ? 52 : 70;
     x.font = nf; const nl = wrap(x, p.name, tw); x.font = F(600, 54, 1); const il = p.item ? wrap(x, (p.off && !p.lab ? 'แถมฟรี ' : '') + p.item, tw) : []; x.font = F(500, 34); const tl = terms ? wrap(x, terms, tw) : [];
     const th = nl.length * nh + il.length * 66 + (tl.length ? 12 + tl.length * 44 : 0), h = Math.max(250, th + 72);
     x.save(); x.beginPath(); x.roundRect(L, y, BW, h, 20); x.clip();
@@ -795,13 +808,13 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     if (lab) { t(lab[0], mx, my - 62, F(600, 46, 1), '#ffffff', 'center'); t(big, mx, my + 42, F(600, fs, 1), '#ffd873', 'center'); t(lab[2], mx, my + 94, F(500, 36), '#ffffff', 'center'); }
     else t(big, mx, my + 40, F(600, fs, 1), '#ffd873', 'center');
     let q = y + (h - th) / 2;
-    nl.forEach(s => { t(s, tx, q + nh * .76, nf, p.item ? '#6b1d12' : ink); q += nh; });
+    nl.forEach(s => { t(s, tx, q + nh * .76, nf, p.item ? C.ink2 : ink); q += nh; });
     il.forEach(s => { t(s, tx, q + 50, F(600, 54, 1), ink); q += 66; });
-    if (tl.length) q += 12; tl.forEach(s => { t(s, tx, q + 33, F(500, 34), '#6b1d12'); q += 44; });
+    if (tl.length) q += 12; tl.forEach(s => { t(s, tx, q + 33, F(500, 34), C.ink2); q += 44; });
     y += h + 28;
   }
   if (c.slots) for (const s of c.slots) {         // คิวว่าง: หนึ่งแถบต่อหนึ่งรอบ
-    const h = 172, off = s.kind === 'full' || s.kind === 'past', col = { free: '#7fe0a3', part: C.yel, full: C.name2, past: C.mute }[s.kind];
+    const h = 172, off = s.kind === 'full' || s.kind === 'past', col = { free: '#7fe0a3', part: C.yel, full: THEMES.red.name2, past: C.mute }[s.kind];
     box(PAD, y, W - PAD * 2, h, 16, C.panel); box(PAD, y, 14, h, [16, 0, 0, 16], col);
     t(s.time, PAD + 48, y + 82, F(600, 62, 1), off ? C.mute : C.text); t('โบนัส EXP ' + s.bonus + '%', PAD + 48, y + 138, F(500, 38), C.mute);
     t(s.state, W - PAD - 40, y + (s.gaps ? 82 : 108), F(600, 64, 1), col, 'right');
@@ -851,8 +864,8 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
   };
   (c.rows || []).filter(r => r && r[1]).forEach(r => { row(r[0], r[1]); rule(y); });
   if (c.total) {
-    y += 34; x.save(); x.beginPath(); x.roundRect(PAD, y, W - PAD * 2, 158, 16); x.clip(); x.fillStyle = C.red; x.fillRect(PAD, y, W, 158); x.globalAlpha = .5; burst(x, W - PAD - 40, y + 200, PAD, y, W - PAD * 2, 158, 1000); x.restore();
-    x.strokeStyle = 'rgba(255,190,150,.45)'; x.lineWidth = 2; x.beginPath(); x.roundRect(PAD + 1, y + 1, W - PAD * 2 - 2, 156, 15); x.stroke();
+    y += 34; x.save(); x.beginPath(); x.roundRect(PAD, y, W - PAD * 2, 158, 16); x.clip(); x.fillStyle = C.bar; x.fillRect(PAD, y, W, 158); x.globalAlpha = .5; burst(x, W - PAD - 40, y + 200, PAD, y, W - PAD * 2, 158, 1000); x.restore();
+    x.strokeStyle = `rgba(${C.edge},.45)`; x.lineWidth = 2; x.beginPath(); x.roundRect(PAD + 1, y + 1, W - PAD * 2 - 2, 156, 15); x.stroke();
     const unit = c.total[2] || 'บาท', d = '#ffffff', base = y + 108;
     t(c.total[0], PAD + 36, y + 96, F(600, 44), d);
     x.font = F(600, 50, 1); const uw = x.measureText(unit).width; t(unit, W - PAD - 36, base, F(600, 50, 1), d, 'right'); t(c.total[1], W - PAD - 36 - uw - 18, base, F(600, 104, 1), d, 'right');
@@ -865,13 +878,21 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
   if (c.note) { y += 72; x.font = F(500, 42); wrap(x, c.note, W - PAD * 2).forEach((s, i) => { if (i) y += 56; t(s, W / 2, y, F(500, 42), C.text, 'center'); }); }
   y += 52; rule(y); y += 50;
   y += 4; t('FB: ' + CONTACT_FB, PAD, y, F(500, 36), C.mute); t('YT: ' + CONTACT_YT.replace('youtube.com/', ''), W - PAD, y, F(500, 36), C.mute, 'right');
-  y += 46; t(CONTACT_FB_URL, PAD, y, F(400, 32), '#b09f9d');
+  y += 46; t(CONTACT_FB_URL, PAD, y, F(400, 32), C.url);
   return Math.ceil(y + 46);
 }
 function drawCard(card) {
+  C = THEMES[card.theme || VIEW_THEME[view] || 'red'];
   const cv = $('shot'), x = cv.getContext('2d');
   cv.width = W; cv.height = 10; const h = paint(x, card, 10);
   cv.height = h; paint(x, card, h);
+}
+
+const banners = {};
+function banner() {                  // แบนเนอร์บนหน้า ใช้สีเดียวกับบิลของเมนูนั้น นอกนั้นเป็นน้ำเงิน
+  const k = VIEW_THEME[view] || 'blue';
+  if (!banners[k]) { const c = document.createElement('canvas'); c.width = 1400; c.height = 420; burst(c.getContext('2d'), 1090, 330, 0, 0, 1400, 420, 1150, false, THEMES[k] || BLUE); banners[k] = 'url(' + c.toDataURL('image/jpeg', .85) + ')'; }
+  const st = document.documentElement.style; st.setProperty('--burst', banners[k]); st.setProperty('--hero-line', { green: '#3c8a5b', sky: '#3f8fbd' }[k] || '#35599c');
 }
 
 // ====== แสดงผล ======
@@ -1035,7 +1056,7 @@ function show(v) {
   document.querySelectorAll('[data-view]').forEach(s => s.hidden = s.dataset.view !== view);
   document.querySelectorAll('#nav button').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('rates').hidden = view === 'job' || view === 'mbuy'; $('discBox').hidden = view === 'm';
-  store.set('activeView', view); window.scrollTo(0, 0); render();
+  store.set('activeView', view); banner(); window.scrollTo(0, 0); render();
 }
 
 // ====== คัดลอกและบันทึก ======
@@ -1149,8 +1170,6 @@ $('accountPanel').onclick = e => { if (e.target === $('accountPanel')) $('accoun
   const bd = store.json('buyDraft') || {}; BUY_IDS.forEach(i => { if (bd[i]) $(i).value = bd[i]; });
   const md = store.json('mDraft'); if (md) M_IDS.forEach(i => $(i).value = md[i] || '');
   renderItems(); refreshAccount(); show(store.get('activeView') || 'cash');
-  { const c = document.createElement('canvas'); c.width = 1400; c.height = 420; burst(c.getContext('2d'), 1090, 330, 0, 0, 1400, 420, 1150, false, BLUE);
-    document.documentElement.style.setProperty('--burst', 'url(' + c.toDataURL('image/jpeg', .85) + ')'); }
   logo.onload = render; logo.src = $('brandImg').src = LOGO;
   const q = store.get('accountQR'); if (q) { try { qrImg = await loadImg(q); } catch (e) {} refreshAccount(); }
   try { await Promise.all([400, 500, 600].flatMap(w => [document.fonts.load(w + ' 40px Kanit', 'กA1'), document.fonts.load(w + ' 40px "IBM Plex Sans Thai"', 'กA1')])); } catch (e) {}
