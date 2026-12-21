@@ -348,11 +348,26 @@ label,.lab,.hero p,.price span,.hint,.item .n small,.acct small,.sw small,.need,
       </section>
 
       <section data-view="m" hidden>
+        <div class="promo" id="mPromo">
+          <button class="sw" id="mpOn" role="switch"><span>โปรโมชั่น<small id="mpState"></small></span><i></i></button>
+          <div id="mpFields">
+            <div class="f"><div class="lab">โปรสำเร็จรูป</div><div class="opts" id="mpSets"><button data-buy="10" data-free="1" data-off="">ซื้อ 10 แถม 1</button><button data-buy="10" data-free="" data-off="5">ซื้อ 10 ลด 5%</button></div></div>
+            <div class="two">
+              <div class="f"><label for="mpBuy">ซื้อครบ</label><div class="in u"><input type="number" id="mpBuy" min="0" step="0.5" inputmode="decimal" placeholder="10"><span>M</span></div></div>
+              <div class="f"><label for="mpFree">แถม</label><div class="in u"><input type="number" id="mpFree" min="0" step="0.5" inputmode="decimal" placeholder="0"><span>M</span></div></div>
+              <div class="f"><label for="mpOff">ลดราคา</label><div class="in u"><input type="number" id="mpOff" min="0" max="100" step="0.5" inputmode="decimal" placeholder="0"><span>%</span></div></div>
+              <div class="f"><label for="mpEnd">ถึงวันที่ (ไม่ใส่ก็ได้)</label><div class="in"><input type="date" id="mpEnd"></div></div>
+            </div>
+            <div class="f"><label for="mpName">ชื่อโปร (ไม่ใส่ก็ได้)</label><div class="in"><input id="mpName" placeholder="เช่น โปรปีใหม่"></div></div>
+          </div>
+        </div>
+        <div class="f"><label for="mCustomer">ชื่อหรือไอดีลูกค้า (ไม่ใส่ก็ได้)</label><div class="in"><input id="mCustomer" autocomplete="off"></div></div>
         <div class="f">
           <label for="mAmount">จำนวนเงินในเกม</label>
           <div class="in u big"><input type="number" id="mAmount" min="0" step="0.01" inputmode="decimal" placeholder="10"><span>M</span></div>
           <div class="opts" data-fill="mAmount"><button data-n="1">1</button><button data-n="5">5</button><button data-n="10">10</button><button data-n="50">50</button><button data-n="100">100</button></div>
         </div>
+        <div class="f"><label for="mNote">กำหนดส่ง M (ไม่ใส่ก็ได้)</label><div class="in"><input id="mNote" placeholder="เช่น ภายใน 30 นาที"></div></div>
         <div class="sum" id="mSum"></div>
       </section>
 
@@ -513,12 +528,12 @@ const step = { cash: 0, m: 0, shop: 0, job: 0, msell: 0 };
 let catalog = [], cart = {}, qrImg = null;
 const logo = new Image();
 let books = [], curBk = null;       // คิวที่จองไว้ และคิวที่เปิดอยู่ในฟอร์ม
-let types = [...JOB_TYPES], jType = types[0], jBonus = 150, pOn = false, pUnit = '%';
+let types = [...JOB_TYPES], jType = types[0], jBonus = 150, pOn = false, pUnit = '%', mpOn = false;
 
 // ====== คำนวณ ======
 const T = {
   cash() { const c = num('cashAmount'), full = c * CASH_TO_BAHT, off = full * num('discount') / 100, net = full - off, r = num('rateM'); return { c, full, off, net, m: r ? net / r : 0, mFull: r ? full / r : 0 }; },
-  m() { const m = num('mAmount'), net = m * num('rateM'); return { m, net, cash: net / CASH_TO_BAHT }; },
+  m() { return mDeal(num('mAmount'), mPromo()); },
   shop() {
     const list = catalog.filter(i => cart[i.id] > 0).map(i => ({ name: i.name, qty: cart[i.id], sum: i.cash * cart[i.id] }));
     const c = list.reduce((s, i) => s + i.sum, 0), full = c * CASH_TO_BAHT, off = full * num('discount') / 100, r = num('rateM');
@@ -543,6 +558,24 @@ const cut = (rate, p) => Math.max(0, p.off ? (pUnit === '%' ? rate * (1 - Math.m
 const thaiIso = v => { const a = v.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]).toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' }); };
 const promoLines = p => [p.off && 'ลด ' + p.offText + ' ทุกช่วงเวลา', p.item && 'ฟรี ' + p.item].filter(Boolean);
 const promoTerms = p => [p.min && 'เมื่อจ้างครบ ' + nice(p.min) + ' ชั่วโมง', p.end && 'ถึงวันที่ ' + thaiIso(p.end)].filter(Boolean).join(' · ');
+
+// ====== โปรของแปลง M: แถมทุกครั้งที่ซื้อครบ (ซื้อ 20 แถม 2) ส่วนลดคิดทั้งออเดอร์เมื่อซื้อครบ ======
+function mPromo() {
+  if (!mpOn) return null;
+  const buy = num('mpBuy'), free = num('mpFree'), off = Math.min(num('mpOff'), 100), end = val('mpEnd');
+  if ((!free && !off) || (end && iso(new Date()) > end)) return null;
+  const freeName = free ? (buy ? 'ซื้อ ' + nice(buy) + ' แถม ' + nice(free) : 'แถม ' + nice(free) + ' M') : '', offName = off ? (buy ? 'ซื้อ ' + nice(buy) + ' M ลด ' : 'ลด ') + nice(off) + '%' : '';
+  return { buy, free, off, name: val('mpName') || 'โปรโมชั่น', lines: [freeName && freeName + (buy ? ' (ทุก ' + nice(buy) + ' M)' : ''), offName].filter(Boolean), item: freeName || offName,
+    terms: [freeName && offName, end && 'ถึงวันที่ ' + thaiIso(end)].filter(Boolean).join(' · '),
+    lab: off ? ['ลด', nice(off) + '%', buy ? 'ซื้อครบ ' + nice(buy) + ' M' : 'ทุกยอดซื้อ'] : ['แถม', nice(free) + ' M', buy ? 'ทุก ' + nice(buy) + ' M' : 'ทุกยอดซื้อ'] };
+}
+function mDeal(m, p) {
+  const full = m * num('rateM'), hit = p && m > 0 && m >= p.buy, off = hit ? full * p.off / 100 : 0;
+  const free = hit && p.free ? (p.buy ? Math.floor(m / p.buy + 1e-9) * p.free : p.free) : 0;
+  return { m, full, off, net: full - off, offName: off ? 'ส่วนลด ' + nice(p.off) + '%' : '', free, get: m + free, cash: full / CASH_TO_BAHT };
+}
+const mBill = t => [t.off && ['ราคาเต็ม', baht(t.full) + ' บาท'], t.off && [t.offName, '-' + baht(t.off) + ' บาท'], t.free && ['แถมฟรี', nice(t.free, 3) + ' M']];
+const mBillText = t => mBill(t).filter(Boolean).map(x => x[0] + ': ' + x[1] + '\n').join('');
 
 // ====== วันและเวลา ======
 const iso = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
@@ -600,12 +633,23 @@ const VIEWS = {
       card: { title: 'รับกด Cash', rows: [['จำนวน', fmt(t.c, 0) + ' Cash'], ['ราคาทางการ', baht(t.full) + ' บาท'], d && ['ส่วนลด ' + nice(d) + '%', '-' + baht(t.off) + ' บาท'], t.m && ['หรือจ่ายเป็นเงินเกม', fmt(t.m, 3) + ' M']], total: ['ยอดชำระ', baht(t.net)], pay: true },
       text: '🎮 รับกด Cash\n' + LINE + '\nจำนวน Cash: ' + fmt(t.c, 0) + '\nราคาทางการ: ' + fmt(t.full) + ' บาท\n' + (d ? 'ส่วนลด: ' + nice(d) + '%\n' : '') + 'เรท M: ' + nice(num('rateM')) + ' บาท/M\n' + LINE + '\n💵 จ่ายเป็นเงิน: ' + fmt(t.net) + ' บาท\n🎮 จ่ายเป็นเงิน R: ' + fmt(t.m, 3) + ' M' + accountText() };
   } }],
-  m: [{ name: 'สรุปราคา', make() {
-    const t = T.m();
-    return { need: t.m ? '' : 'ใส่จำนวน M ก่อน',
-      card: { title: 'แปลง M เป็นบาท', rows: [['จำนวน', nice(t.m, 3) + ' M'], ['เรท', nice(num('rateM')) + ' บาท/M'], ['เทียบเป็น', fmt(t.cash, 0) + ' Cash']], total: ['ราคา', baht(t.net)], pay: true },
-      text: '💎 แปลงเงิน M เป็นบาท\n' + LINE + '\nจำนวน: ' + nice(t.m, 3) + ' M\nเรท: ' + fmt(num('rateM')) + ' บาท/M\n' + LINE + '\n💰 ราคา: ' + fmt(t.net) + ' บาท\n🎫 เทียบเป็น: ' + fmt(t.cash, 0) + ' Cash' + accountText() };
-  } }],
+  m: [
+    { name: 'เรท', make() { const n = num('rateM'), p = mPromo(), day = thaiIso(iso(new Date())); return { need: n ? '' : 'ใส่เรท M ก่อน',
+      card: { title: 'เรท M วันนี้', sub: day, promo: p, big: ['1 M', nice(n), 'บาท'], note: 'ต้องการกี่ M แจ้งจำนวนได้เลยครับ' },
+      text: '💎 เรท M วันนี้ (' + day + ')\n1 M = ' + nice(n) + ' บาท\n' + (p ? '\n🎁 ' + p.name + '\n' + p.lines.join('\n') + '\n' + (val('mpEnd') ? 'ถึงวันที่ ' + thaiIso(val('mpEnd')) + '\n' : '') : '') + '\nต้องการกี่ M แจ้งจำนวนได้เลยครับ' }; } },
+    { name: 'ราคา', make() { const t = T.m(); return { need: t.net ? '' : 'ใส่จำนวน M ก่อน',
+      card: { title: 'แปลง M เป็นบาท', rows: [who('mCustomer'), ['จำนวน', nice(t.m, 3) + ' M'], ['เรท', nice(num('rateM')) + ' บาท/M'], ['เทียบเป็น', fmt(t.cash, 0) + ' Cash'], ...mBill(t)], total: ['ราคา', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
+      text: '💎 แปลงเงิน M เป็นบาท\n' + LINE + '\n' + whoText('mCustomer') + 'จำนวน: ' + nice(t.m, 3) + ' M\nเรท: ' + nice(num('rateM')) + ' บาท/M\nเทียบเป็น: ' + fmt(t.cash, 0) + ' Cash\n' + mBillText(t) + LINE + '\n💵 ราคา ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
+    { name: 'โอนเงิน', make() { const t = T.m(); return { need: t.net ? needAcc() : 'ใส่จำนวน M ก่อน',
+      card: { title: 'แจ้งชำระเงิน', rows: [who('mCustomer'), ['รายการ', 'แปลง ' + nice(t.m, 3) + ' M'], ...mBill(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
+      text: '💵 ยอดโอน ' + baht(t.net) + ' บาท\n' + whoText('mCustomer') + 'รายการ: แปลง ' + nice(t.m, 3) + ' M' + (mBillText(t) ? '\n' + mBillText(t).trim() : '') + accountText() + '\n\nโอนแล้วส่งสลิปในแชทได้เลยครับ' }; } },
+    { name: 'ยืนยัน', make() { const t = T.m(), n = val('mNote'); return { need: t.net ? '' : 'ใส่จำนวน M ก่อน',
+      card: { title: 'ได้รับเงินแล้ว', rows: [who('mCustomer'), ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], t.free && ['แถมฟรี', nice(t.free, 3) + ' M'], n && ['กำหนดส่ง', n]], total: ['จำนวนที่จะได้รับ', nice(t.get, 3), 'M'], note: 'กำลังส่ง M เข้าไอดีให้ครับ ขอบคุณครับ' },
+      text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText('mCustomer') + 'ยอด: ' + baht(t.net) + ' บาท\nจำนวนที่จะได้รับ: ' + nice(t.get, 3) + ' M' + (t.free ? ' (แถม ' + nice(t.free, 3) + ' M)' : '') + '\n' + (n ? 'กำหนดส่ง: ' + n + '\n' : '') + '\nกำลังส่ง M เข้าไอดีให้ครับ' }; } },
+    { name: 'ส่งแล้ว', make() { const t = T.m(); return { need: t.net ? '' : 'ใส่จำนวน M ก่อน',
+      card: { title: 'ส่ง M เรียบร้อย', rows: [who('mCustomer'), ['ยอดที่ชำระ', baht(t.net) + ' บาท'], t.free && ['แถมฟรี', nice(t.free, 3) + ' M']], total: ['ส่งแล้ว', nice(t.get, 3), 'M'], note: 'เช็กยอดในเกมได้เลยครับ ขอบคุณที่ใช้บริการครับ' },
+      text: '🎉 ส่ง M เรียบร้อยแล้วครับ\n' + LINE + '\n' + whoText('mCustomer') + 'จำนวน: ' + nice(t.get, 3) + ' M' + (t.free ? ' (แถม ' + nice(t.free, 3) + ' M)' : '') + '\nยอดที่ชำระ: ' + baht(t.net) + ' บาท\n\nเช็กยอดในเกมได้เลยครับ\nขอบคุณที่ใช้บริการครับ 🙏\n\n' + contactText }; } }
+  ],
   shop: [{ name: 'สรุปออเดอร์', make() {
     const t = T.shop(), d = num('discount');
     return { need: t.qty ? '' : 'เลือกสินค้าก่อน',
@@ -703,19 +747,21 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
   y = header(x, t);
   y += 8; t(c.title, PAD, y, F(600, 84, 1), C.text); y += 54;
 
+  if (c.sub) { y += 22; t(c.sub, PAD, y, F(500, 46), C.yel); y += 48; }
+
   if (c.promo) {                                  // คูปอง: ซ้ายส่วนลดตัวใหญ่ ขวาชื่อโปรกับของแถม
-    const p = c.promo, terms = promoTerms(p), L = PAD, BW = W - PAD * 2, SW = 330, tx = L + SW + 44, tw = BW - SW - 80;
+    const p = c.promo, terms = p.lab ? p.terms : promoTerms(p), L = PAD, BW = W - PAD * 2, SW = 330, tx = L + SW + 44, tw = BW - SW - 80;
     const ink = '#2b0c08', nf = p.item ? F(500, 40) : F(600, 58, 1), nh = p.item ? 52 : 70;
-    x.font = nf; const nl = wrap(x, p.name, tw); x.font = F(600, 54, 1); const il = p.item ? wrap(x, (p.off ? 'แถมฟรี ' : '') + p.item, tw) : []; x.font = F(500, 34); const tl = terms ? wrap(x, terms, tw) : [];
+    x.font = nf; const nl = wrap(x, p.name, tw); x.font = F(600, 54, 1); const il = p.item ? wrap(x, (p.off && !p.lab ? 'แถมฟรี ' : '') + p.item, tw) : []; x.font = F(500, 34); const tl = terms ? wrap(x, terms, tw) : [];
     const th = nl.length * nh + il.length * 66 + (tl.length ? 12 + tl.length * 44 : 0), h = Math.max(250, th + 72);
     x.save(); x.beginPath(); x.roundRect(L, y, BW, h, 20); x.clip();
     const g = x.createLinearGradient(L, y, L + BW, y + h); g.addColorStop(0, '#ffd982'); g.addColorStop(1, '#ffb43e'); x.fillStyle = g; x.fillRect(L, y, BW, h);
     burst(x, L + SW / 2, y + h / 2, L, y, SW, h, 420); x.restore();
     x.fillStyle = C.bg; for (const cy of [y, y + h]) { x.beginPath(); x.arc(L + SW, cy, 20, 0, Math.PI * 2); x.fill(); }
     x.save(); x.strokeStyle = 'rgba(70,16,8,.55)'; x.lineWidth = 4; x.setLineDash([12, 11]); x.beginPath(); x.moveTo(L + SW, y + 32); x.lineTo(L + SW, y + h - 30); x.stroke(); x.restore();
-    const mx = L + SW / 2, my = y + h / 2, pc = pUnit === '%', big = p.off ? nice(p.off) + (pc ? '%' : '') : 'ฟรี';
-    let fs = p.off ? 124 : 132; x.font = F(600, fs, 1); while (fs > 60 && x.measureText(big).width > SW - 56) { fs -= 4; x.font = F(600, fs, 1); }
-    if (p.off) { t('ลด', mx, my - 62, F(600, 46, 1), '#ffffff', 'center'); t(big, mx, my + 42, F(600, fs, 1), '#ffd873', 'center'); t(pc ? 'ทุกช่วงเวลา' : 'บาทต่อชั่วโมง', mx, my + 94, F(500, 36), '#ffffff', 'center'); }
+    const mx = L + SW / 2, my = y + h / 2, pc = pUnit === '%', lab = p.lab || (p.off && ['ลด', '', pc ? 'ทุกช่วงเวลา' : 'บาทต่อชั่วโมง']), big = p.lab ? p.lab[1] : p.off ? nice(p.off) + (pc ? '%' : '') : 'ฟรี';
+    let fs = lab ? 124 : 132; x.font = F(600, fs, 1); while (fs > 60 && x.measureText(big).width > SW - 56) { fs -= 4; x.font = F(600, fs, 1); }
+    if (lab) { t(lab[0], mx, my - 62, F(600, 46, 1), '#ffffff', 'center'); t(big, mx, my + 42, F(600, fs, 1), '#ffd873', 'center'); t(lab[2], mx, my + 94, F(500, 36), '#ffffff', 'center'); }
     else t(big, mx, my + 40, F(600, fs, 1), '#ffd873', 'center');
     let q = y + (h - th) / 2;
     nl.forEach(s => { t(s, tx, q + nh * .76, nf, p.item ? '#6b1d12' : ink); q += nh; });
@@ -723,7 +769,6 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     if (tl.length) q += 12; tl.forEach(s => { t(s, tx, q + 33, F(500, 34), '#6b1d12'); q += 44; });
     y += h + 28;
   }
-  if (c.sub) { y += 22; t(c.sub, PAD, y, F(500, 46), C.yel); y += 48; }
   if (c.slots) for (const s of c.slots) {         // คิวว่าง: หนึ่งแถบต่อหนึ่งรอบ
     const h = 172, off = s.kind === 'full' || s.kind === 'past', col = { free: '#7fe0a3', part: C.yel, full: C.name2, past: C.mute }[s.kind];
     box(PAD, y, W - PAD * 2, h, 16, C.panel); box(PAD, y, 14, h, [16, 0, 0, 16], col);
@@ -732,14 +777,23 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     if (s.gaps) { let fs = 40; x.font = F(500, fs, 1); while (fs > 24 && x.measureText(s.gaps).width > 480) { fs -= 2; x.font = F(500, fs, 1); } t(s.gaps, W - PAD - 40, y + 138, F(500, fs, 1), C.text, 'right'); }
     y += h + 18;
   }
+  const tiles = (list, unit) => {                 // กล่องราคาเรียงแถว: หัว ราคา แล้วราคาเดิมหรือหน่วย
+    const gap = 12, w = (W - PAD * 2 - gap * (list.length - 1)) / list.length;
+    list.forEach((b, i) => { const l = PAD + i * (w + gap); box(l, y, w, 188, 12, C.panel); t(b.top, l + w / 2, y + 48, F(500, 31), C.text, 'center');
+      let fs = 78; x.font = F(600, fs, 1); while (fs > 40 && x.measureText(b.price).width > w - 20) { fs -= 2; x.font = F(600, fs, 1); }
+      t(b.price, l + w / 2, y + 124, F(600, fs, 1), C.yel, 'center');
+      if (b.old) { const old = 'ปกติ ' + b.old; t(old, l + w / 2, y + 166, F(400, 32), C.mute, 'center'); const nw = x.measureText(b.old).width, ow = x.measureText(old).width; x.fillStyle = C.mute; x.fillRect(l + w / 2 + ow / 2 - nw - 3, y + 155, nw + 6, 3); }
+      else t(b.sub, l + w / 2, y + 166, F(400, 32), C.mute, 'center'); });
+    if (unit) { y += 44; t(unit, W - PAD, y + 194, F(400, 32), C.mute, 'right'); }
+  };
+  if (c.big) {                                    // เรทตัวใหญ่
+    box(PAD, y, W - PAD * 2, 400, 20, C.panel); t(c.big[0] + ' =', W / 2, y + 92, F(600, 60, 1), C.text, 'center');
+    let fs = 230; x.font = F(600, fs, 1); while (fs > 90 && x.measureText(c.big[1]).width > W - PAD * 2 - 80) { fs -= 6; x.font = F(600, fs, 1); }
+    t(c.big[1], W / 2, y + 288, F(600, fs, 1), C.yel, 'center'); t(c.big[2], W / 2, y + 362, F(600, 56, 1), C.text, 'center'); y += 400;
+  }
   if (c.schedule) {
-    const ps = Object.keys(PRICES), gap = 12, w = (W - PAD * 2 - gap * (ps.length - 1)) / ps.length;
-    ps.forEach((b, i) => { const l = PAD + i * (w + gap); box(l, y, w, 188, 12, C.panel); t(bonusName(b), l + w / 2, y + 48, F(500, 31), C.text, 'center');
-      const pr = c.promo ? baht(cut(PRICES[b], c.promo)) : String(PRICES[b]); let fs = 78; x.font = F(600, fs, 1); while (fs > 40 && x.measureText(pr).width > w - 20) { fs -= 2; x.font = F(600, fs, 1); }
-      t(pr, l + w / 2, y + 124, F(600, fs, 1), C.yel, 'center');
-      if (c.promo && c.promo.off) { const old = 'ปกติ ' + PRICES[b]; t(old, l + w / 2, y + 166, F(400, 32), C.mute, 'center'); const nw = x.measureText(String(PRICES[b])).width, ow = x.measureText(old).width; x.fillStyle = C.mute; x.fillRect(l + w / 2 + ow / 2 - nw - 3, y + 155, nw + 6, 3); }
-      else t('บาท/ชม.', l + w / 2, y + 166, F(400, 32), C.mute, 'center'); });
-    if (c.promo && c.promo.off) { y += 44; t('บาทต่อชั่วโมง', W - PAD, y + 194, F(400, 32), C.mute, 'right'); }
+    const off = c.promo && c.promo.off;
+    tiles(Object.keys(PRICES).map(b => ({ top: bonusName(b), price: c.promo ? baht(cut(PRICES[b], c.promo)) : String(PRICES[b]), old: off ? String(PRICES[b]) : '', sub: 'บาท/ชม.' })), off && 'บาทต่อชั่วโมง');
     y += 188 + 70;
     for (const k of ['week', 'end']) {
       const cx = i => 376 + i * 183;
@@ -791,7 +845,7 @@ function drawCard(card) {
 
 // ====== แสดงผล ======
 const HERO = {
-  cash: ['รับกด Cash', '50 บาท ได้ 5,000 Cash'], m: ['แปลง M เป็นบาท', 'จำนวน M คูณเรทที่ตั้งไว้'],
+  cash: ['รับกด Cash', '50 บาท ได้ 5,000 Cash'], m: ['แปลง M เป็นบาท', 'จำนวน M คูณเรทที่ตั้งไว้', 'ลูกค้าใหม่', () => newConvert()],
   shop: ['สินค้า', 'กดบวกเพื่อเพิ่มลงออเดอร์', 'ล้างออเดอร์', () => clearCart()],
   job: ['งานวิ่งเควส', 'RAYCITY', 'เริ่มงานใหม่', () => newJob()], msell: ['ขาย M', 'แจ้งราคาแล้วส่งบิลให้ลูกค้า', 'ลูกค้าใหม่', () => newSale()]
 };
@@ -800,7 +854,7 @@ function render() {
   const c = T.cash(), m = T.m(), s = T.shop(), j = T.job(), k = T.msell(), d = num('discount');
   const less = o => d ? [['ราคาเต็ม', baht(o.full) + ' บาท'], ['ส่วนลด ' + nice(d) + '%', '-' + baht(o.off) + ' บาท']] : [];
   $('cashSum').innerHTML = sumHTML([...less(c), ['จ่ายเป็นเงินเกม', fmt(c.m, 3) + ' M']], 'ลูกค้าจ่าย', baht(c.net), 'บาท');
-  $('mSum').innerHTML = sumHTML([['เทียบเป็น', fmt(m.cash, 0) + ' Cash']], 'ราคา', baht(m.net), 'บาท');
+  $('mSum').innerHTML = sumHTML([['เทียบเป็น', fmt(m.cash, 0) + ' Cash'], ...mBill(m), m.free && ['ลูกค้าได้รับ', nice(m.get, 3) + ' M']], 'ราคา', baht(m.net), 'บาท');
   $('shopSum').innerHTML = sumHTML([['รวม ' + s.qty + ' ชิ้น', fmt(s.c, 0) + ' Cash'], ...less(s), ['จ่ายเป็นเงินเกม', fmt(s.m, 3) + ' M']], 'ลูกค้าจ่าย', baht(s.net), 'บาท');
   $('jobSum').innerHTML = sumHTML([timeRange() && ['เวลา', timeRange()], [nice(j.h) + ' ชม. x ' + baht(j.r) + ' บาท', baht(j.full) + ' บาท'], j.offName && [j.offName, '-' + baht(j.off) + ' บาท'], j.item && ['แถมฟรี', esc(j.item)]], 'ลูกค้าจ่าย', baht(j.net), 'บาท');
   $('msellSum').innerHTML = sumHTML(less(k), 'ลูกค้าจ่าย', baht(k.net), 'บาท');
@@ -810,6 +864,7 @@ function render() {
   $('hTitle').textContent = h[0]; $('hSub').textContent = h[1]; $('hLabel').textContent = view === 'm' ? 'ราคา' : 'ลูกค้าจ่าย'; $('hTotal').textContent = tot;
   $('hAct').hidden = !h[2]; if (h[2]) { $('hAct').textContent = h[2]; $('hAct').onclick = h[3]; }
   if (view === 'job') renderJob();
+  if (view === 'm') renderM();
   renderOut();
 }
 // ====== ประเภทงาน (แก้ไขได้ เก็บในเบราว์เซอร์) ======
@@ -899,6 +954,13 @@ function queueText() {               // ข้อความคิวว่า�
   return '📅 คิววันที่ ' + thaiDate() + '\n' + LINE + '\n' + (rows.join('\n') || 'หมดรอบของวันนี้แล้ว') + '\n\nสนใจรอบไหน แจ้งเวลาและจำนวนชั่วโมงได้เลยครับ';
 }
 
+function renderM() {
+  const p = mPromo(), late = val('mpEnd') && iso(new Date()) > val('mpEnd');
+  $('mPromo').hidden = step.m !== 0; $('mpFields').hidden = !mpOn; $('mpOn').setAttribute('aria-checked', mpOn);
+  $('mpSets').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', num('mpBuy') === +b.dataset.buy && num('mpFree') === +b.dataset.free && num('mpOff') === +b.dataset.off));
+  $('mpState').textContent = !mpOn ? 'ปิดอยู่' : p ? 'ใช้กับรูปราคาและบิลของลูกค้า' : late ? 'หมดโปรแล้ว' : 'ใส่จำนวนที่แถมหรือส่วนลดอย่างน้อยหนึ่งอย่าง';
+}
+
 function renderJob() {
   const wk = week(), st = val('jStart');
   $('jTypes').innerHTML = cleanTypes().map(t => `<button data-t="${esc(t)}" aria-pressed="${t === jType}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
@@ -978,10 +1040,14 @@ function clearCart() { if (Object.keys(cart).length && confirm('ล้างจ�
 const JOB_IDS = ['jCustomer','jNo','jHours','jRate','jDate','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'];
 const PROMO_IDS = ['pName','pItem','pOff','pMin','pEnd'];
 const SALE_IDS = ['sCustomer','sAmount','sNote'];
+const M_IDS = ['mCustomer','mAmount','mNote'];
+const MP_IDS = ['mpName','mpBuy','mpFree','mpOff','mpEnd'];
 function save() {
   store.set('calcSettings', { rate: val('rateM'), discount: val('discount') });
   store.set('jobDraft', { ...Object.fromEntries(JOB_IDS.map(i => [i, $(i).value])), jType, jBonus, curBk });
   store.set('jobPromo', { ...Object.fromEntries(PROMO_IDS.map(i => [i, $(i).value])), pOn, pUnit });
+  store.set('mDraft', Object.fromEntries(M_IDS.map(i => [i, $(i).value])));
+  store.set('mPromo', { ...Object.fromEntries(MP_IDS.map(i => [i, $(i).value])), mpOn });
   store.set('msellDraft', Object.fromEntries(SALE_IDS.map(i => [i, $(i).value])));
 }
 function setBonus(b) { jBonus = b; if (PRICES[b]) $('jRate').value = PRICES[b]; }
@@ -991,6 +1057,7 @@ function newJob() {
   const n = parseInt(val('jNo')); ['jCustomer','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'].forEach(i => $(i).value = '');
   $('jNo').value = n ? n + 1 : ''; $('jDate').value = iso(new Date()); $('jHours').value = 2; step.job = 0; curBk = null; save(); render(); $('jCustomer').focus();
 }
+function newConvert() { if (!confirm('ล้างข้อมูลลูกค้าคนนี้?')) return; M_IDS.forEach(i => $(i).value = ''); step.m = 0; save(); render(); $('mCustomer').focus(); }
 function newSale() { if (!confirm('ล้างข้อมูลลูกค้าคนนี้?')) return; SALE_IDS.forEach(i => $(i).value = ''); step.msell = 0; save(); render(); $('sCustomer').focus(); }
 
 // ====== เหตุการณ์ ======
@@ -1010,6 +1077,8 @@ $('bkSave').onclick = saveBook;
 $('bkCopy').onclick = () => { step.job = 1; mode = 'img'; render(); document.querySelector('.out').scrollIntoView({ block: 'start' }); };
 $('bkList').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.open) openBook(+b.dataset.open); else dropBook(+b.dataset.del); };
 $('pOn').onclick = () => { pOn = !pOn; save(); render(); };
+$('mpOn').onclick = () => { mpOn = !mpOn; save(); render(); };
+$('mpSets').onclick = e => { const d = e.target.dataset; if (d.buy) { $('mpBuy').value = d.buy; $('mpFree').value = d.free; $('mpOff').value = d.off; save(); render(); } };
 $('pUnits').onclick = e => { if (e.target.dataset.u) { pUnit = e.target.dataset.u; save(); render(); } };
 $('slots').onclick = e => { const b = e.target.closest('button'); if (b) { $('jStart').value = SLOTS[b.dataset.i][0]; syncSlot(); save(); render(); } };
 $('items').onclick = e => {
@@ -1040,6 +1109,8 @@ $('accountPanel').onclick = e => { if (e.target === $('accountPanel')) $('accoun
   const pr = store.json('jobPromo') || {}; PROMO_IDS.forEach(i => { if (pr[i]) $(i).value = pr[i]; }); pOn = !!pr.pOn; if (pr.pUnit) pUnit = pr.pUnit;
   const k = store.json('msellDraft') || {}; SALE_IDS.forEach(i => { if (k[i]) $(i).value = k[i]; });
   $('cashAmount').value = 5000; $('mAmount').value = 10;
+  const mp = store.json('mPromo') || {}; MP_IDS.forEach(i => { if (mp[i]) $(i).value = mp[i]; }); mpOn = !!mp.mpOn;
+  const md = store.json('mDraft'); if (md) M_IDS.forEach(i => $(i).value = md[i] || '');
   renderItems(); refreshAccount(); show(store.get('activeView') || 'cash');
   { const c = document.createElement('canvas'); c.width = 1400; c.height = 420; burst(c.getContext('2d'), 1090, 330, 0, 0, 1400, 420, 1150, false, BLUE);
     document.documentElement.style.setProperty('--burst', 'url(' + c.toDataURL('image/jpeg', .85) + ')'); }
