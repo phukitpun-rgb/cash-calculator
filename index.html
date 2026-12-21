@@ -689,7 +689,7 @@ const VIEWS = {
       card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who('jCustomer'), ['งาน', jType], ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], ['วันที่', thaiDate()], ['คาดว่าเสร็จ', endTime() && endTime() + ' น.'], freeRow(t)], total: ['เข้าไอดีเวลา', val('jStart') || '--:--', 'น.'], note: 'ตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' },
       text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText('jCustomer') + 'ยอด: ' + baht(t.net) + ' บาท\nวันที่: ' + thaiDate() + '\n⏰ เข้าไอดีเวลา ' + val('jStart') + ' น.\nคาดว่าเสร็จ ' + endTime() + ' น. (' + hoursText() + ')\n' + freeText(t) + '\nตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' }; } },
     { name: 'เริ่มงาน', make() { return { need: !val('jStart') ? 'ใส่เวลาเริ่มก่อน' : val('jYt') ? '' : 'ใส่ลิงก์ YouTube ก่อน', textFirst: true,
-      card: { title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
+      card: { theme: 'amber', title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
       text: '🔴 เริ่มงานแล้วครับ\n' + whoText('jCustomer') + 'งาน: ' + jType + '\nคาดว่าเสร็จประมาณ ' + endTime() + ' น.\n\nดูสดได้ที่\n' + val('jYt') }; } },
     { name: 'ส่งงาน', make() {
       const a = val('jLvBefore'), b = val('jLvAfter'), ea = val('jExpBefore'), eb = val('jExpAfter'), up = Number(b) - Number(a), no = val('jNo');
@@ -728,7 +728,7 @@ const VIEWS = {
 
 // ====== วาดรูป ======
 const W = 1080, PAD = 72;
-// สีของบิล: แดงใช้ทั่วไป เขียวคือเราขาย M ฟ้าคือเรารับซื้อ M ส่วนงานวิ่งเควส โอนเงินเป็นส้มเหลือง ยืนยันเป็นเขียว
+// สีของบิล: แดงใช้ทั่วไป เขียวคือเราขาย M ฟ้าคือเรารับซื้อ M ส่วนงานวิ่งเควส โอนเงินและเริ่มงานเป็นส้มเหลือง ยืนยันเป็นเขียว
 const THEMES = {
   red: { bg: '#120c0d', panel: '#26191b', line: '#45302f', text: '#fbf6f4', mute: '#c4b3b1', yel: '#ffbe55', bar: '#cf1f2c', name2: '#ff5563', shade: '18,12,13', shade2: '18,6,7', foot: '150,20,24', ring: '#ffe3c2', glow: '#ff2a1a', tag: '#ffe9e2', url: '#b09f9d', edge: '255,190,150', ink: '#2b0c08', ink2: '#6b1d12',
     hot: [[0, '#ff9a2e'], [.16, '#e3201b'], [.5, '#7d0d10'], [1, '#2a0809']], tone: [[0, '#e8261f'], [.3, '#b51518'], [.65, '#640b0e'], [1, '#22090a']], ray: ['rgba(20,2,2,.34)', 'rgba(255,90,70,.22)', 'rgba(255,120,70,.30)'] },
