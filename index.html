@@ -290,6 +290,22 @@ label,.lab,.hero p,.price span,.hint,.item .n small,.acct small,.sw small,.need,
 .labrow .link{min-height:32px;padding:0 0 0 16px}
 .opts button.plus{border-style:dashed;border-color:var(--line-2);background:none;color:var(--muted)}
 .opts button.plus:hover{color:var(--text);border-color:var(--blue)}
+.slots small{font-size:14px;color:#86dba6}
+.slots small.part{color:var(--gold)}
+.slots small.full{color:var(--red)}
+.slots button[aria-pressed=true] small{color:#a5ecc0}
+.slots button[aria-pressed=true] small.part{color:var(--gold)}
+.slots button[aria-pressed=true] small.full{color:#ffb1ab}
+.queue{margin-bottom:24px}
+.queue .labrow{margin-top:24px}
+.queue h3{font:500 var(--s15) var(--ui);color:var(--muted);padding:14px 0 2px}
+.bk{display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line)}
+.bk .go{flex:1;min-width:0;display:grid;grid-template-columns:118px minmax(0,1fr);gap:0 14px;align-items:center;text-align:left;padding:10px 0;min-height:60px}
+.bk .go>b{font:500 17px var(--num);white-space:nowrap}
+.bk .go span{font-weight:500;overflow-wrap:anywhere}
+.bk .go small{display:block;font-size:var(--s15);font-weight:400;color:var(--muted)}
+.bk .go:hover span{text-decoration:underline;text-underline-offset:4px}
+.bk.on{background:var(--soft);border-radius:10px;padding-left:12px;border-color:transparent}
 .typerow{display:grid;grid-template-columns:1fr 44px;gap:6px;margin-bottom:8px;align-items:center}
 .typerow .plain{width:100%}
 .typerow .sq{width:44px;height:44px}
@@ -392,6 +408,12 @@ label,.lab,.hero p,.price span,.hint,.item .n small,.acct small,.sw small,.need,
         </div>
         <p class="hint warn" id="jWarn" style="margin:-8px 0 20px" hidden></p>
         <div class="sum" id="jobSum"></div>
+        <div class="queue">
+          <p class="hint warn" id="bkWarn" style="margin:0 0 12px" hidden></p>
+          <button class="btn" id="bkSave" style="width:100%"></button>
+          <div class="labrow"><div class="lab">คิวที่จองไว้</div><button class="link" id="bkCopy">คัดลอกคิวว่างส่งลูกค้า</button></div>
+          <div id="bkList"></div>
+        </div>
       </section>
 
       <section data-view="msell" hidden>
@@ -490,6 +512,7 @@ let view = 'cash', mode = 'img';
 const step = { cash: 0, m: 0, shop: 0, job: 0, msell: 0 };
 let catalog = [], cart = {}, qrImg = null;
 const logo = new Image();
+let books = [], curBk = null;       // คิวที่จองไว้ และคิวที่เปิดอยู่ในฟอร์ม
 let types = [...JOB_TYPES], jType = types[0], jBonus = 150, pOn = false, pUnit = '%';
 
 // ====== คำนวณ ======
@@ -791,11 +814,76 @@ function saveTypes() {
 function addType() { let i = types.findIndex(t => !t.trim()); if (i < 0) i = types.push('') - 1; drawTypes(i); }
 function openTypes(add) { drawTypes(); $('typesPanel').showModal(); if (add) addType(); else document.activeElement.blur(); }
 
+// ====== จองรอบ (เก็บในเบราว์เซอร์) ======
+const HOUR = 3600000;
+const at = (d, t) => { const a = d.split('-').map(Number), b = t.split(':').map(Number); return new Date(a[0], a[1] - 1, a[2], b[0], b[1]).getTime(); };
+const hm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
+const span = f => { const a = at(f.jDate, f.jStart); return [a, a + parseFloat(f.jHours) * HOUR]; };
+const range = f => span(f).map(hm).join('–');
+const formNow = () => ({ ...Object.fromEntries(JOB_IDS.map(i => [i, val(i)])), jType, jBonus });
+const ready = f => !!(f.jDate && f.jStart && parseFloat(f.jHours) > 0);
+const byTime = () => [...books].sort((a, b) => span(a)[0] - span(b)[0]);
+const clash = f => { if (!ready(f)) return []; const [a, z] = span(f); return byTime().filter(b => { const [x, y] = span(b); return b.id !== curBk && x < z && y > a; }); };
+const sameBook = (b, f) => [...JOB_IDS, 'jType', 'jBonus'].every(k => String(b[k] ?? '') === String(f[k] ?? ''));
+function unsaved() { const f = formNow(), b = books.find(x => x.id === curBk); return b ? !sameBook(b, f) : !!f.jCustomer; }
+function slotSpan(s) { const a = at(val('jDate'), s[0]); return [a, a + ((mins(s[1]) - mins(s[0]) + 1440) % 1440) * 60000]; }
+function freeIn(s) {                 // ช่วงที่ยังว่างในรอบนั้น ตัดเวลาที่ผ่านไปแล้วออก (ปัดขึ้นทีละครึ่งชั่วโมง)
+  const [a, z] = slotSpan(s), out = []; let c = Date.now() > a ? Math.ceil(Date.now() / (HOUR / 2)) * HOUR / 2 : a;
+  for (const b of byTime()) { const [x, y] = span(b); if (y <= c || x >= z) continue; if (x > c) out.push([c, x]); c = Math.max(c, y); }
+  if (c < z) out.push([c, z]);
+  return out;
+}
+function slotState(s) {
+  if (!val('jDate')) return '';
+  const [a, z] = slotSpan(s); if (z <= Date.now()) return '<small class="part">ผ่านไปแล้ว</small>';
+  const left = freeIn(s).reduce((n, g) => n + g[1] - g[0], 0);
+  return !left ? '<small class="full">เต็ม</small>' : left < z - a ? `<small class="part">ว่าง ${nice(left / HOUR)} ชม.</small>` : '<small>ว่าง</small>';
+}
+const saveBooks = () => store.set('jobBookings', books);
+function renderBooks() {
+  const f = formNow(), hit = clash(f), cur = books.find(b => b.id === curBk), day = val('jDate');
+  $('bkWarn').hidden = !hit.length;
+  $('bkWarn').textContent = hit.length ? 'เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ') : '';
+  $('bkSave').textContent = !cur ? 'จองรอบนี้' : sameBook(cur, f) ? 'จองแล้ว' : 'บันทึกที่แก้ในคิวนี้';
+  $('bkSave').disabled = !!cur && sameBook(cur, f);
+  let last = '';
+  $('bkList').innerHTML = byTime().filter(b => span(b)[1] > Date.now() || b.jDate === day).map(b => {
+    const h = b.jDate === last ? '' : `<h3>${b.jDate === iso(new Date()) ? 'วันนี้ ' : ''}${thaiIso(b.jDate)}</h3>`; last = b.jDate;
+    return h + `<div class="bk${b.id === curBk ? ' on' : ''}"><button class="go" data-open="${b.id}"><b>${range(b)}</b><span>${esc(b.jCustomer)}<small>${esc(b.jType)} ${nice(b.jHours)} ชม.</small></span></button><button class="sq x" data-del="${b.id}" aria-label="ลบคิวของ ${esc(b.jCustomer)}">✕</button></div>`;
+  }).join('') || '<p class="hint" style="margin:0">ยังไม่มีคิว ใส่ชื่อลูกค้า วันที่ และเวลาเริ่ม แล้วกดจองรอบนี้</p>';
+}
+function saveBook() {
+  const f = formNow();
+  const miss = [['jCustomer', 'ชื่อลูกค้า'], ['jDate', 'วันที่'], ['jStart', 'เวลาเริ่ม']].find(m => !f[m[0]]) || (ready(f) ? null : ['jHours', 'จำนวนชั่วโมง']);
+  if (miss) { toast('ใส่' + miss[1] + 'ก่อนจอง'); $(miss[0]).focus(); return; }
+  const hit = clash(f);
+  if (hit.length && !confirm('เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ') + '\nจองซ้อนเลยไหม?')) return;
+  const i = books.findIndex(b => b.id === curBk);
+  if (i >= 0) books[i] = { ...f, id: curBk }; else { curBk = books.reduce((a, b) => Math.max(a, b.id), 0) + 1; books.push({ ...f, id: curBk }); }
+  const ok = saveBooks(); save(); render();
+  toast(ok ? (i >= 0 ? 'บันทึกแล้ว ' : 'จองแล้ว ') + f.jCustomer + ' ' + range(f) : 'เบราว์เซอร์นี้บันทึกคิวไว้ไม่ได้');
+}
+function openBook(id) {
+  const b = books.find(x => x.id === id); if (!b || id === curBk) return;
+  if (unsaved() && !confirm('ข้อมูลในฟอร์มยังไม่ได้บันทึกเป็นคิว เปิดคิวของ ' + b.jCustomer + ' แทนเลยไหม?')) return;
+  JOB_IDS.forEach(i => $(i).value = b[i] ?? ''); jBonus = b.jBonus;
+  if (!types.includes(b.jType)) { types.push(b.jType); store.set('jobTypes', cleanTypes()); }
+  jType = b.jType; curBk = id; save(); render(); toast('เปิดคิวของ ' + b.jCustomer + ' แล้ว');
+}
+function dropBook(id) {
+  const b = books.find(x => x.id === id); if (!b || !confirm('ลบคิวของ ' + b.jCustomer + ' ' + thaiIso(b.jDate) + ' ' + range(b) + '?')) return;
+  books = books.filter(x => x.id !== id); if (curBk === id) curBk = null; saveBooks(); save(); render();
+}
+function queueText() {               // ข้อความคิวว่างของวันที่เลือก ไม่มีชื่อลูกค้าคนอื่น
+  const rows = SLOTS.filter(s => slotSpan(s)[1] > Date.now()).map(s => { const g = freeIn(s); return s[0] + '–' + s[1] + '  ' + (g.length ? 'ว่าง' + (g.length === 1 && g[0][0] === slotSpan(s)[0] && g[0][1] === slotSpan(s)[1] ? '' : ' ' + g.map(x => x.map(hm).join('–')).join(', ')) : 'เต็ม'); });
+  return '📅 คิววันที่ ' + thaiDate() + '\n' + LINE + '\n' + (rows.join('\n') || 'หมดรอบของวันนี้แล้ว') + '\n\nสนใจรอบไหน แจ้งเวลาและจำนวนชั่วโมงได้เลยครับ';
+}
+
 function renderJob() {
   const wk = week(), st = val('jStart');
   $('jTypes').innerHTML = cleanTypes().map(t => `<button data-t="${esc(t)}" aria-pressed="${t === jType}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
   $('slotLab').textContent = 'ช่วงโบนัส EXP ' + wk.name;
-  $('slots').innerHTML = SLOTS.map((s, i) => `<button data-i="${i}" aria-pressed="${st === s[0]}"><b${wk.rows[0][i + 1] >= 200 ? ' class="hi"' : ''}>${wk.rows[0][i + 1]}%</b>${s[0]}–${s[1]}</button>`).join('');
+  $('slots').innerHTML = SLOTS.map((s, i) => `<button data-i="${i}" aria-pressed="${st === s[0]}"><b${wk.rows[0][i + 1] >= 200 ? ' class="hi"' : ''}>${wk.rows[0][i + 1]}%</b>${s[0]}–${s[1]}${slotState(s)}</button>`).join('');
   $('jBonuses').innerHTML = Object.keys(PRICES).map(Number).map(b => `<button data-b="${b}" aria-pressed="${b === jBonus}">${b ? b + '%' : 'ไม่มีโบนัส'}</button>`).join('');
   let warn = '';
   if (st && jBonus) {
@@ -808,6 +896,7 @@ function renderJob() {
   $('pUnits').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === pUnit));
   const p = promo(), late = val('pEnd') && val('jDate') > val('pEnd');
   $('pState').textContent = !pOn ? 'ปิดอยู่' : p ? 'ใช้กับตารางและบิลของลูกค้า' : late ? 'หมดโปรแล้ว สำหรับงานวันที่เลือกไว้' : 'ใส่ฟรีไอเทมหรือส่วนลดอย่างน้อยหนึ่งอย่าง';
+  renderBooks();
   $('jLive').hidden = step.job < 4; $('jResult').hidden = step.job !== 5;
 }
 function renderOut() {
@@ -840,10 +929,10 @@ async function copyImage() {
   try { await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob() })]); toast('คัดลอกรูปแล้ว วางในแชทได้เลย'); }
   catch (e) { await download(); toast('เบราว์เซอร์นี้คัดลอกรูปไม่ได้ จึงบันทึกเป็นไฟล์ให้แทน'); }
 }
-async function copyMsg() {
-  const text = now.text;
+async function copyMsg() { return copyText(now.text); }
+async function copyText(text) {
   try { await navigator.clipboard.writeText(text); }
-  catch (e) { const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) { setMode('txt'); return toast('คัดลอกไม่ได้ กดค้างที่ข้อความเพื่อคัดลอกเอง'); } }
+  catch (e) { const a = document.createElement('textarea'); a.value = text; a.style.cssText = 'position:fixed;opacity:0'; document.body.append(a); a.select(); const ok = document.execCommand('copy'); a.remove(); if (!ok) { if (text === now.text) setMode('txt'); return toast('คัดลอกไม่ได้ กดค้างที่ข้อความเพื่อคัดลอกเอง'); } }
   toast('คัดลอกข้อความแล้ว วางในแชทได้เลย');
 }
 const fileName = () => 'rcx-' + view + '-' + (step[view] + 1) + '.png';
@@ -871,7 +960,7 @@ const PROMO_IDS = ['pName','pItem','pOff','pMin','pEnd'];
 const SALE_IDS = ['sCustomer','sAmount','sNote'];
 function save() {
   store.set('calcSettings', { rate: val('rateM'), discount: val('discount') });
-  store.set('jobDraft', { ...Object.fromEntries(JOB_IDS.map(i => [i, $(i).value])), jType, jBonus });
+  store.set('jobDraft', { ...Object.fromEntries(JOB_IDS.map(i => [i, $(i).value])), jType, jBonus, curBk });
   store.set('jobPromo', { ...Object.fromEntries(PROMO_IDS.map(i => [i, $(i).value])), pOn, pUnit });
   store.set('msellDraft', Object.fromEntries(SALE_IDS.map(i => [i, $(i).value])));
 }
@@ -880,7 +969,7 @@ function syncSlot() { const i = SLOTS.findIndex(s => s[0] === val('jStart')); if
 function newJob() {
   if (!confirm('ล้างข้อมูลลูกค้าคนนี้แล้วเริ่มงานใหม่?')) return;
   const n = parseInt(val('jNo')); ['jCustomer','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'].forEach(i => $(i).value = '');
-  $('jNo').value = n ? n + 1 : ''; $('jDate').value = iso(new Date()); $('jHours').value = 2; step.job = 0; save(); render(); $('jCustomer').focus();
+  $('jNo').value = n ? n + 1 : ''; $('jDate').value = iso(new Date()); $('jHours').value = 2; step.job = 0; curBk = null; save(); render(); $('jCustomer').focus();
 }
 function newSale() { if (!confirm('ล้างข้อมูลลูกค้าคนนี้?')) return; SALE_IDS.forEach(i => $(i).value = ''); step.msell = 0; save(); render(); $('sCustomer').focus(); }
 
@@ -897,6 +986,9 @@ $('typeRows').onclick = e => { const d = e.target.dataset.del; if (d != null) { 
 $('typesPanel').addEventListener('close', () => { types = cleanTypes(); if (!types.length) types = store.json('jobTypes') || [...JOB_TYPES]; saveTypes(); });
 $('jTypes').onclick = e => { if ('add' in e.target.dataset) return openTypes(true); if (e.target.dataset.t) { jType = e.target.dataset.t; save(); render(); } };
 $('jBonuses').onclick = e => { if (e.target.dataset.b) { setBonus(+e.target.dataset.b); save(); render(); } };
+$('bkSave').onclick = saveBook;
+$('bkCopy').onclick = () => val('jDate') ? copyText(queueText()) : toast('เลือกวันที่ก่อน');
+$('bkList').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.open) openBook(+b.dataset.open); else dropBook(+b.dataset.del); };
 $('pOn').onclick = () => { pOn = !pOn; save(); render(); };
 $('pUnits').onclick = e => { if (e.target.dataset.u) { pUnit = e.target.dataset.u; save(); render(); } };
 $('slots').onclick = e => { const b = e.target.closest('button'); if (b) { $('jStart').value = SLOTS[b.dataset.i][0]; syncSlot(); save(); render(); } };
@@ -922,7 +1014,8 @@ $('accountPanel').onclick = e => { if (e.target === $('accountPanel')) $('accoun
   catalog = store.json('shopCatalog') || [900, 2900, 6900].map((cash, i) => ({ id: i + 1, name: 'Item โกดัง 7 วัน', cash })); cart = store.json('shopCart') || {};
   const j = store.json('jobDraft') || {}; JOB_IDS.forEach(i => { if (j[i]) $(i).value = j[i]; });
   const ty = store.json('jobTypes'); if (Array.isArray(ty) && ty.length) types = ty.map(String); jType = types[0]; if (types.includes(j.jType)) jType = j.jType; if (j.jBonus != null) jBonus = j.jBonus;
-  const old = new Date(); old.setDate(old.getDate() - 1); if (!val('jDate') || val('jDate') < iso(old)) $('jDate').value = iso(new Date());
+  const bk = store.json('jobBookings'); if (Array.isArray(bk)) books = bk.filter(b => b && b.id && ready(b)); if (books.some(b => b.id === j.curBk)) curBk = j.curBk;
+  const old = new Date(); old.setDate(old.getDate() - 1); if (!val('jDate') || val('jDate') < iso(old)) { $('jDate').value = iso(new Date()); curBk = null; }
   if (!val('jHours')) $('jHours').value = 2; if (!val('jRate')) $('jRate').value = PRICES[jBonus] || 60;
   const pr = store.json('jobPromo') || {}; PROMO_IDS.forEach(i => { if (pr[i]) $(i).value = pr[i]; }); pOn = !!pr.pOn; if (pr.pUnit) pUnit = pr.pUnit;
   const k = store.json('msellDraft') || {}; SALE_IDS.forEach(i => { if (k[i]) $(i).value = k[i]; });
