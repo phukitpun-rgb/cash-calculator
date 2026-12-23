@@ -786,16 +786,16 @@ const mSteps = o => {
   const char = () => val(o.char) && ['ตัวละครที่รับ M', val(o.char)], charText = () => val(o.char) ? 'ตัวละครที่รับ M: ' + val(o.char) + '\n' : '';
   return [
     { name: 'ราคา', make() { const t = o.deal(), cash = fmt(t.cash, 0) + ' Cash'; return { need: t.net ? '' : none,
-      card: { title: o.title, rows: [who(o.who), ['จำนวน', nice(t.m, 3) + ' M'], ['ราคา M ละ', nice(num('rateM')) + ' บาท'], o.cash && ['เทียบเป็น', cash], ...mBill(t)], total: ['ราคาสุทธิ', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
+      card: { theme: 'red', title: o.title, rows: [who(o.who), ['จำนวน', nice(t.m, 3) + ' M'], ['ราคา M ละ', nice(num('rateM')) + ' บาท'], o.cash && ['เทียบเป็น', cash], ...mBill(t)], total: ['ราคาสุทธิ', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
       text: '💎 ' + o.title + '\n' + LINE + '\n' + whoText(o.who) + 'จำนวน: ' + nice(t.m, 3) + ' M\nราคา M ละ: ' + nice(num('rateM')) + ' บาท\n' + (o.cash ? 'เทียบเป็น: ' + cash + '\n' : '') + mBillText(t) + LINE + '\n💵 ราคาสุทธิ ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
     { name: 'โอนเงิน', make() { const t = o.deal(), item = o.verb + ' ' + nice(t.m, 3) + ' M'; return { need: t.net ? needAcc() : none,
-      card: { title: 'แจ้งชำระเงิน', rows: [who(o.who), ['รายการ', item], ...mBill(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
+      card: { theme: 'amber', title: 'แจ้งชำระเงิน', rows: [who(o.who), ['รายการ', item], ...mBill(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
       text: '💵 ยอดโอน ' + baht(t.net) + ' บาท\n' + whoText(o.who) + 'รายการ: ' + item + (mBillText(t) ? '\n' + mBillText(t).trim() : '') + accountText() + '\n\nโอนแล้วส่งสลิปในแชทได้เลยครับ' }; } },
     { name: 'ยืนยัน', make() { const t = o.deal(), n = val(o.note), ask = val(o.char) ? 'กำลังส่ง M ให้ตัวละครนี้ครับ ขอบคุณครับ' : 'ส่งชื่อตัวละครที่จะรับ M กลับมาในแชทด้วยนะครับ'; return { need: t.net ? '' : none,
-      card: { title: 'ได้รับเงินแล้ว', rows: [who(o.who), ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], free(t), char(), n && ['กำหนดส่ง', n]], total: ['จำนวนที่จะได้รับ', nice(t.get, 3), 'M'], note: ask },
+      card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who(o.who), ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], free(t), char(), n && ['กำหนดส่ง', n]], total: ['จำนวนที่จะได้รับ', nice(t.get, 3), 'M'], note: ask },
       text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText(o.who) + 'ยอด: ' + baht(t.net) + ' บาท\nจำนวนที่จะได้รับ: ' + got(t) + '\n' + charText() + (n ? 'กำหนดส่ง: ' + n + '\n' : '') + '\n' + (val(o.char) ? '' : '📝 ') + ask }; } },
     { name: 'ส่งแล้ว', make() { const t = o.deal(); return { need: t.net ? '' : none,
-      card: { title: 'ส่ง M เรียบร้อย', rows: [who(o.who), char(), ['ยอดที่ชำระ', baht(t.net) + ' บาท'], free(t)], total: ['ส่งแล้ว', nice(t.get, 3), 'M'], note: 'เช็กยอดในเกมได้เลยครับ ขอบคุณที่ใช้บริการครับ' },
+      card: { theme: 'red', title: 'ส่ง M เรียบร้อย', rows: [who(o.who), char(), ['ยอดที่ชำระ', baht(t.net) + ' บาท'], free(t)], total: ['ส่งแล้ว', nice(t.get, 3), 'M'], note: 'เช็กยอดในเกมได้เลยครับ ขอบคุณที่ใช้บริการครับ' },
       text: '🎉 ส่ง M เรียบร้อยแล้วครับ\n' + LINE + '\n' + whoText(o.who) + charText() + 'จำนวน: ' + got(t) + '\nยอดที่ชำระ: ' + baht(t.net) + ' บาท\n\nเช็กยอดในเกมได้เลยครับ\nขอบคุณที่ใช้บริการครับ 🙏\n\n' + contactText }; } }
   ];
 };
@@ -850,13 +850,13 @@ const VIEWS = {
       card: { title: 'รับซื้อ M วันนี้', sub: day, big: ['รับซื้อ M ละ', nice(n), 'บาท'], note: 'มีกี่ M แจ้งจำนวนได้เลยครับ' },
       text: '💎 รับซื้อ M ละ ' + nice(n) + ' บาท\nราคาวันที่ ' + day + '\n\nมีกี่ M แจ้งจำนวนได้เลยครับ' }; } },
     { name: 'สรุป', make() { const t = T.mbuy(); return { need: buyNeed(t),
-      card: { title: 'สรุปรับซื้อ M', rows: [seller(), ['จำนวน', nice(t.m, 3) + ' M'], ['ราคารับซื้อ', nice(num('bRate')) + ' บาท/M']], total: ['คุณจะได้รับ', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
+      card: { theme: 'red', title: 'สรุปรับซื้อ M', rows: [seller(), ['จำนวน', nice(t.m, 3) + ' M'], ['ราคารับซื้อ', nice(num('bRate')) + ' บาท/M']], total: ['คุณจะได้รับ', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
       text: '📋 สรุปรับซื้อ M\n' + LINE + '\n' + sellerText() + 'จำนวน: ' + nice(t.m, 3) + ' M\nราคารับซื้อ: ' + nice(num('bRate')) + ' บาท/M\n' + LINE + '\n💵 คุณจะได้รับ ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
     { name: 'รับ M', make() { const t = T.mbuy(), g = val('bGame'); return { need: buyNeed(t) || (g ? '' : 'ใส่ไอดีเกมที่รับ M ก่อน'),
-      card: { title: 'ส่ง M มาที่ไอดีนี้', rows: [seller(), ['ไอดีที่รับ M', g], ['ยอดที่จะโอนให้', baht(t.net) + ' บาท']], total: ['จำนวนที่ต้องส่ง', nice(t.m, 3), 'M'], note: 'ส่งแล้วแจ้งเลขบัญชีรับเงินในแชทได้เลยครับ' },
+      card: { theme: 'amber', title: 'ส่ง M มาที่ไอดีนี้', rows: [seller(), ['ไอดีที่รับ M', g], ['ยอดที่จะโอนให้', baht(t.net) + ' บาท']], total: ['จำนวนที่ต้องส่ง', nice(t.m, 3), 'M'], note: 'ส่งแล้วแจ้งเลขบัญชีรับเงินในแชทได้เลยครับ' },
       text: '🎮 ส่ง M มาที่ไอดี: ' + g + '\n' + sellerText() + 'จำนวน: ' + nice(t.m, 3) + ' M\nยอดที่จะโอนให้: ' + baht(t.net) + ' บาท\n\nส่งแล้วแจ้งเลขบัญชีรับเงินในแชทได้เลยครับ' }; } },
     { name: 'โอนแล้ว', make() { const t = T.mbuy(), a = val('bPayTo'); return { need: buyNeed(t),
-      card: { title: 'โอนเงินให้แล้ว', rows: [seller(), ['ได้รับ', nice(t.m, 3) + ' M'], a && ['โอนเข้าบัญชี', a]], total: ['ยอดที่โอน', baht(t.net)], note: 'เช็กยอดเงินได้เลยครับ ขอบคุณครับ' },
+      card: { theme: 'green', title: 'โอนเงินให้แล้ว', rows: [seller(), ['ได้รับ', nice(t.m, 3) + ' M'], a && ['โอนเข้าบัญชี', a]], total: ['ยอดที่โอน', baht(t.net)], note: 'เช็กยอดเงินได้เลยครับ ขอบคุณครับ' },
       text: '✅ ได้รับ M ครบแล้ว โอนเงินให้แล้วครับ\n' + LINE + '\n' + sellerText() + 'ได้รับ: ' + nice(t.m, 3) + ' M\nยอดที่โอน: ' + baht(t.net) + ' บาท\n' + (a ? 'โอนเข้าบัญชี: ' + a + '\n' : '') + '\nเช็กยอดเงินได้เลยครับ ขอบคุณครับ' }; } }
   ]
 };
@@ -874,6 +874,7 @@ const THEMES = {
   amber: { bg: '#141008', panel: '#2a2111', line: '#4d3d20', text: '#fdf9f0', mute: '#cfc0a2', yel: '#ffce5c', bar: '#d07a08', name2: '#ffcb47', shade: '20,16,8', shade2: '24,14,2', foot: '190,115,12', ring: '#fff0c8', glow: '#ffb11f', tag: '#fff3da', url: '#b8a988', edge: '255,232,170', ink: '#2e1a02', ink2: '#6e4308',
     hot: [[0, '#ffe680'], [.16, '#f59a14'], [.5, '#9a5505'], [1, '#2c1803']], tone: [[0, '#ffb52e'], [.3, '#dd870f'], [.65, '#8a4d05'], [1, '#2a1703']], ray: ['rgba(30,14,0,.32)', 'rgba(255,220,120,.24)', 'rgba(255,225,130,.32)'] }
 };
+// สีรูปตามขั้น: ราคากับส่งแล้วแดง รอโอนหรือรอรับเหลืองส้ม ได้รับแล้วเขียว (card.theme) ส่วนนี้เป็นสีประจำเมนู ใช้กับแบนเนอร์และรูปเรท
 const VIEW_THEME = { m: 'green', msell: 'green', mbuy: 'sky' };
 let C = THEMES.red;
 const F = (w, s, n) => `${w} ${s}px ${n ? "Kanit, 'IBM Plex Sans Thai'" : "'IBM Plex Sans Thai', Kanit"}, sans-serif`;
