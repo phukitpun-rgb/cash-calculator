@@ -410,7 +410,10 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 @media (min-width:961px){.stage{height:calc(100vh - 512px)}}
 .lvh{font:600 18px/1.4 var(--num);color:var(--text);margin-bottom:10px}
 .car{border-radius:14px;background:rgba(120,150,210,.08);padding:12px 14px 0;margin-bottom:12px}
-.car .labrow{align-items:center;min-height:40px}.car .labrow .lab{margin:0;color:var(--text)}.car .f{margin-bottom:14px}
+.carname{display:flex;align-items:center;gap:10px;margin-bottom:10px}.carname label{margin:0;color:var(--text);white-space:nowrap}.carname .in{flex:1;min-width:0}.car .f{margin-bottom:12px;min-width:0}
+.lvs{display:grid;grid-template-columns:2fr 3fr 2fr 3fr;gap:0 7px}.lvs .in input,.lvs .in.u input{padding:0 8px;font-size:16px}.lvs .in.u input{padding-right:20px}.lvs .in span{right:6px;font-size:13px}
+.carbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
+#carBulk{margin:-8px 0 22px}#carBulk textarea{height:auto;min-height:150px;padding:12px 14px;line-height:1.6;resize:vertical;font-family:inherit}#carBulk .btn{width:100%;margin-top:10px}
 </style>
 </head>
 <body>
@@ -499,7 +502,8 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
             <div class="f"><label for="jExpAfter">EXP หลังทำ</label><div class="in u"><input type="number" id="jExpAfter" step="0.01" inputmode="decimal"><span>%</span></div></div>
           </div></div>
           <p class="hint warn" id="lvHint" style="margin:-8px 0 20px" hidden></p>
-          <div id="lvCar"><div class="lab lvh">เลเวลรถ</div><div id="carRows"></div><button class="btn" id="carAdd" style="width:100%;margin-bottom:22px">+ เพิ่มรถอีกคัน</button></div>
+          <div id="lvCar"><div class="lab lvh">เลเวลรถ</div><div id="carRows"></div><div class="carbtns"><button class="btn" id="carAdd">+ เพิ่มรถอีกคัน</button><button class="btn" id="carMany" aria-expanded="false" aria-controls="carBulk">พิมพ์หลายคันทีเดียว</button></div>
+            <div id="carBulk" hidden><label for="carText">บรรทัดละคัน: ชื่อรถ เลเวลก่อน เลเวลหลัง</label><textarea class="plain" id="carText" rows="5" placeholder="Phantom 120 150&#10;Storm 1 150&#10;Nova 1 87 44.2%"></textarea><p class="hint" id="carBad" role="status"></p><button class="btn" id="carPut">เพิ่มรถจากรายการนี้</button></div></div>
         </div>
         <div class="two">
           <div class="f"><label for="jCustomer">ชื่อหรือไอดีลูกค้า</label><div class="in"><input id="jCustomer" autocomplete="off"></div></div>
@@ -760,12 +764,13 @@ function level(label, a, ea, b, eb, cap) {
 function levels() {                  // ผลเลเวลที่ต้องส่ง: เก็บคนมีคนกับรถ เก็บรถมีเฉพาะรถ รถมีได้หลายคัน
   const j = ['jLvBefore', 'jExpBefore', 'jLvAfter', 'jExpAfter'].map(val), many = cars.length > 1;
   const person = jKind === 'car' ? null : level(jKind ? 'เลเวลคน' : '', ...j, jKind && CAP.char);
-  const list = jKind ? cars.map((c, i) => level(many ? c.name.trim() || 'คันที่ ' + (i + 1) : 'เลเวลรถ' + (c.name.trim() ? ' ' + c.name.trim() : ''), c.a, c.ea, c.b, c.eb, CAP.car)) : [];
+  const list = jKind ? cars.map((c, i) => ({ named: !!c.name.trim(), ...level(many ? c.name.trim() || 'คันที่ ' + (i + 1) : 'เลเวลรถ' + (c.name.trim() ? ' ' + c.name.trim() : ''), c.a, c.ea, c.b, c.eb, CAP.car) })) : [];
   return { person, list, many, sum: list.reduce((n, k) => n + Math.max(0, k.up || 0), 0), err: (person && person.err) || (list.find(k => k.err) || {}).err || '' };
 }
 const lvExp = (lv, e) => 'เลเวล ' + lv + (e ? ' (EXP ' + e + '%)' : '');
 const levelText = (k, icon) => (k.label ? icon + ' ' + k.label + '\n' : '') + '• ก่อนทำ (BEFORE): ' + lvExp(k.a, k.ea) + '\n• หลังทำ (AFTER): ' + (k.max ? 'เลเวล ' + k.b + ' ตันแล้ว' : lvExp(k.b, k.eb)) + '\n' + (k.gain ? '• ความคืบหน้า: ' + k.gain + '!\n' : '');
-const levelsText = v => (v.person ? levelText(v.person, '👤') : '') + v.list.map(k => levelText(k, '🚗')).join('') + (v.many && v.sum ? 'รวมเลเวลรถ ' + v.list.length + ' คัน: +' + v.sum + ' เลเวล\n' : '');
+const carLine = (k, i) => (i ? '' : '🚗 เลเวลรถ (ก่อนทำ → หลังทำ)\n') + (i + 1) + '. ' + (k.named ? k.label + ': ' : '') + lvExp(k.a, k.ea) + ' → ' + (k.max ? k.b + ' ตันแล้ว' : k.b + (k.eb ? ' (EXP ' + k.eb + '%)' : '')) + '\n';
+const levelsText = v => (v.person ? levelText(v.person, '👤') : '') + (v.list.length > 5 ? v.list.map(carLine).join('') : v.list.map(k => levelText(k, '🚗')).join('')) + (v.many && v.sum ? 'รวมเลเวลรถ ' + v.list.length + ' คัน: +' + v.sum + ' เลเวล\n' : '');
 const jobRows = () => [who('jCustomer'), ['งาน', jType], kindText() && ['เก็บเลเวล', kindText()], ['วันที่', thaiDate()], timeRange() && ['เวลา', timeRange()], ['ระยะเวลา', hoursText()]];
 
 const promoText = () => { const p = promo(); return p ? '🎁 ' + p.name + '\n' + promoLines(p).join('\n') + '\n' + (promoTerms(p) ? promoTerms(p) + '\n' : '') + '\n' : ''; };
@@ -1020,7 +1025,22 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
   }
   if (c.cars) {                                   // รถหลายคัน: คันละแถว
     t('เลเวลรถ ' + c.cars.list.length + ' คัน', PAD, y + 44, F(600, 50, 1), C.text); if (c.cars.sum) t('+' + c.cars.sum + ' เลเวล', W - PAD, y + 44, F(600, 54, 1), C.yel, 'right'); y += 70;
-    for (const k of c.cars.list) {
+    const small = c.cars.list.length > 5;          // เกิน 5 คัน: สองคอลัมน์ ให้บิลไม่ยาวเกินไป
+    if (small) {
+      const gap = 14, w = (W - PAD * 2 - gap) / 2, h = 122, half = Math.ceil(c.cars.list.length / 2);
+      c.cars.list.forEach((k, i) => {
+        const l = PAD + (i < half ? 0 : w + gap), q = y + i % half * (h + 12), no = k.named ? i + 1 + '.' : '', R = l + w - 22, mid = q + 79;
+        box(l, q, w, h, 12, C.panel); t(no, l + 20, q + 44, F(500, 32, 1), C.mute); const nx = no ? l + 28 + x.measureText(no).width : l + 20;
+        x.font = F(600, 34); let n = k.named ? k.label : 'คันที่ ' + (i + 1); if (x.measureText(n).width > R - nx) { const g = [...new Intl.Segmenter('th').segment(n)].map(v => v.segment); while (g.length && x.measureText(g.join('') + '…').width > R - nx) g.pop(); n = g.join('') + '…'; }
+        t(n, nx, q + 44, F(600, 34), C.text);
+        t(k.a || '–', l + 20, q + 98, F(600, 50, 1), C.text); const ax = l + 20 + x.measureText(k.a || '–').width + 16;
+        x.strokeStyle = C.yel; x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(ax, mid); x.lineTo(ax + 30, mid); x.moveTo(ax + 20, mid - 10); x.lineTo(ax + 30, mid); x.lineTo(ax + 20, mid + 10); x.stroke();
+        t(k.b || '–', ax + 46, q + 98, F(600, 50, 1), C.yel);
+        if (k.max) t('ตันแล้ว', R, q + 96, F(600, 34), C.yel, 'right'); else if (k.eb) t('EXP ' + k.eb + '%', R, q + 94, F(400, 30, 1), C.mute, 'right');
+      });
+      y += half * (h + 12);
+    }
+    for (const k of small ? [] : c.cars.list) {
       const R = W - PAD - 34, end = k.b || '–', sub = [k.ea && 'EXP ' + k.ea + '%', !k.max && k.eb && 'EXP ' + k.eb + '%'];
       box(PAD, y, W - PAD * 2, 150, 14, C.panel);
       x.font = F(600, 68, 1); const bw = Math.max(x.measureText(end).width, 120), aw = Math.max(x.measureText(k.a || '–').width, 120), bx = R - bw / 2, ax = R - bw - 90 - aw / 2, mx = R - bw - 45;
@@ -1193,11 +1213,23 @@ function renderPromoM() {
   $('mpState').textContent = !mpOn ? 'ปิดอยู่' : p ? 'ใช้กับรูปราคาและบิลของลูกค้า' : late ? 'หมดโปรแล้ว' : 'ใส่จำนวนที่แถมหรือส่วนลดอย่างน้อยหนึ่งอย่าง';
 }
 
+// "ชื่อรถ 120 12.5% 150 5%" ชื่อกับ EXP ไม่ใส่ก็ได้ อ่านไม่ออกคืน null
+function parseCar(line) {
+  const e = '(?:[\\s(]+(\\d+(?:\\.\\d+)?)\\s*%\\)?)?', m = line.trim().replace(/^\d+[.)]\s+/, '').match(new RegExp('^(?:(.*\\S)\\s+)?(\\d+)' + e + '(?:\\s*(?:-|–|>|→|ถึง)\\s*|\\s+)(\\d+)' + e + '$'));
+  return m && { name: (m[1] || '').replace(/[:：,]$/, '').slice(0, 40), a: m[2], ea: m[3] || '', b: m[4], eb: m[5] || '' };
+}
+function putCars() {
+  const lines = val('carText').split('\n').filter(l => l.trim()), got = lines.map(parseCar), bad = lines.filter((l, i) => !got[i]), add = got.filter(Boolean);
+  if (add.length) { cars = cars.filter(c => c.name.trim() || c.a || c.b || c.ea || c.eb).concat(add); drawCars(); save(); render(); toast('เพิ่มรถ ' + add.length + ' คันแล้ว'); }
+  $('carText').value = bad.join('\n'); $('carBad').textContent = bad.length ? 'อ่านไม่ออก ' + bad.length + ' บรรทัด ใส่เลเวลก่อนและหลังให้ครบ' : !lines.length ? 'พิมพ์รายการรถก่อน' : '';
+  if (lines.length && !bad.length) showBulk(false);
+}
+function showBulk(on) { $('carBulk').hidden = !on; $('carMany').setAttribute('aria-expanded', on); if (on) $('carText').focus(); else { $('carText').value = ''; $('carBad').textContent = ''; } }
+
 function drawCars(focus) {
-  const f = (i, k, l, u) => `<div class="f"><label for="car${i}${k}">${l}</label><div class="in${u ? ' u' : ''}"><input type="number" id="car${i}${k}" data-i="${i}" data-f="${k}" min="0" value="${esc(cars[i][k])}" ${u ? 'max="100" step="0.01" inputmode="decimal"><span>%</span>' : 'max="' + CAP.car + '" inputmode="numeric">'}</div></div>`;
-  $('carRows').innerHTML = cars.map((c, i) => `<div class="car"><div class="labrow"><div class="lab">คันที่ ${i + 1}</div>${cars.length > 1 ? `<button class="sq x" data-del="${i}" aria-label="ลบรถคันที่ ${i + 1}">✕</button>` : ''}</div>
-    <div class="f"><label for="car${i}name">ชื่อรถ (ไม่ใส่ก็ได้)</label><div class="in"><input id="car${i}name" data-i="${i}" data-f="name" maxlength="40" autocomplete="off" value="${esc(c.name)}"></div></div>
-    <div class="two">${f(i, 'a', 'เลเวลก่อนทำ')}${f(i, 'ea', 'EXP ก่อนทำ', 1)}${f(i, 'b', 'เลเวลหลังทำ')}${f(i, 'eb', 'EXP หลังทำ', 1)}</div></div>`).join('');
+  const f = (i, k, l, u) => `<div class="f"><label for="car${i}${k}">${l}</label><div class="in${u ? ' u' : ''}"><input type="number" id="car${i}${k}" data-i="${i}" data-f="${k}" min="0" value="${esc(cars[i][k])}" ${u ? 'max="100" step="0.01" inputmode="decimal" aria-label="EXP ' + (k === 'ea' ? 'ก่อนทำ' : 'หลังทำ') + ' คันที่ ' + (i + 1) + '"><span>%</span>' : 'max="' + CAP.car + '" inputmode="numeric">'}</div></div>`;
+  $('carRows').innerHTML = cars.map((c, i) => `<div class="car"><div class="carname"><label for="car${i}name">คันที่ ${i + 1}</label><div class="in"><input id="car${i}name" data-i="${i}" data-f="name" maxlength="40" autocomplete="off" placeholder="ชื่อรถ (ไม่ใส่ก็ได้)" value="${esc(c.name)}"></div>${cars.length > 1 ? `<button class="sq x" data-del="${i}" aria-label="ลบรถคันที่ ${i + 1}">✕</button>` : ''}</div>
+    <div class="lvs">${f(i, 'a', 'ก่อนทำ')}${f(i, 'ea', 'EXP', 1)}${f(i, 'b', 'หลังทำ')}${f(i, 'eb', 'EXP', 1)}</div></div>`).join('');
   if (focus != null) $('car' + focus + 'name').focus();
 }
 
@@ -1303,7 +1335,7 @@ function setBonus(b) { jBonus = b; if (PRICES[b]) $('jRate').value = PRICES[b]; 
 function syncSlot() { const i = SLOTS.findIndex(s => s[0] === val('jStart')); if (i >= 0) setBonus(week().rows[0][i + 1]); }
 function newJob() {
   if (!confirm('ล้างข้อมูลลูกค้าคนนี้แล้วเริ่มงานใหม่?')) return;
-  const n = parseInt(val('jNo')); ['jCustomer','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'].forEach(i => $(i).value = ''); cars = [newCar()]; drawCars();
+  const n = parseInt(val('jNo')); ['jCustomer','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'].forEach(i => $(i).value = ''); cars = [newCar()]; drawCars(); showBulk(false);
   $('jNo').value = n ? n + 1 : ''; $('jDate').value = iso(new Date()); $('jHours').value = 2; step.job = 0; curBk = null; save(); render(); $('jCustomer').focus();
 }
 function newCash() { if (!confirm('ล้างข้อมูลลูกค้าคนนี้?')) return; $('cCustomer').value = $('cashAmount').value = ''; save(); render(); $('cCustomer').focus(); }
@@ -1330,6 +1362,9 @@ $('carRows').onclick = e => {
   cars.splice(+i, 1); drawCars(); save(); render();
 };
 $('carAdd').onclick = () => { drawCars(cars.push(newCar()) - 1); save(); render(); };
+$('carMany').onclick = () => showBulk($('carBulk').hidden);
+$('carPut').onclick = putCars;
+$('carText').oninput = () => { $('carBad').textContent = ''; };
 $('jKinds').onclick = e => { if ('k' in e.target.dataset) { jKind = e.target.dataset.k; save(); render(); } };
 $('jBonuses').onclick = e => { if (e.target.dataset.b) { setBonus(+e.target.dataset.b); save(); render(); } };
 $('bkSave').onclick = saveBook;
