@@ -621,6 +621,8 @@ const CONTACT_FB_URL = 'facebook.com/MAKKRA999';
 const CONTACT_YT = 'youtube.com/@kumpunX999';
 const CASH_TO_BAHT = 50 / 5000;
 const JOB_TYPES = ['วิ่งเควส RCX', 'ฟาร์มเลเวลรถ', 'ฟาร์มเลเวลคน', 'เหวี่ยง / ปั่นเควส'];
+const PREP = [['char', 'X2 คน'], ['car', 'X2 รถ'], ['up', '+10%'], ['cow', 'ใบวัว']];   // ของที่ลูกค้าต้องเตรียม: [รูป, ชื่อ]
+const PREP_TIP = 'แนะนำให้ปลดสกิลคนขับ จะได้ขับเก็บเวลสะดวก';
 const PRICES = { 0: 50, 125: 60, 150: 70, 200: 80, 250: 80 };          // โบนัส % : บาทต่อชั่วโมง (0 = ไม่มีโบนัส)
 const bonusName = b => +b ? 'โบนัส ' + b + '%' : 'ไม่มีโบนัส';
 const SLOTS = [['08:00','10:00'], ['13:00','16:00'], ['19:00','22:00'], ['23:00','02:00']];
@@ -815,8 +817,8 @@ const VIEWS = {
       text: '🛒 สรุปรายการสั่งซื้อ\n' + LINE + '\n' + whoText('oCustomer') + t.list.map((i, n) => (n + 1) + '. ' + i.name + ' x' + i.qty + ' = ' + fmt(i.sum, 0) + ' Cash\n').join('') + LINE + '\n📦 รวม ' + t.qty + ' ชิ้น\n💰 รวม Cash: ' + fmt(t.c, 0) + ' Cash\n🧾 ราคาเต็ม: ' + fmt(t.full) + ' บาท\n' + (d ? '🏷️ ส่วนลด ' + nice(d) + '%: -' + fmt(t.off) + ' บาท\n' : '') + LINE + '\n💵 ราคาสุทธิที่ต้องจ่าย: ' + fmt(t.net) + ' บาท' + accountText() };
   } }],
   job: [
-    { name: 'ตาราง', make: () => ({ card: { title: 'ราคาวิ่งเควส RAYCITY', schedule: true, promo: promo() },
-      text: promoText() + '📅 ช่วงเวลาโบนัส RAYCITY (EXP)\n' + ['week', 'end'].map(k => '\n' + BONUS[k].name + '\n' + SLOTS.map((s, i) => s[0] + '–' + s[1] + '  ' + BONUS[k].rows[0][i + 1] + '%').join('\n')).join('\n') + '\n\nราคาต่อชั่วโมง\n' + Object.keys(PRICES).map(b => bonusName(b) + ' = ' + priceText(PRICES[b])).join('\n') + '\n\nสะดวกช่วงไหน กี่ชั่วโมง แจ้งได้เลยครับ' }) },
+    { name: 'ตาราง', make: () => ({ card: { title: 'ราคาวิ่งเควส RAYCITY', schedule: true, promo: promo(), prep: PREP, note: PREP_TIP },
+      text: promoText() + '📅 ช่วงเวลาโบนัส RAYCITY (EXP)\n' + ['week', 'end'].map(k => '\n' + BONUS[k].name + '\n' + SLOTS.map((s, i) => s[0] + '–' + s[1] + '  ' + BONUS[k].rows[0][i + 1] + '%').join('\n')).join('\n') + '\n\nราคาต่อชั่วโมง\n' + Object.keys(PRICES).map(b => bonusName(b) + ' = ' + priceText(PRICES[b])).join('\n') + '\n\n🎒 สิ่งที่ต้องเตรียม (ให้พอกับชั่วโมงที่จ้าง)\n' + PREP.map(p => '• ' + p[1]).join('\n') + '\n\n💡 ' + PREP_TIP + '\n\nสะดวกช่วงไหน กี่ชั่วโมง แจ้งได้เลยครับ' }) },
     { name: 'คิวว่าง', make: () => ({ need: val('jDate') ? '' : 'เลือกวันที่ก่อน',
       card: { title: 'คิวว่าง', sub: thaiWeekday() + thaiDate(), slots: val('jDate') ? slotCards() : [], note: 'สนใจรอบไหน แจ้งเวลาและจำนวนชั่วโมงได้เลยครับ' },
       text: val('jDate') ? queueText() : '' }) },
@@ -880,6 +882,28 @@ let C = THEMES.red;
 const F = (w, s, n) => `${w} ${s}px ${n ? "Kanit, 'IBM Plex Sans Thai'" : "'IBM Plex Sans Thai', Kanit"}, sans-serif`;
 const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
 const gr = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+function itemCard(x, cx, cy, kind) { // การ์ดไอเทมในเกมแบบวาดเอง: X2 คน (หมวกกันน็อก) X2 รถ +10% ใบวัว
+  const S = 64, bg = { char: ['#1f8df0', '#d0204a'], car: ['#ff1a2b', '#a30812'], up: ['#6f9d9a', '#5a3f97'], cow: ['#3fae5a', '#14622d'] }[kind];
+  const word = (s, px, py, fs, col, edge) => { x.font = F(700, fs, 1); x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = fs * .26; x.strokeStyle = edge; x.strokeText(s, px, py); x.fillStyle = col; x.fillText(s, px, py); };
+  x.save(); x.translate(cx, cy); x.rotate(-.2); x.scale(1.18, 1.18);
+  const g = x.createLinearGradient(-S, -S, S, S); g.addColorStop(0, bg[0]); g.addColorStop(1, bg[1]);
+  x.fillStyle = g; x.beginPath(); x.roundRect(-S * .86, -S, S * 1.72, S * 2, 6); x.fill(); x.strokeStyle = 'rgba(255,255,255,.35)'; x.lineWidth = 3; x.stroke();
+  if (kind === 'car') {
+    x.fillStyle = '#ffd21f'; x.beginPath(); x.moveTo(-46, 36); x.lineTo(-44, 20); x.quadraticCurveTo(-30, 14, -24, 12); x.quadraticCurveTo(-14, -6, 4, -6); x.quadraticCurveTo(24, -6, 32, 12); x.quadraticCurveTo(46, 14, 46, 24); x.lineTo(46, 36); x.closePath(); x.fill();
+    for (const wx of [-26, 27]) { x.beginPath(); x.arc(wx, 38, 12, 0, 7); x.fillStyle = '#ffd21f'; x.fill(); x.lineWidth = 4; x.strokeStyle = bg[1]; x.stroke(); }
+  }
+  if (kind === 'char') {
+    x.strokeStyle = '#fff'; x.lineWidth = 6; x.lineJoin = 'round'; x.beginPath(); x.moveTo(-36, 48); x.lineTo(-38, 18); x.quadraticCurveTo(-34, -10, -4, -10); x.quadraticCurveTo(30, -8, 32, 28); x.lineTo(30, 48); x.closePath(); x.stroke();
+    x.beginPath(); x.roundRect(-36, 8, 38, 20, 8); x.stroke();
+  }
+  if (kind === 'char' || kind === 'car') { word('x2', 0, -18, 50, '#ffe14a', '#4a1208'); word('EXP', 14, 48, 28, '#fff', '#2a1010'); }
+  if (kind === 'up') {
+    const a = x.createLinearGradient(0, -34, 0, 50); a.addColorStop(0, '#ff7a2a'); a.addColorStop(1, '#ffd21f'); x.fillStyle = a; x.beginPath(); x.moveTo(0, -36); x.lineTo(34, 2); x.lineTo(14, 2); x.lineTo(14, 52); x.lineTo(-14, 52); x.lineTo(-14, 2); x.lineTo(-34, 2); x.closePath(); x.fill();
+    word('EXP', 0, -38, 26, '#ffe9b0', '#3a2410'); word('+10%', 0, 38, 38, '#ffe9b0', '#3a2410');
+  }
+  if (kind === 'cow') word('ใบวัว', 0, 12, 36, '#fff', '#0b3a1a');
+  x.restore();
+}
 function noteLines(x, s, max) {      // ข้อความปิดท้ายตัวใหญ่ ยาวเกินบรรทัดให้ตัดตรงเว้นวรรคที่สองบรรทัดยาวใกล้กันที่สุด
   const w = v => x.measureText(v).width, p = s.split(' ');
   for (let fs = 60; fs >= 54; fs -= 2) { x.font = F(600, fs); if (w(s) <= max) return { fs, lines: [s] }; }
@@ -1006,6 +1030,12 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
       y += 58;
     }
     y -= 20;
+  }
+  if (c.prep) {                                   // ของที่ลูกค้าต้องเตรียม
+    y += 40; t('สิ่งที่ต้องเตรียม', PAD, y, F(600, 46, 1), C.text); t('ให้พอกับชั่วโมงที่จ้าง', W - PAD, y, F(500, 38), C.yel, 'right'); y += 26;
+    const gap = 12, w = (W - PAD * 2 - gap * (c.prep.length - 1)) / c.prep.length;
+    c.prep.forEach(([k, name], i) => { const l = PAD + i * (w + gap); box(l, y, w, 268, 12, C.panel); itemCard(x, l + w / 2, y + 106, k); t(name, l + w / 2, y + 242, F(600, 44), C.text, 'center'); });
+    y += 268;
   }
   if (c.working) {                                // กำลังทำงาน: ป้ายเตือนเหลืองดำ มีเฟืองขบกัน
     const h = 470, band = 50, BW = W - PAD * 2, INK = '#17120a', SIGN = '#ffb71f', gx = PAD + 184, gy = y + 204, r1 = 90, r2 = 60, th = .62, d = r1 + r2 + 5, bx = gx + Math.cos(th) * d, by = gy + Math.sin(th) * d;
