@@ -882,12 +882,13 @@ const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granulari
 const gr = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
 function noteLines(x, s, max) {      // ข้อความปิดท้ายตัวใหญ่ ยาวเกินบรรทัดให้ตัดตรงเว้นวรรคที่สองบรรทัดยาวใกล้กันที่สุด
   const w = v => x.measureText(v).width, p = s.split(' ');
-  for (let fs = 60; fs >= 50; fs -= 2) {
+  for (let fs = 60; fs >= 54; fs -= 2) { x.font = F(600, fs); if (w(s) <= max) return { fs, lines: [s] }; }
+  for (let fs = 60; fs >= 48; fs -= 2) {
     x.font = F(600, fs); if (w(s) <= max) return { fs, lines: [s] };
     const two = p.slice(1).map((v, i) => [p.slice(0, i + 1).join(' '), p.slice(i + 1).join(' ')]).sort((a, b) => Math.max(...a.map(w)) - Math.max(...b.map(w)))[0];
     if (two && Math.max(...two.map(w)) <= max) return { fs, lines: two };
   }
-  return { fs: 50, lines: wrap(x, s, max) };
+  return { fs: 48, lines: wrap(x, s, max) };
 }
 function wrap(x, s, max) {
   const out = []; let cur = '';
@@ -1082,7 +1083,11 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     y += 26; accountRows().forEach(r => row(r[0], r[1], r[2]));
     if (qrImg) { const k = Math.min(480 / qrImg.naturalWidth, 640 / qrImg.naturalHeight), w = qrImg.naturalWidth * k, h = qrImg.naturalHeight * k; y += 14; box((W - w) / 2 - 24, y, w + 48, h + 48, 12, '#fff'); x.drawImage(qrImg, (W - w) / 2, y + 24, w, h); y += h + 48; }
   }
-  if (c.note) { const n = noteLines(x, c.note, W - PAD * 2); y += 24; n.lines.forEach(s => { y += Math.round(n.fs * 1.3); t(s, W / 2, y, F(600, n.fs), C.text, 'center'); }); }
+  if (c.note) {                                   // ข้อความปิดท้าย: แถบเหลืองตัวเข้ม
+    const n = noteLines(x, c.note, W - PAD * 2 - 56), lh = Math.round(n.fs * 1.3), h = n.lines.length * lh + 48, g = x.createLinearGradient(PAD, 0, W - PAD, 0);
+    g.addColorStop(0, '#ffe08f'); g.addColorStop(1, '#ffc04d'); y += 28; box(PAD, y, W - PAD * 2, h, 16, g);
+    n.lines.forEach((s, i) => t(s, W / 2, y + 24 + i * lh + lh * .76, F(600, n.fs), '#2a1603', 'center')); y += h;
+  }
   y += 52; rule(y); y += 50;
   y += 4; t('FB: ' + CONTACT_FB, PAD, y, F(500, 36), C.mute); t('YT: ' + CONTACT_YT.replace('youtube.com/', ''), W - PAD, y, F(500, 36), C.mute, 'right');
   y += 46; t(CONTACT_FB_URL, PAD, y, F(400, 32), C.url);
