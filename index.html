@@ -408,6 +408,9 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
   .acts .btn{font-size:15.5px;gap:8px}.acts .main{font-size:18px}
 }
 @media (min-width:961px){.stage{height:calc(100vh - 512px)}}
+.lvh{font:600 18px/1.4 var(--num);color:var(--text);margin-bottom:10px}
+.car{border-radius:14px;background:rgba(120,150,210,.08);padding:12px 14px 0;margin-bottom:12px}
+.car .labrow{align-items:center;min-height:40px}.car .labrow .lab{margin:0;color:var(--text)}.car .f{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -489,18 +492,21 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
           <div class="f"><label for="jYt">ลิงก์ YouTube ที่สตรีม</label><div class="in"><input id="jYt" inputmode="url" placeholder="https://www.youtube.com/watch?v="></div></div>
         </div>
         <div id="jResult" hidden>
-          <div class="two">
+          <div id="lvChar"><div class="lab lvh">เลเวลคน</div><div class="two">
             <div class="f"><label for="jLvBefore">เลเวลก่อนทำ</label><div class="in"><input type="number" id="jLvBefore" inputmode="numeric"></div></div>
             <div class="f"><label for="jExpBefore">EXP ก่อนทำ</label><div class="in u"><input type="number" id="jExpBefore" step="0.01" inputmode="decimal"><span>%</span></div></div>
             <div class="f"><label for="jLvAfter">เลเวลหลังทำ</label><div class="in"><input type="number" id="jLvAfter" inputmode="numeric"></div></div>
             <div class="f"><label for="jExpAfter">EXP หลังทำ</label><div class="in u"><input type="number" id="jExpAfter" step="0.01" inputmode="decimal"><span>%</span></div></div>
-          </div>
+          </div></div>
+          <p class="hint warn" id="lvHint" style="margin:-8px 0 20px" hidden></p>
+          <div id="lvCar"><div class="lab lvh">เลเวลรถ</div><div id="carRows"></div><button class="btn" id="carAdd" style="width:100%;margin-bottom:22px">+ เพิ่มรถอีกคัน</button></div>
         </div>
         <div class="two">
           <div class="f"><label for="jCustomer">ชื่อหรือไอดีลูกค้า</label><div class="in"><input id="jCustomer" autocomplete="off"></div></div>
           <div class="f"><label for="jNo">งานที่</label><div class="in"><input type="number" id="jNo" min="1" inputmode="numeric"></div></div>
         </div>
         <div class="f"><div class="labrow"><div class="lab">ประเภทงาน</div><button class="link" id="typesEdit">แก้ไข</button></div><div class="opts" id="jTypes"></div></div>
+        <div class="f"><div class="lab">เก็บเลเวล</div><div class="opts" id="jKinds"><button data-k="both">คน (ได้รถด้วย)</button><button data-k="car">รถ</button><button data-k="">ไม่ระบุ</button></div></div>
         <div class="two">
           <div class="f"><label for="jDate">วันที่</label><div class="in"><input type="date" id="jDate"></div></div>
           <div class="f"><label for="jStart">เวลาเริ่ม</label><div class="in"><input type="time" id="jStart"></div></div>
@@ -645,6 +651,13 @@ const step = { cash: 0, m: 0, shop: 0, job: 0, msell: 0, mbuy: 0 };
 let catalog = [], cart = {}, qrImg = null;
 const logo = new Image();
 let books = [], curBk = null;       // คิวที่จองไว้ และคิวที่เปิดอยู่ในฟอร์ม
+// เลเวลที่เก็บ: both คือจ้างเก็บคนแล้วได้รถด้วย, car คือรถอย่างเดียว, '' คือไม่ระบุ (เดาจากชื่องานเมื่อเลือก)
+const guessKind = n => /คน/.test(n) ? 'both' : /รถ/.test(n) ? 'car' : '';
+let jKind = '';
+const CAP = { char: 35, car: 150 };          // เลเวลตัน
+const newCar = () => ({ name: '', a: '', ea: '', b: '', eb: '' });
+let cars = [newCar()];                      // รถที่เก็บในงานนี้ ตันแล้วเปลี่ยนคันได้
+const readCars = v => { try { const c = JSON.parse(v); if (Array.isArray(c) && c.length) return c.map(x => ({ ...newCar(), ...x })); } catch (e) {} return [newCar()]; };
 let types = [...JOB_TYPES], jType = types[0], jBonus = 150, pOn = false, pUnit = '%', mpOn = false;
 
 // ====== คำนวณ ======
@@ -738,7 +751,22 @@ const who = id => val(id) && ['ลูกค้า', val(id)];
 const whoText = id => val(id) ? 'ลูกค้า: ' + val(id) + '\n' : '';
 const needAcc = () => hasAccount() ? '' : 'acc';
 const contactText = 'FB: ' + CONTACT_FB + '\nYT: ' + CONTACT_YT;
-const jobRows = () => [who('jCustomer'), ['งาน', jType], ['วันที่', thaiDate()], timeRange() && ['เวลา', timeRange()], ['ระยะเวลา', hoursText()]];
+const kindText = () => ({ both: 'คน (ได้เลเวลรถด้วย)', car: 'รถ' }[jKind] || '');
+function level(label, a, ea, b, eb, cap) {
+  const up = Number(b) - Number(a), max = cap && Number(b) >= cap;
+  const who = !label ? 'เลเวล' : label.startsWith('เลเวล') ? label + ' ' : 'เลเวลของ' + label + ' ', err = !a || !b ? 'ใส่' + who + 'ก่อนและหลังทำก่อน' : cap && Math.max(a, b) > cap ? who + 'สูงสุดคือ ' + cap : cap && up < 0 ? who + 'หลังทำน้อยกว่าก่อนทำ' : '';
+  return { label, a, ea, b, eb, up, max, err, gain: a && b && up > 0 ? '+' + up + ' เลเวล' : '' };
+}
+function levels() {                  // ผลเลเวลที่ต้องส่ง: เก็บคนมีคนกับรถ เก็บรถมีเฉพาะรถ รถมีได้หลายคัน
+  const j = ['jLvBefore', 'jExpBefore', 'jLvAfter', 'jExpAfter'].map(val), many = cars.length > 1;
+  const person = jKind === 'car' ? null : level(jKind ? 'เลเวลคน' : '', ...j, jKind && CAP.char);
+  const list = jKind ? cars.map((c, i) => level(many ? c.name.trim() || 'คันที่ ' + (i + 1) : 'เลเวลรถ' + (c.name.trim() ? ' ' + c.name.trim() : ''), c.a, c.ea, c.b, c.eb, CAP.car)) : [];
+  return { person, list, many, sum: list.reduce((n, k) => n + Math.max(0, k.up || 0), 0), err: (person && person.err) || (list.find(k => k.err) || {}).err || '' };
+}
+const lvExp = (lv, e) => 'เลเวล ' + lv + (e ? ' (EXP ' + e + '%)' : '');
+const levelText = (k, icon) => (k.label ? icon + ' ' + k.label + '\n' : '') + '• ก่อนทำ (BEFORE): ' + lvExp(k.a, k.ea) + '\n• หลังทำ (AFTER): ' + (k.max ? 'เลเวล ' + k.b + ' ตันแล้ว' : lvExp(k.b, k.eb)) + '\n' + (k.gain ? '• ความคืบหน้า: ' + k.gain + '!\n' : '');
+const levelsText = v => (v.person ? levelText(v.person, '👤') : '') + v.list.map(k => levelText(k, '🚗')).join('') + (v.many && v.sum ? 'รวมเลเวลรถ ' + v.list.length + ' คัน: +' + v.sum + ' เลเวล\n' : '');
+const jobRows = () => [who('jCustomer'), ['งาน', jType], kindText() && ['เก็บเลเวล', kindText()], ['วันที่', thaiDate()], timeRange() && ['เวลา', timeRange()], ['ระยะเวลา', hoursText()]];
 
 const promoText = () => { const p = promo(); return p ? '🎁 ' + p.name + '\n' + promoLines(p).join('\n') + '\n' + (promoTerms(p) ? promoTerms(p) + '\n' : '') + '\n' : ''; };
 const priceText = n => { const p = promo(); return p && p.off ? baht(cut(n, p)) + ' บาท (จาก ' + n + ')' : n + ' บาท'; };
@@ -789,7 +817,7 @@ const VIEWS = {
       text: val('jDate') ? queueText() : '' }) },
     { name: 'ราคา', make() { const t = T.job(); return { need: t.net ? '' : 'ใส่ชั่วโมงและราคาก่อน',
       card: { title: 'สรุปค่าบริการ', rows: [...jobRows(), ['ราคา', baht(t.r) + ' บาท/ชม. (' + bonusText() + ')'], t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['รวมค่าบริการ', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
-      text: '📋 สรุปค่าบริการ\n' + LINE + '\n' + whoText('jCustomer') + 'งาน: ' + jType + '\nวันที่: ' + thaiDate() + '\n' + (timeRange() ? 'เวลา: ' + timeRange() + '\n' : '') + 'ระยะเวลา: ' + hoursText() + '\nราคา: ' + baht(t.r) + ' บาท/ชม. (' + bonusText() + ')\n' + (t.offName ? t.offName + ': -' + baht(t.off) + ' บาท\n' : '') + freeText(t) + LINE + '\n💵 รวม ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
+      text: '📋 สรุปค่าบริการ\n' + LINE + '\n' + whoText('jCustomer') + 'งาน: ' + jType + '\n' + (kindText() ? 'เก็บเลเวล: ' + kindText() + '\n' : '') + 'วันที่: ' + thaiDate() + '\n' + (timeRange() ? 'เวลา: ' + timeRange() + '\n' : '') + 'ระยะเวลา: ' + hoursText() + '\nราคา: ' + baht(t.r) + ' บาท/ชม. (' + bonusText() + ')\n' + (t.offName ? t.offName + ': -' + baht(t.off) + ' บาท\n' : '') + freeText(t) + LINE + '\n💵 รวม ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
     { name: 'โอนเงิน', make() { const t = T.job(); return { need: t.net ? needAcc() : 'ใส่ชั่วโมงและราคาก่อน',
       card: { theme: 'amber', title: 'แจ้งชำระเงิน', rows: [who('jCustomer'), ['งาน', jType + ' ' + hoursText()], t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
       text: '💵 ยอดโอน ' + baht(t.net) + ' บาท\n' + whoText('jCustomer') + 'งาน: ' + jType + ' ' + hoursText() + (t.item ? '\n' + freeText(t).trim() : '') + accountText() + '\n\nโอนแล้วส่งสลิปในแชทได้เลยครับ' }; } },
@@ -800,11 +828,10 @@ const VIEWS = {
       card: { theme: 'amber', title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
       text: '🔴 เริ่มงานแล้วครับ\n' + whoText('jCustomer') + 'งาน: ' + jType + '\nคาดว่าเสร็จประมาณ ' + endTime() + ' น.\n\nดูสดได้ที่\n' + val('jYt') }; } },
     { name: 'ส่งงาน', make() {
-      const a = val('jLvBefore'), b = val('jLvAfter'), ea = val('jExpBefore'), eb = val('jExpAfter'), up = Number(b) - Number(a), no = val('jNo');
-      const gain = up > 0 ? '+' + up + ' เลเวล' : '';
-      return { need: a && b ? '' : 'ใส่เลเวลก่อนและหลังทำก่อน',
-        card: { title: 'ส่งงานเรียบร้อย', compare: { a: a || '–', b: b || '–', ea, eb, gain }, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()]], note: 'ขอบคุณที่ใช้บริการครับ' },
-        text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n• ก่อนทำ (BEFORE): เลเวล ' + a + (ea ? ' (EXP ' + ea + '%)' : '') + '\n• หลังทำ (AFTER): เลเวล ' + b + (eb ? ' (EXP ' + eb + '%)' : '') + '\n' + (gain ? '• ความคืบหน้า: ' + gain + '!\n' : '') + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + 'ขอบคุณที่ใช้บริการครับ 🙏\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
+      const lv = levels(), no = val('jNo');
+      return { need: lv.err,
+        card: { title: 'ส่งงานเรียบร้อย', compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()]], note: 'ขอบคุณที่ใช้บริการครับ' },
+        text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + levelsText(lv) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + 'ขอบคุณที่ใช้บริการครับ 🙏\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
     } }
   ],
   msell: [
@@ -982,13 +1009,29 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     t('กำลังทำให้ในไอดีของคุณ', tx + 40, y + 358, F(500, 40), '#4a2c00');
     y += h + 20;
   }
-  if (c.compare) {
-    const k = c.compare, w = (W - PAD * 2 - 80) / 2;
-    [[PAD, 'ก่อนทำ', k.a, k.ea, C.text], [PAD + w + 80, 'หลังทำ', k.b, k.eb, C.yel]].forEach(([l, h, lv, e, col]) => { box(l, y, w, 262, 12, C.panel); t(h, l + w / 2, y + 56, F(500, 40), C.mute, 'center'); t('เลเวล ' + lv, l + w / 2, y + 150, F(600, 84, 1), col, 'center'); if (e) t('EXP ' + e + '%', l + w / 2, y + 218, F(500, 42, 1), C.mute, 'center'); });
+  for (const k of c.compare || []) {
+    const w = (W - PAD * 2 - 80) / 2;
+    if (k.label) { t(k.label, PAD, y + 44, F(600, 50, 1), C.text); if (k.gain) t(k.gain, W - PAD, y + 44, F(600, 54, 1), C.yel, 'right'); y += 70; }
+    [[PAD, 'ก่อนทำ', k.a || '–', k.ea, C.text], [PAD + w + 80, 'หลังทำ', k.b || '–', k.eb, C.yel]].forEach(([l, h, lv, e, col]) => { box(l, y, w, 262, 12, C.panel); t(h, l + w / 2, y + 56, F(500, 40), C.mute, 'center'); t('เลเวล ' + lv, l + w / 2, y + 150, F(600, 84, 1), col, 'center'); if (k.max && col === C.yel) t('ตันแล้ว', l + w / 2, y + 218, F(600, 44), C.yel, 'center'); else if (e) t('EXP ' + e + '%', l + w / 2, y + 218, F(500, 42, 1), C.mute, 'center'); });
     x.strokeStyle = C.yel; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(W / 2 - 18, y + 131); x.lineTo(W / 2 + 18, y + 131); x.moveTo(W / 2 + 4, y + 117); x.lineTo(W / 2 + 18, y + 131); x.lineTo(W / 2 + 4, y + 145); x.stroke();
     y += 262;
-    if (k.gain) { y += 82; t(k.gain, W / 2, y, F(600, 72, 1), C.yel, 'center'); y += 16; }
+    if (k.gain && !k.label) { y += 82; t(k.gain, W / 2, y, F(600, 72, 1), C.yel, 'center'); y += 16; }
     y += 36;
+  }
+  if (c.cars) {                                   // รถหลายคัน: คันละแถว
+    t('เลเวลรถ ' + c.cars.list.length + ' คัน', PAD, y + 44, F(600, 50, 1), C.text); if (c.cars.sum) t('+' + c.cars.sum + ' เลเวล', W - PAD, y + 44, F(600, 54, 1), C.yel, 'right'); y += 70;
+    for (const k of c.cars.list) {
+      const R = W - PAD - 34, end = k.b || '–', sub = [k.ea && 'EXP ' + k.ea + '%', !k.max && k.eb && 'EXP ' + k.eb + '%'];
+      box(PAD, y, W - PAD * 2, 150, 14, C.panel);
+      x.font = F(600, 68, 1); const bw = Math.max(x.measureText(end).width, 120), aw = Math.max(x.measureText(k.a || '–').width, 120), bx = R - bw / 2, ax = R - bw - 90 - aw / 2, mx = R - bw - 45;
+      t(k.a || '–', ax, y + 84, F(600, 68, 1), C.text, 'center'); t(end, bx, y + 84, F(600, 68, 1), C.yel, 'center');
+      x.strokeStyle = C.yel; x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(mx - 18, y + 62); x.lineTo(mx + 18, y + 62); x.moveTo(mx + 6, y + 50); x.lineTo(mx + 18, y + 62); x.lineTo(mx + 6, y + 74); x.stroke();
+      if (sub[0]) t(sub[0], ax, y + 126, F(400, 28, 1), C.mute, 'center'); if (k.max) t('ตันแล้ว', bx, y + 128, F(600, 34), C.yel, 'center'); else if (sub[1]) t(sub[1], bx, y + 126, F(400, 28, 1), C.mute, 'center');
+      x.font = F(600, 42); const nl = wrap(x, k.label, ax - aw / 2 - PAD - 64).slice(0, 2), ny = y + (k.gain ? 66 : 88) - (nl.length - 1) * 22;
+      nl.forEach((v, i) => t(v, PAD + 34, ny + i * 44, F(600, 42), C.text)); if (k.gain) t(k.gain, PAD + 34, y + (nl.length > 1 ? 136 : 118), F(500, 34, 1), C.mute);
+      y += 164;
+    }
+    y += 22;
   }
   const row = (k, v, big) => {
     x.font = F(400, 40); const kl = wrap(x, String(k), 480), vf = big ? F(600, 54, 1) : F(500, 42);
@@ -1064,7 +1107,7 @@ function drawTypes(focus) {
 }
 function saveTypes() {
   const c = cleanTypes(); if (c.length) store.set('jobTypes', c);
-  if (c.length && !c.includes(jType)) jType = c[0];
+  if (c.length && !c.includes(jType)) { jType = c[0]; jKind = guessKind(jType); }
   save(); render();
 }
 function addType() { let i = types.findIndex(t => !t.trim()); if (i < 0) i = types.push('') - 1; drawTypes(i); }
@@ -1076,11 +1119,11 @@ const at = (d, t) => { const a = d.split('-').map(Number), b = t.split(':').map(
 const hm = ms => { const d = new Date(ms); return String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0'); };
 const span = f => { const a = at(f.jDate, f.jStart); return [a, a + parseFloat(f.jHours) * HOUR]; };
 const range = f => span(f).map(hm).join('–');
-const formNow = () => ({ ...Object.fromEntries(JOB_IDS.map(i => [i, val(i)])), jType, jBonus });
+const formNow = () => ({ ...Object.fromEntries(JOB_IDS.map(i => [i, val(i)])), jType, jKind, jBonus, cars: JSON.stringify(cars) });
 const ready = f => !!(f.jDate && f.jStart && parseFloat(f.jHours) > 0);
 const byTime = () => [...books].sort((a, b) => span(a)[0] - span(b)[0]);
 const clash = f => { if (!ready(f)) return []; const [a, z] = span(f); return byTime().filter(b => { const [x, y] = span(b); return b.id !== curBk && x < z && y > a; }); };
-const sameBook = (b, f) => [...JOB_IDS, 'jType', 'jBonus'].every(k => String(b[k] ?? '') === String(f[k] ?? ''));
+const sameBook = (b, f) => [...JOB_IDS, 'jType', 'jKind', 'jBonus', 'cars'].every(k => String(b[k] ?? '') === String(f[k] ?? ''));
 function unsaved() { const f = formNow(), b = books.find(x => x.id === curBk); return b ? !sameBook(b, f) : !!f.jCustomer; }
 function slotSpan(s) { const a = at(val('jDate'), s[0]); return [a, a + ((mins(s[1]) - mins(s[0]) + 1440) % 1440) * 60000]; }
 function freeIn(s) {                 // ช่วงที่ยังว่างในรอบนั้น ตัดเวลาที่ผ่านไปแล้วออก (ปัดขึ้นทีละครึ่งชั่วโมง)
@@ -1124,7 +1167,7 @@ function openBook(id) {
   if (unsaved() && !confirm('ข้อมูลในฟอร์มยังไม่ได้บันทึกเป็นคิว เปิดคิวของ ' + b.jCustomer + ' แทนเลยไหม?')) return;
   JOB_IDS.forEach(i => $(i).value = b[i] ?? ''); jBonus = b.jBonus;
   if (!types.includes(b.jType)) { types.push(b.jType); store.set('jobTypes', cleanTypes()); }
-  jType = b.jType; curBk = id; save(); render(); toast('เปิดคิวของ ' + b.jCustomer + ' แล้ว');
+  jType = b.jType; jKind = b.jKind; cars = readCars(b.cars); drawCars(); curBk = id; save(); render(); toast('เปิดคิวของ ' + b.jCustomer + ' แล้ว');
 }
 function dropBook(id) {
   const b = books.find(x => x.id === id); if (!b || !confirm('ลบคิวของ ' + b.jCustomer + ' ' + thaiIso(b.jDate) + ' ' + range(b) + '?')) return;
@@ -1150,9 +1193,20 @@ function renderPromoM() {
   $('mpState').textContent = !mpOn ? 'ปิดอยู่' : p ? 'ใช้กับรูปราคาและบิลของลูกค้า' : late ? 'หมดโปรแล้ว' : 'ใส่จำนวนที่แถมหรือส่วนลดอย่างน้อยหนึ่งอย่าง';
 }
 
+function drawCars(focus) {
+  const f = (i, k, l, u) => `<div class="f"><label for="car${i}${k}">${l}</label><div class="in${u ? ' u' : ''}"><input type="number" id="car${i}${k}" data-i="${i}" data-f="${k}" min="0" value="${esc(cars[i][k])}" ${u ? 'max="100" step="0.01" inputmode="decimal"><span>%</span>' : 'max="' + CAP.car + '" inputmode="numeric">'}</div></div>`;
+  $('carRows').innerHTML = cars.map((c, i) => `<div class="car"><div class="labrow"><div class="lab">คันที่ ${i + 1}</div>${cars.length > 1 ? `<button class="sq x" data-del="${i}" aria-label="ลบรถคันที่ ${i + 1}">✕</button>` : ''}</div>
+    <div class="f"><label for="car${i}name">ชื่อรถ (ไม่ใส่ก็ได้)</label><div class="in"><input id="car${i}name" data-i="${i}" data-f="name" maxlength="40" autocomplete="off" value="${esc(c.name)}"></div></div>
+    <div class="two">${f(i, 'a', 'เลเวลก่อนทำ')}${f(i, 'ea', 'EXP ก่อนทำ', 1)}${f(i, 'b', 'เลเวลหลังทำ')}${f(i, 'eb', 'EXP หลังทำ', 1)}</div></div>`).join('');
+  if (focus != null) $('car' + focus + 'name').focus();
+}
+
 function renderJob() {
   const wk = week(), st = val('jStart');
   $('jTypes').innerHTML = cleanTypes().map(t => `<button data-t="${esc(t)}" aria-pressed="${t === jType}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
+  $('jKinds').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === jKind));
+  $('lvChar').hidden = jKind === 'car'; $('lvCar').hidden = !jKind; $('lvChar').firstElementChild.hidden = !jKind;
+  const full = jKind === 'both' && num('jLvBefore') >= CAP.char; $('lvHint').hidden = !full; $('lvHint').textContent = full ? 'เลเวลคนตันที่ ' + CAP.char + ' แล้ว ถ้าเก็บต่อเฉพาะรถ ให้เลือกเก็บเลเวล "รถ"' : '';
   $('slotLab').textContent = 'ช่วงโบนัส EXP ' + wk.name;
   $('slots').innerHTML = SLOTS.map((s, i) => `<button data-i="${i}" aria-pressed="${st === s[0]}"><b${wk.rows[0][i + 1] >= 200 ? ' class="hi"' : ''}>${wk.rows[0][i + 1]}%</b>${s[0]}–${s[1]}${slotState(s)}</button>`).join('');
   $('jBonuses').innerHTML = Object.keys(PRICES).map(Number).map(b => `<button data-b="${b}" aria-pressed="${b === jBonus}">${b ? b + '%' : 'ไม่มีโบนัส'}</button>`).join('');
@@ -1237,7 +1291,7 @@ const ORDER_IDS = ['cCustomer','oCustomer'];
 const MP_IDS = ['mpName','mpBuy','mpFree','mpOff','mpEnd'];
 function save() {
   store.set('calcSettings', { rate: val('rateM'), discount: val('discount') });
-  store.set('jobDraft', { ...Object.fromEntries(JOB_IDS.map(i => [i, $(i).value])), jType, jBonus, curBk });
+  store.set('jobDraft', { ...Object.fromEntries(JOB_IDS.map(i => [i, $(i).value])), jType, jKind, jBonus, curBk, cars: JSON.stringify(cars) });
   store.set('jobPromo', { ...Object.fromEntries(PROMO_IDS.map(i => [i, $(i).value])), pOn, pUnit });
   store.set('buyDraft', Object.fromEntries(BUY_IDS.map(i => [i, $(i).value])));
   store.set('orderNames', Object.fromEntries(ORDER_IDS.map(i => [i, $(i).value])));
@@ -1249,7 +1303,7 @@ function setBonus(b) { jBonus = b; if (PRICES[b]) $('jRate').value = PRICES[b]; 
 function syncSlot() { const i = SLOTS.findIndex(s => s[0] === val('jStart')); if (i >= 0) setBonus(week().rows[0][i + 1]); }
 function newJob() {
   if (!confirm('ล้างข้อมูลลูกค้าคนนี้แล้วเริ่มงานใหม่?')) return;
-  const n = parseInt(val('jNo')); ['jCustomer','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'].forEach(i => $(i).value = '');
+  const n = parseInt(val('jNo')); ['jCustomer','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'].forEach(i => $(i).value = ''); cars = [newCar()]; drawCars();
   $('jNo').value = n ? n + 1 : ''; $('jDate').value = iso(new Date()); $('jHours').value = 2; step.job = 0; curBk = null; save(); render(); $('jCustomer').focus();
 }
 function newCash() { if (!confirm('ล้างข้อมูลลูกค้าคนนี้?')) return; $('cCustomer').value = $('cashAmount').value = ''; save(); render(); $('cCustomer').focus(); }
@@ -1264,11 +1318,19 @@ document.querySelector('.form').addEventListener('click', e => { const b = e.tar
 document.querySelector('.form').addEventListener('input', e => { if (e.target.closest('#addForm')) return; if (e.target.id === 'jDate') syncSlot(); save(); render(); });
 $('typesEdit').onclick = () => openTypes(false);
 $('typeAdd').onclick = addType;
-$('typeRows').oninput = e => { const i = +e.target.dataset.i, was = types[i].trim() === jType; types[i] = e.target.value; if (was && types[i].trim()) jType = types[i].trim(); saveTypes(); };
+$('typeRows').oninput = e => { const i = +e.target.dataset.i, was = types[i].trim() === jType; types[i] = e.target.value; if (was && types[i].trim()) { jType = types[i].trim(); jKind = guessKind(jType) || jKind; } saveTypes(); };
 $('typeRows').onkeydown = e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); addType(); } };
 $('typeRows').onclick = e => { const d = e.target.dataset.del; if (d != null) { types.splice(+d, 1); saveTypes(); drawTypes(); } };
 $('typesPanel').addEventListener('close', () => { types = cleanTypes(); if (!types.length) types = store.json('jobTypes') || [...JOB_TYPES]; saveTypes(); });
-$('jTypes').onclick = e => { if ('add' in e.target.dataset) return openTypes(true); if (e.target.dataset.t) { jType = e.target.dataset.t; save(); render(); } };
+$('jTypes').onclick = e => { if ('add' in e.target.dataset) return openTypes(true); if (e.target.dataset.t) { jType = e.target.dataset.t; jKind = guessKind(jType); save(); render(); } };
+$('carRows').oninput = e => { const d = e.target.dataset; if (d.f) cars[d.i][d.f] = e.target.value; };
+$('carRows').onclick = e => {
+  const i = e.target.dataset.del; if (i == null) return; const c = cars[i];
+  if ((c.name || c.a || c.b) && !confirm('ลบรถคันที่ ' + (+i + 1) + '?')) return;
+  cars.splice(+i, 1); drawCars(); save(); render();
+};
+$('carAdd').onclick = () => { drawCars(cars.push(newCar()) - 1); save(); render(); };
+$('jKinds').onclick = e => { if ('k' in e.target.dataset) { jKind = e.target.dataset.k; save(); render(); } };
 $('jBonuses').onclick = e => { if (e.target.dataset.b) { setBonus(+e.target.dataset.b); save(); render(); } };
 $('bkSave').onclick = saveBook;
 $('bkCopy').onclick = () => { step.job = 1; mode = 'img'; render(); document.querySelector('.out').scrollIntoView({ block: 'start' }); };
@@ -1299,8 +1361,8 @@ $('accountPanel').onclick = e => { if (e.target === $('accountPanel')) $('accoun
   const a = store.json('accountData') || {}; $('accBank').value = a.bank || ''; $('accNumber').value = a.number || ''; $('accName').value = a.name || ''; $('accPromptpay').value = a.promptpay || '';
   catalog = store.json('shopCatalog') || [900, 2900, 6900].map((cash, i) => ({ id: i + 1, name: 'Item โกดัง 7 วัน', cash })); cart = store.json('shopCart') || {};
   const j = store.json('jobDraft') || {}; JOB_IDS.forEach(i => { if (j[i]) $(i).value = j[i]; });
-  const ty = store.json('jobTypes'); if (Array.isArray(ty) && ty.length) types = ty.map(String); jType = types[0]; if (types.includes(j.jType)) jType = j.jType; if (j.jBonus != null) jBonus = j.jBonus;
-  const bk = store.json('jobBookings'); if (Array.isArray(bk)) books = bk.filter(b => b && b.id && ready(b)); if (books.some(b => b.id === j.curBk)) curBk = j.curBk;
+  const ty = store.json('jobTypes'); if (Array.isArray(ty) && ty.length) types = ty.map(String); jType = types[0]; if (types.includes(j.jType)) jType = j.jType; jKind = j.jKind ?? guessKind(jType); cars = readCars(j.cars); drawCars(); if (j.jBonus != null) jBonus = j.jBonus;
+  const bk = store.json('jobBookings'); if (Array.isArray(bk)) books = bk.filter(b => b && b.id && ready(b)).map(b => ({ ...b, jKind: b.jKind ?? guessKind(b.jType), cars: JSON.stringify(readCars(b.cars)) })); if (books.some(b => b.id === j.curBk)) curBk = j.curBk;
   const old = new Date(); old.setDate(old.getDate() - 1); if (!val('jDate') || val('jDate') < iso(old)) { $('jDate').value = iso(new Date()); curBk = null; }
   if (!val('jHours')) $('jHours').value = 2; if (!val('jRate')) $('jRate').value = PRICES[jBonus] || 60;
   const pr = store.json('jobPromo') || {}; PROMO_IDS.forEach(i => { if (pr[i]) $(i).value = pr[i]; }); pOn = !!pr.pOn; if (pr.pUnit) pUnit = pr.pUnit;
