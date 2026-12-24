@@ -414,6 +414,14 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 .lvs{display:grid;grid-template-columns:2fr 3fr 2fr 3fr;gap:0 7px}.lvs .in input,.lvs .in.u input{padding:0 8px;font-size:16px}.lvs .in.u input{padding-right:20px}.lvs .in span{right:6px;font-size:13px}
 .carbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:22px}
 #carBulk{margin:-8px 0 22px}#carBulk textarea{height:auto;min-height:150px;padding:12px 14px;line-height:1.6;resize:vertical;font-family:inherit}#carBulk .btn{width:100%;margin-top:10px}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:11px 6px}
+.days button{border:0;border-radius:12px;min-height:76px;padding:7px 0;background:linear-gradient(180deg,#26365a,var(--key));box-shadow:0 3px 0 var(--key-lip),inset 0 1px 0 rgba(255,255,255,.1);color:var(--muted);font:500 13px/1.35 var(--ui);transition:filter .15s}
+.days button:hover{filter:brightness(1.18)}
+.days b{display:block;font:600 21px/1.25 var(--num);color:var(--text)}
+.days small{display:block;min-height:18px;font-size:13px;color:var(--gold);white-space:nowrap}
+.days button[aria-pressed=true]{background:linear-gradient(180deg,var(--acc-hi),var(--acc-lo));box-shadow:0 3px 0 var(--acc-lip),inset 0 1px 0 rgba(255,255,255,.3);color:#fff}
+.days button[aria-pressed=true] :is(b,small){color:#fff}
+@media (max-width:380px){.days{column-gap:4px}.days button,.days small{font-size:11.5px}.days button{padding-inline:0}}
 </style>
 </head>
 <body>
@@ -511,8 +519,9 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
         </div>
         <div class="f"><div class="labrow"><div class="lab">ประเภทงาน</div><button class="link" id="typesEdit">แก้ไข</button></div><div class="opts" id="jTypes"></div></div>
         <div class="f"><div class="lab">เก็บเลเวล</div><div class="opts" id="jKinds"><button data-k="both">คน (ได้รถด้วย)</button><button data-k="car">รถ</button><button data-k="">ไม่ระบุ</button></div></div>
+        <div class="f"><div class="lab" id="dayLab">วันที่รับงาน</div><div class="days" id="days" role="group" aria-labelledby="dayLab"></div></div>
         <div class="two">
-          <div class="f"><label for="jDate">วันที่</label><div class="in"><input type="date" id="jDate"></div></div>
+          <div class="f"><label for="jDate">เลือกวันอื่น</label><div class="in"><input type="date" id="jDate"></div></div>
           <div class="f"><label for="jStart">เวลาเริ่ม</label><div class="in"><input type="time" id="jStart"></div></div>
         </div>
         <div class="f"><div class="lab" id="slotLab"></div><div class="slots" id="slots"></div></div>
@@ -525,8 +534,10 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
         <div class="sum" id="jobSum"></div>
         <div class="queue">
           <p class="hint warn" id="bkWarn" style="margin:0 0 12px" hidden></p>
+          <p class="hint" id="bkNow" style="margin:0 0 12px" hidden></p>
           <button class="btn" id="bkSave" style="width:100%"></button>
-          <div class="labrow"><div class="lab">คิวที่จองไว้</div><button class="link" id="bkCopy">ดูรูปคิวว่าง</button></div>
+          <button class="btn" id="bkEdit" style="width:100%;margin-top:12px" hidden></button>
+          <div class="labrow"><div class="lab" id="bkCount">คิวที่จองไว้</div><button class="link" id="bkCopy">ดูรูปคิวว่าง</button></div>
           <div id="bkList"></div>
         </div>
       </section>
@@ -1195,7 +1206,7 @@ const range = f => span(f).map(hm).join('–');
 const formNow = () => ({ ...Object.fromEntries(JOB_IDS.map(i => [i, val(i)])), jType, jKind, jBonus, cars: JSON.stringify(cars) });
 const ready = f => !!(f.jDate && f.jStart && parseFloat(f.jHours) > 0);
 const byTime = () => [...books].sort((a, b) => span(a)[0] - span(b)[0]);
-const clash = f => { if (!ready(f)) return []; const [a, z] = span(f); return byTime().filter(b => { const [x, y] = span(b); return b.id !== curBk && x < z && y > a; }); };
+const clash = (f, skip = curBk) => { if (!ready(f)) return []; const [a, z] = span(f); return byTime().filter(b => { const [x, y] = span(b); return b.id !== skip && x < z && y > a; }); };
 const sameBook = (b, f) => [...JOB_IDS, 'jType', 'jKind', 'jBonus', 'cars'].every(k => String(b[k] ?? '') === String(f[k] ?? ''));
 function unsaved() { const f = formNow(), b = books.find(x => x.id === curBk); return b ? !sameBook(b, f) : !!f.jCustomer; }
 function slotSpan(s) { const a = at(val('jDate'), s[0]); return [a, a + ((mins(s[1]) - mins(s[0]) + 1440) % 1440) * 60000]; }
@@ -1225,24 +1236,46 @@ function renderBooks() {
   const f = formNow(), hit = clash(f), cur = books.find(b => b.id === curBk), day = val('jDate');
   $('bkWarn').hidden = !hit.length;
   $('bkWarn').textContent = hit.length ? 'เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ') : '';
-  $('bkSave').textContent = !cur ? 'จองรอบนี้' : sameBook(cur, f) ? 'จองแล้ว' : 'บันทึกที่แก้ในคิวนี้';
-  $('bkSave').disabled = !!cur && sameBook(cur, f);
+  // เปิดคิวเดิมอยู่: ยังไม่แก้ = ไปจองคิวถัดไปได้เลย, แก้ลูกค้า วัน หรือเวลา = จองเป็นคิวใหม่เป็นหลัก, แก้อย่างอื่น = บันทึกคิวเดิม
+  const same = cur && sameBook(cur, f), asNew = cur && !same && isOther(cur, f);
+  $('bkSave').textContent = !cur ? 'จองรอบนี้' : same ? '+ จองคิวต่อไป' : asNew ? '+ จองเพิ่มเป็นคิวใหม่' : 'บันทึกที่แก้ในคิวนี้';
+  $('bkSave').onclick = same ? nextBook : () => saveBook(asNew);
+  $('bkEdit').hidden = !asNew; if (asNew) $('bkEdit').textContent = 'เปลี่ยนคิวเดิมของ ' + cur.jCustomer + ' ' + range(cur);
+  $('bkNow').hidden = !same; if (same) $('bkNow').innerHTML = '✓ จองแล้ว ' + esc(cur.jCustomer) + ' ' + dayText(cur.jDate) + ' <span style="white-space:nowrap">' + range(cur) + '</span>';
+  const now = new Date(), nAt = d => books.filter(b => b.jDate === d).length;
+  $('days').innerHTML = [...Array(7)].map((_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), v = iso(d), n = nAt(v);
+    return `<button data-d="${v}" aria-pressed="${v === day}" aria-label="${dayText(v)}${n ? ' มี ' + n + ' คิว' : ''}">${i ? d.toLocaleDateString('th-TH', { weekday: 'short' }) : 'วันนี้'}<b>${d.getDate()}</b><small>${n ? n + ' คิว' : ''}</small></button>`; }).join('');
+  const ahead = books.filter(b => span(b)[1] > Date.now()).length; $('bkCount').textContent = 'คิวที่จองไว้' + (ahead ? ' ' + ahead + ' คิว' : '');
   let last = '';
   $('bkList').innerHTML = byTime().filter(b => span(b)[1] > Date.now() || b.jDate === day).map(b => {
-    const h = b.jDate === last ? '' : `<h3>${b.jDate === iso(new Date()) ? 'วันนี้ ' : ''}${thaiIso(b.jDate)}</h3>`; last = b.jDate;
+    const h = b.jDate === last ? '' : `<h3>${dayText(b.jDate)}</h3>`; last = b.jDate;
     return h + `<div class="bk${b.id === curBk ? ' on' : ''}"><button class="go" data-open="${b.id}"><b>${range(b)}</b><span>${esc(b.jCustomer)}<small>${esc(b.jType)} ${nice(b.jHours)} ชม.</small></span></button><button class="sq x" data-del="${b.id}" aria-label="ลบคิวของ ${esc(b.jCustomer)}">✕</button></div>`;
   }).join('') || '<p class="hint" style="margin:0">ยังไม่มีคิว ใส่ชื่อลูกค้า วันที่ และเวลาเริ่ม แล้วกดจองรอบนี้</p>';
 }
-function saveBook() {
+const dayText = v => {
+  const n = new Date(), a = v.split('-').map(Number), near = v === iso(n) ? 'วันนี้ ' : v === iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)) ? 'พรุ่งนี้ ' : '';
+  const name = new Date(a[0], a[1] - 1, a[2]).toLocaleDateString('th-TH', { weekday: 'long' }); return near + (near ? name.replace(/^วัน/, '') : name) + 'ที่ ' + thaiIso(v);
+};
+const isOther = (b, f) => ['jCustomer', 'jDate', 'jStart'].some(k => b[k] !== f[k]);
+function nextBook() {                // คิวเดิมบันทึกแล้ว ล้างเฉพาะข้อมูลลูกค้า วันที่ ประเภทงาน และราคายังอยู่ จองต่อได้เลย
+  clearJob(); curBk = null; save(); render(); $('jCustomer').focus();
+}
+function saveBook(asNew) {
+  const old = books.find(b => b.id === curBk);
+  if (asNew && old) {                // ผลงานของคิวเดิมไม่ติดไปกับคิวใหม่
+    ['jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'].forEach(k => { if (val(k) === (old[k] ?? '')) $(k).value = ''; });
+    if (JSON.stringify(cars) === old.cars) { cars = [newCar()]; drawCars(); }
+    if (val('jNo') && val('jNo') === old.jNo) $('jNo').value = parseInt(old.jNo) + 1;
+  }
   const f = formNow();
   const miss = [['jCustomer', 'ชื่อลูกค้า'], ['jDate', 'วันที่'], ['jStart', 'เวลาเริ่ม']].find(m => !f[m[0]]) || (ready(f) ? null : ['jHours', 'จำนวนชั่วโมง']);
   if (miss) { toast('ใส่' + miss[1] + 'ก่อนจอง'); $(miss[0]).focus(); return; }
-  const hit = clash(f);
+  const hit = clash(f, asNew ? null : curBk);
   if (hit.length && !confirm('เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ') + '\nจองซ้อนเลยไหม?')) return;
-  const i = books.findIndex(b => b.id === curBk);
+  const i = asNew ? -1 : books.findIndex(b => b.id === curBk);
   if (i >= 0) books[i] = { ...f, id: curBk }; else { curBk = books.reduce((a, b) => Math.max(a, b.id), 0) + 1; books.push({ ...f, id: curBk }); }
   const ok = saveBooks(); save(); render();
-  toast(ok ? (i >= 0 ? 'บันทึกแล้ว ' : 'จองแล้ว ') + f.jCustomer + ' ' + range(f) : 'เบราว์เซอร์นี้บันทึกคิวไว้ไม่ได้');
+  toast(ok ? (i >= 0 ? 'บันทึกแล้ว ' : 'จองแล้ว ') + f.jCustomer + ' ' + dayText(f.jDate).split('ที่ ')[0] + ' ' + range(f) : 'เบราว์เซอร์นี้บันทึกคิวไว้ไม่ได้');
 }
 function openBook(id) {
   const b = books.find(x => x.id === id); if (!b || id === curBk) return;
@@ -1396,10 +1429,13 @@ function save() {
 }
 function setBonus(b) { jBonus = b; if (PRICES[b]) $('jRate').value = PRICES[b]; }
 function syncSlot() { const i = SLOTS.findIndex(s => s[0] === val('jStart')); if (i >= 0) setBonus(week().rows[0][i + 1]); }
-function newJob() {
-  if (!confirm('ล้างข้อมูลลูกค้าคนนี้แล้วเริ่มงานใหม่?')) return;
+function clearJob() {
   const n = parseInt(val('jNo')); ['jCustomer','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'].forEach(i => $(i).value = ''); cars = [newCar()]; drawCars(); showBulk(false);
-  $('jNo').value = n ? n + 1 : ''; $('jDate').value = iso(new Date()); $('jHours').value = 2; step.job = 0; curBk = null; save(); render(); $('jCustomer').focus();
+  $('jNo').value = n ? n + 1 : '';
+}
+function newJob() {
+  const cur = books.find(b => b.id === curBk); if (!(cur && sameBook(cur, formNow())) && !confirm('ล้างข้อมูลลูกค้าคนนี้แล้วเริ่มงานใหม่?')) return;
+  clearJob(); $('jDate').value = iso(new Date()); $('jHours').value = 2; step.job = 0; curBk = null; save(); render(); $('jCustomer').focus();
 }
 function newCash() { if (!confirm('ล้างข้อมูลลูกค้าคนนี้?')) return; $('cCustomer').value = $('cashAmount').value = ''; save(); render(); $('cCustomer').focus(); }
 function newConvert() { if (!confirm('ล้างข้อมูลลูกค้าคนนี้?')) return; M_IDS.forEach(i => $(i).value = ''); step.m = 0; save(); render(); $('mCustomer').focus(); }
@@ -1430,7 +1466,8 @@ $('carPut').onclick = putCars;
 $('carText').oninput = () => { $('carBad').textContent = ''; };
 $('jKinds').onclick = e => { if ('k' in e.target.dataset) { jKind = e.target.dataset.k; save(); render(); } };
 $('jBonuses').onclick = e => { if (e.target.dataset.b) { setBonus(+e.target.dataset.b); save(); render(); } };
-$('bkSave').onclick = saveBook;
+$('bkEdit').onclick = () => saveBook();
+$('days').onclick = e => { const b = e.target.closest('button'); if (b) { $('jDate').value = b.dataset.d; syncSlot(); save(); render(); } };
 $('bkCopy').onclick = () => { step.job = 1; mode = 'img'; render(); document.querySelector('.out').scrollIntoView({ block: 'start' }); };
 $('bkList').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.open) openBook(+b.dataset.open); else dropBook(+b.dataset.del); };
 $('pOn').onclick = () => { pOn = !pOn; save(); render(); };
