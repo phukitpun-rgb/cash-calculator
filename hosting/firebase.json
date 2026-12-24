@@ -1,0 +1,7 @@
+{
+  "hosting": {
+    "site": "kampansutlo",
+    "public": "public",
+    "headers": [{ "source": "**", "headers": [{ "key": "Cache-Control", "value": "no-cache" }, { "key": "X-Frame-Options", "value": "DENY" }] }]
+  }
+}

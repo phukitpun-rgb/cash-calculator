@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#080e1b">
+<title>KAMPANSUTLO</title>
+<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#080e1b;color:#b9c6e4;font:17px sans-serif}</style>
+</head>
+<body>
+<p id="m">กำลังโหลด</p>
+<script>
+// kampansutlo.web.app เปิดหน้าเว็บตัวเดียวกับ index.html บน GitHub เสมอ แก้ที่ GitHub ที่เดียว ไม่ต้องอัปที่นี่ใหม่
+(async () => {
+  const src = 'https://phukitpun-rgb.github.io/cash-calculator/index.html', box = await caches.open('page').catch(() => null);
+  let html;
+  try {
+    const r = await fetch(src, { cache: 'no-cache' }); if (!r.ok) throw new Error(r.status);
+    if (box) box.put(src, r.clone()).catch(() => {});
+    html = await r.text();
+  } catch (e) { const old = box && await box.match(src); html = old && await old.text(); }   // GitHub ล่ม ใช้หน้าที่โหลดไว้ครั้งก่อน
+  if (!html) { document.getElementById('m').textContent = 'โหลดไม่สำเร็จ ตรวจอินเทอร์เน็ตแล้วเปิดใหม่'; return; }
+  document.open(); document.write(html); document.close();
+})();
+</script>
+</body>
+</html>
