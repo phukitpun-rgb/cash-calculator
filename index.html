@@ -451,7 +451,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 .st{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--gold)}.st.wait{background:var(--blue)}.st.done{background:#3ddc84}#brief{margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--line)}#brief .sum{margin:0;padding:0;border:0;box-shadow:none;background:none}#briefEdit{min-height:44px}.form [hidden]{display:none!important}
 /* รูปตัวอย่างกว้างเท่ากันทุกบิล ยาวตามเนื้อหา ปุ่มอยู่เหนือรูปจึงไม่เลื่อนไปมา */
 @media (min-width:961px){.out-in{display:flex;flex-direction:column;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;margin:0 -14px;padding:4px 14px 18px}.out-in>*{flex:none}.stage{order:9;height:auto;min-height:0;margin-top:18px}#shot{width:100%;max-height:none}#msg{max-height:none}}
-#jobsFind{margin-bottom:6px}#jobsPanel .bk .go{display:block}#jobsPanel .bk.on{border-color:var(--gold)}
+.spotrow{display:flex!important;align-items:center;gap:8px;min-height:56px}.spotrow b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.spotrow .btn{flex:none;min-height:46px}.spotrow .del{color:var(--red);border-color:var(--red)}#spotForm{border-top:1px solid var(--line);margin-top:14px;padding-top:16px}#spotForm .btn{width:100%;margin:8px 0 0}#spotMsg{min-height:24px;margin:8px 0 14px}.spotrow input[type=number]{width:66px;flex:none;padding:0 8px;text-align:center}.spotrow input:first-child{flex:1;min-width:0}.spotrow span{color:var(--muted);flex:none}@media (max-width:480px){.spotrow{flex-wrap:wrap;margin-bottom:14px}.spotrow input:first-child{flex:1 1 100%}.spotrow input[type=number]{flex:1}.spotrow b{flex:1 1 100%}.spotrow .btn{flex:1}}#jobsFind{margin-bottom:6px}#jobsPanel .bk .go{display:block}#jobsPanel .bk.on{border-color:var(--gold)}
 .member #accBtn,.noincome :is(#incomeBtn,#gotPaid){display:none!important}
 </style>
 </head>
@@ -566,7 +566,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
         </div>
         <div class="f"><div class="labrow"><div class="lab">ประเภทงาน</div><button class="link" id="typesEdit">แก้ไข</button></div><div class="opts" id="jTypes"></div></div>
         <div class="f"><div class="lab">เก็บเลเวล</div><div class="opts" id="jKinds"><button data-k="both">คน (ได้รถด้วย)</button><button data-k="car">รถ</button><button data-k="">ไม่ระบุ</button></div></div>
-        <div class="f"><div class="lab">เก็บเวลที่ตัวละคร (แตะซ้ำเพื่อยกเลิก)</div><input type="hidden" id="jSpot"><div class="opts" id="jSpots"></div></div>
+        <div class="f"><div class="labrow"><div class="lab">เก็บเวลที่ตัวละคร (เลือกได้หลายตัว)</div><button class="link" id="spotsEdit">แก้ไข</button></div><input type="hidden" id="jSpot"><div class="opts" id="jSpots"></div></div>
         <div class="f"><div class="lab" id="dayLab">วันที่รับงาน</div><div class="days" id="days" role="group" aria-labelledby="dayLab"></div></div>
         <div class="two">
           <div class="f"><label for="jDate">เลือกวันอื่น</label><div class="in"><input type="date" id="jDate"></div></div>
@@ -672,6 +672,18 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
   <button class="btn" id="typeAdd" style="width:100%;margin:4px 0 20px">+ เพิ่มประเภทงาน</button>
   <button class="btn main" style="width:100%" onclick="$('typesPanel').close()">เสร็จแล้ว</button>
 </dialog>
+<dialog id="spotsPanel" aria-labelledby="spotsTitle">
+  <h2 id="spotsTitle">ตัวละครที่เก็บเวล</h2>
+  <p>แก้หรือลบแล้วงานเก่าไม่เปลี่ยน</p>
+  <div id="spotRows"></div>
+  <form id="spotForm">
+    <div class="lab">เพิ่มตัวละคร</div>
+    <div class="typerow spotrow"><input class="plain" id="spotName" maxlength="30" placeholder="ชื่อตัวละคร" aria-label="ชื่อตัวละครใหม่" autocomplete="off"><input class="plain" type="number" min="1" inputmode="numeric" id="spotFrom" placeholder="LV" aria-label="เลเวลเริ่ม"><span>ถึง</span><input class="plain" type="number" min="1" inputmode="numeric" id="spotTo" placeholder="LV" aria-label="เลเวลสุดท้าย"></div>
+    <button class="btn">ยืนยันเพิ่มตัวละคร</button>
+  </form>
+  <p class="hint warn" id="spotMsg" role="status"></p>
+  <button class="btn main" style="width:100%" id="spotsDone">เสร็จแล้ว</button>
+</dialog>
 <dialog id="jobsPanel" aria-labelledby="jobsTitle">
   <h2 id="jobsTitle">Job ทั้งหมด</h2>
   <p>แตะเพื่อเปิดดูหรือแก้ต่อ คิวที่จองไว้จะย้ายมากำลังทำเองเมื่อถึงเวลา</p>
@@ -715,7 +727,7 @@ const CASH_TO_BAHT = 50 / 5000;
 // ค่าเชื่อมที่เก็บข้อมูลออนไลน์ (Firebase) ไม่ใช่รหัสลับ สิทธิ์อ่านเขียนคุมด้วยการล็อกอินและกฎใน Firestore; null = ปิดซิงค์
 const FIREBASE = { apiKey: 'AIzaSyD0dkebIJazCx9bLjuxg_6sR6rQ3ehOsTo', authDomain: 'cash-calculator-1aecb.firebaseapp.com', projectId: 'cash-calculator-1aecb', appId: '1:574234333629:web:9b8eb3af1e7be68a8902d4' };
 const JOB_TYPES = ['วิ่งเควส RCX', 'ฟาร์มเลเวลรถ', 'ฟาร์มเลเวลคน', 'เหวี่ยง / ปั่นเควส'];
-// ตัวละครที่ไปเก็บเวล: ชื่อ, เลเวลเริ่ม, เลเวลสุดท้าย
+// ตัวละครที่ไปเก็บเวล (ชุดเริ่มต้น แก้ได้ในหน้าเว็บ): ชื่อ, เลเวลเริ่ม, เลเวลสุดท้าย
 const SPOTS = [['ซองอิ', 20, 30], ['มโยซอน', 30, 35], ['แจวูใจร้าน', 35, 40], ['Siter Miran', 40, 45]];
 const PREP = [['char', 'X2 คน'], ['car', 'X2 รถ'], ['up', '+10%'], ['cow', 'ใบแกงวัว']];   // ของที่ลูกค้าต้องเตรียม: [รูป, ชื่อ]
 const PREP_TIP = 'แนะนำให้ปลดสกิลคนขับ เพื่อให้ง่ายต่อการเก็บเวล';
@@ -761,8 +773,11 @@ let books = [], sales = [], curBk = null;       // คิวที่จอง�
 const guessKind = n => /คน/.test(n) ? 'both' : /รถ/.test(n) ? 'car' : '';
 let jKind = '';
 const CAP = { char: 35, car: 150 };          // เลเวลตัน
-const spot = () => SPOTS.find(x => x[0] === val('jSpot')), spotText = () => spot() ? spot()[0] + ' (LV.' + spot()[1] + '-' + spot()[2] + ')' : val('jSpot');
-const charCap = () => spot() && spot()[2] > CAP.char ? SPOTS[SPOTS.length - 1][2] : CAP.char;      // เลือกตัวละครที่เกินเลเวล 35 ใส่เลเวลได้ถึง 45
+// Job เก็บชื่อกับช่วงเลเวลไว้เอง (คั่นด้วย |) ลบหรือแก้รายชื่อทีหลังจึงไม่เปลี่ยนงานเก่า
+const spots = () => { const v = store.json('jobSpots'); return Array.isArray(v) ? v : SPOTS; };
+const spotLabel = ([n, a, z]) => n + (a && z ? ' (LV.' + a + '-' + z + ')' : a || z ? ' (LV.' + (a || z) + ')' : '');
+const picked = () => val('jSpot').split('|').filter(Boolean), spotText = () => picked().join(', ');
+const charCap = () => { const hi = t => +(t.match(/(\d+)\)$/) || [])[1] || 0; return picked().some(t => hi(t) > CAP.char) ? Math.max(...picked().map(hi), ...spots().map(x => +x[2] || 0)) : CAP.char; };   // เลือกตัวละครที่เกินเลเวล 35 ใส่เลเวลได้ถึงตัวที่สูงสุด
 const newCar = () => ({ name: '', a: '', ea: '', b: '', eb: '' });
 let cars = [newCar()];                      // รถที่เก็บในงานนี้ ตันแล้วเปลี่ยนคันได้
 const readCars = v => { try { const c = JSON.parse(v); if (Array.isArray(c) && c.length) return c.map(x => ({ ...newCar(), ...x })); } catch (e) {} return [newCar()]; };
@@ -875,8 +890,8 @@ const lvExp = (lv, e) => 'เลเวล ' + lv + (e ? ' (EXP ' + e + '%)' : ''
 const levelText = (k, icon) => (k.label ? icon + ' ' + k.label + '\n' : '') + '• ก่อนทำ (BEFORE): ' + lvExp(k.a, k.ea) + '\n• หลังทำ (AFTER): ' + (k.max ? 'เลเวล ' + k.b + ' ตันแล้ว' : lvExp(k.b, k.eb)) + '\n' + (k.gain ? '• ความคืบหน้า: ' + k.gain + '!\n' : '');
 const carLine = (k, i) => (i ? '' : '🚗 เลเวลรถ (ก่อนทำ → หลังทำ)\n') + (i + 1) + '. ' + (k.named ? k.label + ': ' : '') + lvExp(k.a, k.ea) + ' → ' + (k.max ? k.b + ' ตันแล้ว' : k.b + (k.eb ? ' (EXP ' + k.eb + '%)' : '')) + '\n';
 const levelsText = v => (v.person ? levelText(v.person, '👤') : '') + (v.list.length > 5 ? v.list.map(carLine).join('') : v.list.map(k => levelText(k, '🚗')).join('')) + (v.many && v.sum ? 'รวมเลเวลรถ ' + v.list.length + ' คัน: +' + v.sum + ' เลเวล\n' : '');
-const spotRow = () => spotText() && ['เก็บเวลที่', spotText()], spotLine = () => spotText() ? 'เก็บเวลที่: ' + spotText() + '\n' : '';
-const jobRows = () => [who('jCustomer'), ['งาน', jType], kindText() && ['เก็บเลเวล', kindText()], spotRow(), ['วันที่', thaiDate()], timeRange() && ['เวลา', timeRange()], ['ระยะเวลา', hoursText()]];
+const spotRows = () => picked().map((t, i) => [i ? '' : 'เก็บเวลที่', t]), spotLine = () => spotText() ? 'เก็บเวลที่: ' + spotText() + '\n' : '';
+const jobRows = () => [who('jCustomer'), ['งาน', jType], kindText() && ['เก็บเลเวล', kindText()], ...spotRows(), ['วันที่', thaiDate()], timeRange() && ['เวลา', timeRange()], ['ระยะเวลา', hoursText()]];
 
 const promoText = () => { const p = promo(); return p ? '🎁 ' + p.name + '\n' + promoLines(p).join('\n') + '\n' + (promoTerms(p) ? promoTerms(p) + '\n' : '') + '\n' : ''; };
 const priceText = n => { const p = promo(); return p && p.off ? baht(cut(n, p)) + ' บาท (จาก ' + n + ')' : n + ' บาท'; };
@@ -935,12 +950,12 @@ const VIEWS = {
       card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who('jCustomer'), ['งาน', jType], ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], ['วันที่', thaiDate()], ['คาดว่าเสร็จ', endTime() && endTime() + ' น.'], freeRow(t)], total: ['เข้าไอดีเวลา', val('jStart') || '--:--', 'น.'], note: 'ตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' },
       text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText('jCustomer') + 'ยอด: ' + baht(t.net) + ' บาท\nวันที่: ' + thaiDate() + '\n⏰ เข้าไอดีเวลา ' + val('jStart') + ' น.\nคาดว่าเสร็จ ' + endTime() + ' น. (' + hoursText() + ')\n' + freeText(t) + '\nตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' }; } },
     { name: 'เริ่มงาน', make() { return { need: !val('jStart') ? 'ใส่เวลาเริ่มก่อน' : val('jYt') ? '' : 'ใส่ลิงก์ YouTube ก่อน', textFirst: true,
-      card: { theme: 'amber', title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], spotRow(), ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
+      card: { theme: 'amber', title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], ...spotRows(), ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
       text: '🔴 เริ่มงานแล้วครับ\n' + whoText('jCustomer') + 'งาน: ' + jType + '\n' + spotLine() + 'คาดว่าเสร็จประมาณ ' + endTime() + ' น.\n\nดูสดได้ที่\n' + val('jYt') }; } },
     { name: 'ส่งงาน', make() {
       const lv = levels(), no = val('jNo');
       return { need: lv.err,
-        card: { title: 'ส่งงานเรียบร้อย', compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], spotRow(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()]], note: 'ขอบคุณที่ใช้บริการครับ' },
+        card: { title: 'ส่งงานเรียบร้อย', compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ...spotRows(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()]], note: 'ขอบคุณที่ใช้บริการครับ' },
         text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + spotLine() + levelsText(lv) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + 'ขอบคุณที่ใช้บริการครับ 🙏\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
     } }
   ],
@@ -1431,7 +1446,8 @@ function renderJob() {
   $('jTypes').innerHTML = cleanTypes().map(t => `<button data-t="${esc(t)}" aria-pressed="${t === jType}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
   $('jKinds').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === jKind));
   $('lvChar').hidden = jKind === 'car'; $('lvCar').hidden = !jKind; $('lvChar').firstElementChild.hidden = !jKind;
-  $('jSpots').innerHTML = SPOTS.map(([n, a, z]) => `<button data-s="${esc(n)}" aria-pressed="${n === val('jSpot')}">${esc(n)} (LV.${a}-${z})</button>`).join('');
+  const list = spots().filter(x => x[0]).map(spotLabel), sel = picked();
+  $('jSpots').innerHTML = [...new Set([...list, ...sel])].map(t => `<button data-s="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
   const full = jKind === 'both' && num('jLvBefore') >= charCap(); $('lvHint').hidden = !full; $('lvHint').textContent = full ? 'เลเวลคนตันที่ ' + charCap() + ' แล้ว ถ้าเก็บต่อเฉพาะรถ ให้เลือกเก็บเลเวล "รถ"' : '';
   $('slotLab').textContent = 'ช่วงโบนัส EXP ' + wk.name;
   $('slots').innerHTML = SLOTS.map((s, i) => `<button data-i="${i}" aria-pressed="${st === s[0]}"><b${wk.rows[0][i + 1] >= 200 ? ' class="hi"' : ''}>${wk.rows[0][i + 1]}%</b>${s[0]}–${s[1]}${slotState(s)}</button>`).join('');
@@ -1715,7 +1731,35 @@ $('carMany').onclick = () => showBulk($('carBulk').hidden);
 $('carPut').onclick = putCars;
 $('carText').oninput = () => { $('carBad').textContent = ''; };
 $('jKinds').onclick = e => { if ('k' in e.target.dataset) { jKind = e.target.dataset.k; save(); render(); } };
-$('jSpots').onclick = e => { const n = e.target.dataset.s; if (n) { $('jSpot').value = n === val('jSpot') ? '' : n; save(); render(); } };
+$('jSpots').onclick = e => {
+  if ('add' in e.target.dataset) return openSpots(true); const t = e.target.dataset.s; if (!t) return;
+  const sel = picked(); $('jSpot').value = (sel.includes(t) ? sel.filter(x => x !== t) : [...sel, t]).join('|'); save(); render();
+};
+let spotRowsNow = [], spotDel = -1, spotWarned = false;   // spotDel = แถวที่รอกดยืนยันลบ
+function drawSpots() {
+  $('spotRows').innerHTML = spotRowsNow.map((x, i) => i === spotDel ? `<div class="typerow spotrow"><b>ลบ ${esc(x[0])}?</b><button class="btn" data-no>ยกเลิก</button><button class="btn del" data-yes="${i}">ยืนยันลบ</button></div>`
+    : `<div class="typerow spotrow"><input class="plain" data-i="${i}" data-f="0" value="${esc(x[0])}" maxlength="30" placeholder="ชื่อตัวละคร" aria-label="ชื่อตัวละครที่ ${i + 1}"><input class="plain" type="number" min="1" inputmode="numeric" data-i="${i}" data-f="1" value="${esc(x[1])}" placeholder="LV" aria-label="เลเวลเริ่ม"><span>ถึง</span><input class="plain" type="number" min="1" inputmode="numeric" data-i="${i}" data-f="2" value="${esc(x[2])}" placeholder="LV" aria-label="เลเวลสุดท้าย"><button class="sq x" data-del="${i}" aria-label="ลบ ${esc(x[0])}">✕</button></div>`).join('') || '<p class="hint">ยังไม่มีตัวละคร</p>';
+}
+const saveSpots = () => { store.set('jobSpots', spotRowsNow.filter(x => x[0].trim()).map(x => [x[0].trim(), x[1], x[2]])); render(); };
+function openSpots(add) { spotRowsNow = spots().map(x => x.map(String)); spotDel = -1; spotWarned = false; $('spotForm').reset(); $('spotMsg').textContent = ''; drawSpots(); $('spotsPanel').showModal(); if (add) $('spotName').focus(); else document.activeElement.blur(); }
+$('spotsEdit').onclick = () => openSpots(false);
+$('spotForm').onsubmit = e => {
+  e.preventDefault(); const n = val('spotName').replace(/\|/g, ''), a = val('spotFrom'), z = val('spotTo'), x = [n, a, z];
+  const bad = !n ? 'ใส่ชื่อตัวละครก่อน' : a && z && +a > +z ? 'เลเวลเริ่มต้องไม่เกินเลเวลสุดท้าย' : spotRowsNow.some(y => spotLabel(y) === spotLabel(x)) ? 'มีตัวละครนี้อยู่แล้ว' : '';
+  if (bad) { $('spotMsg').textContent = bad; return; }
+  spotRowsNow.push(x); saveSpots(); drawSpots(); $('spotForm').reset(); $('spotMsg').textContent = '✓ เพิ่ม ' + spotLabel(x) + ' แล้ว';
+};
+$('spotsDone').onclick = () => { if (val('spotName')) { $('spotMsg').textContent = 'ยังไม่ได้กดยืนยันเพิ่ม ' + val('spotName'); if (!spotWarned) { spotWarned = true; return; } } $('spotsPanel').close(); };
+$('spotRows').oninput = e => {
+  const d = e.target.dataset, x = spotRowsNow[d.i], was = spotLabel(x); x[d.f] = e.target.value.replace(/\|/g, '');
+  const sel = picked(); if (x[0].trim() && !job()?.done && sel.includes(was)) { $('jSpot').value = sel.map(t => t === was ? spotLabel(x) : t).join('|'); save(); }      // งานที่เปิดอยู่ตามชื่อที่แก้
+  saveSpots();
+};
+$('spotRows').onclick = e => {
+  const d = e.target.dataset; if (d.del != null) spotDel = +d.del; else if ('no' in d) spotDel = -1;
+  else if (d.yes != null) { const [x] = spotRowsNow.splice(+d.yes, 1); spotDel = -1; saveSpots(); $('spotMsg').textContent = '✓ ลบ ' + x[0] + ' แล้ว'; } else return;
+  drawSpots();
+};
 $('jBonuses').onclick = e => { if (e.target.dataset.b) { setBonus(+e.target.dataset.b); save(); render(); } };
 $('bkEdit').onclick = () => saveBook();
 $('days').onclick = e => { const b = e.target.closest('button'); if (b) { $('jDate').value = b.dataset.d; syncSlot(); save(); render(); } };
@@ -1827,13 +1871,15 @@ function localMap(base) {
   const m = {};
   for (const k in SETTINGS) { const t = readSetting(k), p = 'set/' + k; if (t != null && t.length < 1e6 && (p in base || !isDefault(k, t))) m[p] = t; }
   for (const [c, l] of [['books', books], ['sales', noIncome() ? [] : sales], ['jobs', jobsOn ? jobs : []]]) for (const x of l) m[c + '/' + x.id] = JSON.stringify(x);
+  const sp = store.get('jobSpots'); if (jobsOn && sp != null) m[SPOTS_AT] = sp;
   return m;
 }
 function syncSoon(k) {
-  if (!user || !shop || !(k in SETTINGS || ['jobBookings', 'sales', 'jobs'].includes(k))) return;
+  if (!user || !shop || !(k in SETTINGS || ['jobBookings', 'sales', 'jobs', 'jobSpots'].includes(k))) return;
   fast = fast || k === 'jobBookings' || k === 'sales';      // คิวที่รอส่งอยู่แล้ว ไม่ถูกงานที่กำลังพิมพ์เลื่อนออกไป
   clearTimeout(timer); timer = setTimeout(reconcile, fast ? 300 : 2500); syncState();
 }
+const SPOTS_AT = 'jobs/spots';           // รายชื่อตัวละครอยู่กลุ่มเดียวกับ Job เพราะหน้าเวอร์ชันเก่าที่เปิดค้างจะลบค่าใน set/ ที่มันไม่รู้จัก
 const meta = () => { const m = store.json('syncMeta'); return m && m.uid === shop ? m : null; };
 const ACCOUNT = ['set/accountData', 'set/accountQR'];
 
@@ -1867,7 +1913,7 @@ function joinShop() {                 // ผู้ช่วยเข้าเค
   if (own && confirm('เครื่องนี้มีข้อมูลเดิมอยู่ คิว ' + books.length + ' และ Job ' + jobs.length + ' รายการ\n\nตกลง = รวมเข้ากับข้อมูลร้าน\nยกเลิก = ใช้เฉพาะข้อมูลร้าน')) return;
   if (own) localStorage.setItem('beforeShop', JSON.stringify({ books, sales, jobs }));
   books = []; sales = []; jobs = []; curBk = null; for (const k in SETTINGS) localStorage.removeItem(k);
-  localStorage.setItem('jobs', '[]'); for (const v in VIEWS) blank(v); putPrice(view);
+  localStorage.setItem('jobs', '[]'); localStorage.removeItem('jobSpots'); for (const v in VIEWS) blank(v); putPrice(view);
 }
 
 async function reconcile() {
@@ -1893,7 +1939,7 @@ async function reconcile() {
         part.forEach(([p, l, r], n) => {
           const ref = fb.doc(fb.db, 'users/' + uid + '/' + p);
           if (l == null) w.delete(ref); else w.set(ref, { v: l });
-          if (!p.startsWith('jobs/') || l == null) w.set(fb.doc(fb.collection(fb.db, 'users/' + uid + '/log')), { at: Date.now() + n / 1000, dev: device, by: user.email || '', ...logEntry(p, l, r) });
+          if (!p.startsWith('jobs/') || p === SPOTS_AT || l == null) w.set(fb.doc(fb.collection(fb.db, 'users/' + uid + '/log')), { at: Date.now() + n / 1000, dev: device, by: user.email || '', ...logEntry(p, l, r) });
         });
         await w.commit();
         if (!user || shop !== uid) return;
@@ -1909,6 +1955,7 @@ async function reconcile() {
   syncState();
 }
 function logEntry(p, l, r) {
+  if (p === SPOTS_AT) return { act: 'edit', what: 'ตัวละครที่เก็บเวล', txt: (parse(l) || []).map(spotLabel).join(', ') };
   const [c, k] = p.split('/'), act = l == null ? 'del' : r == null ? 'add' : 'edit', a = parse(r), b = parse(l), x = b || a;
   if (c === 'set') return { act: act === 'del' ? 'del' : 'edit', what: SETTINGS[k], txt: k === 'accountData' || k === 'accountQR' ? '' : a && b && !Array.isArray(b) ? changes(a, b) : Array.isArray(b) ? b.map(i => i.name || i).join(', ').slice(0, 300) : '' };
   if (c === 'jobs') return { act, what: 'Job ' + jobTitle(x), txt: KINDS[x.kind] + ' ' + baht(x.net || 0) + ' บาท', old: r, path: p };
@@ -1924,6 +1971,7 @@ function applyRemote(list) {
   let qr = false;
   for (const [p, t] of list) {
     const [c, k] = p.split('/');
+    if (p === SPOTS_AT) { if (t == null) localStorage.removeItem('jobSpots'); else localStorage.setItem('jobSpots', t); continue; }
     if (c === 'set') {
       if (k === 'buyDraft') { if (t) localStorage.setItem(k, JSON.stringify({ ...(store.json(k) || {}), ...parse(t) })); }
       else if (t == null) localStorage.removeItem(k); else localStorage.setItem(k, t);
@@ -1952,7 +2000,7 @@ function showSettings() {             // นำค่าที่เพิ่ง
 }
 // แท็บอื่นในเครื่องเดียวกันเพิ่งบันทึก: อ่านใหม่ ไม่ให้แท็บนี้เขียนข้อมูลเก่าทับ
 function reloadLocal() { const was = jobState(); if (store.get('jobs') != null) loadJobs(); if (store.get('jobBookings') != null) loadBooks(); if (store.get('sales') != null) loadSales(); showSettings(); refreshJob(was); render(); if ($('incomePanel').open) renderIncome(); }
-addEventListener('storage', e => { if (!e.key || ['jobBookings', 'sales', 'jobs'].includes(e.key) || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
+addEventListener('storage', e => { if (!e.key || ['jobBookings', 'sales', 'jobs', 'jobSpots'].includes(e.key) || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (timer) reconcile(); } else reloadLocal(); });
 addEventListener('online', () => syncState()); addEventListener('offline', () => syncState());
 
