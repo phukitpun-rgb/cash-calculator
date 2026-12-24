@@ -448,7 +448,10 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 .jobtabs button{flex:none;max-width:210px;min-height:54px;padding:6px 14px;border-radius:12px;border:1.5px solid var(--line-2);background:var(--raise);text-align:left;font-weight:600;font-size:15px;line-height:1.35}
 .jobtabs button[aria-current]{border-color:var(--gold);background:var(--acc-soft)}.jobtabs span,.jobtabs small{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.jobtabs small{font-size:13px;font-weight:400;color:var(--muted)}
 .jobnow{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:4px;min-height:44px;color:var(--muted);font-size:var(--s15)}.jobbar+.form{padding-top:14px}.jobnow>span{min-width:0;overflow-wrap:anywhere}.jobnow .link{flex:none;min-height:44px}
-.st{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--gold)}.st.wait{background:var(--blue)}.st.done{background:#3ddc84}#jobsFind{margin-bottom:6px}#jobsPanel .bk .go{display:block}#jobsPanel .bk.on{border-color:var(--gold)}
+.st{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--gold)}.st.wait{background:var(--blue)}.st.done{background:#3ddc84}#brief{margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--line)}#brief .sum{margin:0;padding:0;border:0;box-shadow:none;background:none}#briefEdit{min-height:44px}.form [hidden]{display:none!important}
+/* รูปตัวอย่างกว้างเท่ากันทุกบิล ยาวตามเนื้อหา ปุ่มอยู่เหนือรูปจึงไม่เลื่อนไปมา */
+@media (min-width:961px){.out-in{display:flex;flex-direction:column;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;margin:0 -14px;padding:4px 14px 18px}.out-in>*{flex:none}.stage{order:9;height:auto;min-height:0;margin-top:18px}#shot{width:100%;max-height:none}#msg{max-height:none}}
+#jobsFind{margin-bottom:6px}#jobsPanel .bk .go{display:block}#jobsPanel .bk.on{border-color:var(--gold)}
 .member #accBtn,.noincome :is(#incomeBtn,#gotPaid){display:none!important}
 </style>
 </head>
@@ -494,6 +497,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
       <div class="jobnow" id="jobNow" hidden><span id="jobState" role="status"></span><button class="link" id="jobDone"></button></div>
     </div>
     <div class="form">
+      <div id="brief" hidden><div class="sum" id="briefRows"></div><button class="link" id="briefEdit"></button></div>
 
       <section data-view="cash">
         <div class="f"><label for="cCustomer">ชื่อหรือไอดีลูกค้า</label><div class="in"><input id="cCustomer" autocomplete="off"></div></div>
@@ -1263,6 +1267,7 @@ function render() {
   if (view === 'job') renderJob();
   if (view === 'msell') renderPromoM();
   $('outTitle').textContent = view === 'mbuy' ? 'ส่งให้คนขาย' : 'ส่งให้ลูกค้า';
+  layout();
   renderOut();
 }
 // ====== ประเภทงาน (แก้ไขได้ เก็บในเบราว์เซอร์) ======
@@ -1333,7 +1338,7 @@ function renderBooks() {
   $('bkList').innerHTML = byTime().filter(b => span(b)[1] > Date.now() || b.jDate === day).map(b => {
     const h = b.jDate === last ? '' : `<h3>${dayText(b.jDate)}</h3>`; last = b.jDate;
     return h + `<div class="bk${b.id === curBk ? ' on' : ''}"><button class="go" data-open="${b.id}"><b>${range(b)}</b><span>${esc(b.jCustomer)}<small>${esc(b.jType)} ${nice(b.jHours)} ชม.</small></span></button><button class="sq x" data-del="${b.id}" aria-label="ลบคิวของ ${esc(b.jCustomer)}">✕</button></div>`;
-  }).join('') || '<p class="hint" style="margin:0">ยังไม่มีคิว ใส่ชื่อลูกค้า วันที่ และเวลาเริ่ม แล้วกดจองรอบนี้</p>';
+  }).join('') || '<p class="hint" style="margin:0">ยังไม่มีคิว จองได้ในขั้นราคา</p>';
 }
 const dayText = v => {
   const n = new Date(), a = v.split('-').map(Number), near = v === iso(n) ? 'วันนี้ ' : v === iso(new Date(n.getFullYear(), n.getMonth(), n.getDate() + 1)) ? 'พรุ่งนี้ ' : '';
@@ -1352,7 +1357,7 @@ function saveBook(asNew) {
   }
   const f = formNow();
   const miss = [['jCustomer', 'ชื่อลูกค้า'], ['jDate', 'วันที่'], ['jStart', 'เวลาเริ่ม']].find(m => !f[m[0]]) || (ready(f) ? null : ['jHours', 'จำนวนชั่วโมง']);
-  if (miss) { toast('ใส่' + miss[1] + 'ก่อนจอง'); $(miss[0]).focus(); return; }
+  if (miss) { toast('ใส่' + miss[1] + 'ก่อนจอง'); if (step.job !== ENTRY.job) details = true; render(); $(miss[0]).focus(); return; }
   const hit = clash(f, asNew ? null : curBk);
   if (hit.length && !confirm('เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ') + '\nจองซ้อนเลยไหม?')) return;
   const i = asNew ? -1 : books.findIndex(b => b.id === curBk);
@@ -1367,7 +1372,7 @@ function saveBook(asNew) {
 function openBook(id) {               // ทุกคิวมี Job ของตัวเอง ฟอร์มที่ค้างอยู่ถูกเก็บใน Job เดิมแล้ว
   const b = books.find(x => x.id === id); if (!b) return;
   let j = jobOfBook(id);
-  if (!j) { j = { id: newId(), kind: 'job', at: span(b)[0], step: 0, done: bookState(b) === 'done', net: bookNet(b), f: { ...bookForm(b), bk: id, clean: true } }; put(j); }
+  if (!j) { j = { id: newId(), kind: 'job', at: span(b)[0], step: bookState(b) === 'done' ? VIEWS.job.length - 1 : ENTRY.job, done: bookState(b) === 'done', net: bookNet(b), f: { ...bookForm(b), bk: id, clean: true } }; put(j); }
   openJob(j.id);
 }
 function dropBook(id) {
@@ -1390,7 +1395,7 @@ function queueText() {               // ข้อความคิวว่า�
 
 function renderPromoM() {
   const p = mPromo(), late = val('mpEnd') && iso(new Date()) > val('mpEnd');
-  $('mPromo').hidden = step.msell !== 0; $('mpFields').hidden = !mpOn; $('mpOn').setAttribute('aria-checked', mpOn);
+  $('mpFields').hidden = !mpOn; $('mpOn').setAttribute('aria-checked', mpOn);
   $('mpSets').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', num('mpBuy') === +b.dataset.buy && num('mpFree') === +b.dataset.free && num('mpOff') === +b.dataset.off));
   $('mpState').textContent = !mpOn ? 'ปิดอยู่' : p ? 'ใช้กับรูปราคาและบิลของลูกค้า' : late ? 'หมดโปรแล้ว' : 'ใส่จำนวนที่แถมหรือส่วนลดอย่างน้อยหนึ่งอย่าง';
 }
@@ -1431,12 +1436,11 @@ function renderJob() {
     else if (num('jHours') * 60 > slot.left) warn = 'งานเลยช่วงโบนัสที่หมด ' + slot.s[1] + ' น. ไป ' + nice((num('jHours') * 60 - slot.left) / 60) + ' ชม. เช็กราคาอีกครั้ง';
   }
   $('jWarn').textContent = warn; $('jWarn').hidden = !warn;
-  $('promo').hidden = step.job !== 0; $('pFields').hidden = !pOn; $('pOn').setAttribute('aria-checked', pOn);
+  $('pFields').hidden = !pOn; $('pOn').setAttribute('aria-checked', pOn);
   $('pUnits').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.u === pUnit));
   const p = promo(), late = val('pEnd') && val('jDate') > val('pEnd');
   $('pState').textContent = !pOn ? 'ปิดอยู่' : p ? 'ใช้กับตารางและบิลของลูกค้า' : late ? 'หมดโปรแล้ว สำหรับงานวันที่เลือกไว้' : 'ใส่ฟรีไอเทมหรือส่วนลดอย่างน้อยหนึ่งอย่าง';
   renderBooks();
-  $('jLive').hidden = step.job < 5; $('jResult').hidden = step.job !== 6;
 }
 function renderOut() {
   const list = VIEWS[view];
@@ -1460,7 +1464,7 @@ function show(v) {
   view = VIEWS[v] ? v : 'cash';
   document.querySelectorAll('[data-view]').forEach(s => s.hidden = s.dataset.view !== view);
   document.querySelectorAll('#nav button').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
-  $('rates').hidden = view === 'job' || view === 'mbuy'; $('discBox').hidden = view === 'm' || view === 'msell';
+  $('discBox').hidden = view === 'm' || view === 'msell';
   (view === 'msell' ? $('ratesHere') : document.querySelector('.form')).append($('rates')); $('rateLab').textContent = view === 'msell' ? 'ราคาขาย M ละ' : 'เรท M';
   if (cur[view] != null && !job()) blank(view); if (job()) loadJob(job()); else putPrice(view);
   store.set('activeView', view); banner(); window.scrollTo(0, 0); render();
@@ -1573,9 +1577,10 @@ function loadJob(j) {
   }
   if (v === 'shop') { cart = Object.fromEntries((f.items || []).map(i => [i.id, i.qty])); held = Object.fromEntries((f.items || []).map(i => [i.id, { id: i.id, name: i.name, cash: i.cash }])); store.set('shopCart', cart); renderItems(); }
   step[v] = Math.min(j.step || 0, VIEWS[v].length - 1); putPrice(v, j.f);
+  if (v === view && loadJob.id !== j.id) { loadJob.id = j.id; enterStep(); }
 }
 function blank(v) {                   // ฟอร์มเปล่า Job เดิมไม่ถูกแตะ
-  setCur(v, null); step[v] = 0;
+  setCur(v, null); step[v] = ENTRY[v]; details = false;
   if (v === 'job') { const n = nextNo(); JOB_IDS.filter(i => i !== 'jRate').forEach(i => $(i).value = ''); cars = [newCar()]; drawCars(); showBulk(false); curBk = null; $('jNo').value = n; $('jDate').value = iso(new Date()); $('jHours').value = 2; }
   else JOB_FORM[v].forEach(i => $(i).value = '');
   if (v === 'shop') { cart = {}; held = {}; store.set('shopCart', cart); renderItems(); }
@@ -1587,9 +1592,10 @@ function finish() {                   // ทำถึงขั้นสุดท
 function createJob() {
   const j = job(), blankNow = j && !val(NAME[view]) && (view === 'job' ? !val('jStart') : !j.net);
   if (!blankNow) {
-    if (j) { finish(); blank(view); }
+    if (j) { finish(); blank(view); } else { step[view] = Math.max(step[view], ENTRY[view]); enterStep(); }
     const n = { id: newId(), kind: view, at: Date.now(), done: false, ...snap(view) }; put(n); setCur(view, n.id); save();
   }
+  if (blankNow && step[view] !== ENTRY[view]) { step[view] = ENTRY[view]; details = false; keep(); }
   render(); $(NAME[view]).focus(); toast(blankNow ? 'Job นี้ยังว่างอยู่ ใส่ข้อมูลได้เลย' : 'สร้าง Job ใหม่แล้ว งานเดิมยังอยู่');
 }
 function openJob(id) { const j = jobs.find(x => x.id === id); if (!j) return; if ($('jobsPanel').open) $('jobsPanel').close(); setCur(j.kind, id); show(j.kind); toast('เปิด ' + jobTitle(j) + ' แล้ว'); }
@@ -1605,6 +1611,35 @@ const STATE = { doing: 'กำลังทำ', wait: 'รอคิว', done: '
 const bookState = b => { const [a, z] = span(b); return z <= Date.now() ? 'done' : a > Date.now() ? 'wait' : 'doing'; };
 function stateOf(j) { const b = j.kind === 'job' && books.find(x => x.id === j.f.bk); return j.done ? 'done' : b && span(b)[0] > Date.now() && (j.step || 0) < START ? 'wait' : 'doing'; }
 const queueTime = j => { const b = books.find(x => x.id === j.f.bk), d = b.jDate.split('-').map(Number); return b.jDate === iso(new Date()) ? 'วันนี้ ' + b.jStart : new Date(d[0], d[1] - 1, d[2]).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ' ' + b.jStart; };
+
+// ====== แต่ละขั้นโชว์เฉพาะช่องที่ต้องกรอก ======
+// ตัวเลขคือขั้นที่ช่องนั้นโชว์ ช่องที่ซ่อนอยู่ยังเก็บข้อมูลไว้ครบ และเปิดแก้ได้จาก "แก้ข้อมูลงาน"
+const ENTRY = { cash: 0, m: 0, shop: 0, job: 2, msell: 1, mbuy: 1 };       // ขั้นที่กรอกข้อมูลหลักของงาน
+const AT = {
+  cash: { rates: '0' }, shop: { rates: '0' },
+  m: { mCustomer: '0', mAmount: '0', mSum: '0', rates: '0', mChar: '23', mNote: '2' },
+  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '2', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
+  msell: { mPromo: '0', rates: '01', sCustomer: '1', sAmount: '1', msellSum: '1', sChar: '34', sNote: '3' },
+  mbuy: { bRate: '01', bSeller: '1', bAmount: '1', bGame: '2', bPayTo: '3' }
+};
+let details = false;                  // กด "แก้ข้อมูลงาน" ในขั้นหลังๆ
+const enterStep = () => { details = step[view] > ENTRY[view] && (!T[view]().net || (view === 'job' && !val('jStart'))); };   // ข้อมูลหลักยังไม่ครบ เปิดให้กรอกเลย
+function layout() {
+  const at = step[view], on = s => s.includes(at) || (details && s.includes(ENTRY[view])), sec = document.querySelector(`[data-view="${view}"]`);
+  $('rates').hidden = true;
+  for (const [id, s] of Object.entries(AT[view])) { const e = $(id); (e.closest('.f') && !e.classList.contains('sum') ? e.closest('.f') : e).hidden = !on(s); }
+  sec.querySelectorAll(':scope > .two').forEach(e => e.hidden = [...e.children].every(c => c.hidden));
+  if (view === 'job') {
+    const list = at === 1 || at === 2, b = books.find(x => x.id === curBk), same = b && sameBook(b, formNow()), btn = at === 2 || ((at === 3 || at === 4 || details) && !same);
+    if (!on('2')) $('jWarn').hidden = true;
+    $('bkSave').hidden = !btn; if (!btn) $('bkEdit').hidden = $('bkWarn').hidden = true; if (at !== 2) $('bkNow').hidden = true;
+    $('bkList').hidden = $('bkCount').parentNode.hidden = !list; $('bkCopy').hidden = at === 1; document.querySelector('.queue').hidden = !list && !btn;
+  }
+  const past = at > ENTRY[view], x = saleNow(); $('brief').hidden = !past; if (!past) return;
+  if ($('brief').parentNode !== sec) sec.prepend($('brief'));
+  $('briefRows').innerHTML = sumHTML([[view === 'mbuy' ? 'ผู้ขาย' : 'ลูกค้า', esc(x.who || '-')], ['รายการ', esc((view === 'job' && val('jNo') ? 'งานที่ ' + val('jNo') + ' ' : '') + (x.what || '-'))], view === 'job' && ['เวลา', esc(thaiDate() + ' ' + timeRange())], [view === 'mbuy' ? 'เราจ่าย' : 'ยอด', baht(x.amount) + ' บาท']]);
+  $('briefEdit').textContent = details ? 'ซ่อนข้อมูลงาน' : 'แก้ข้อมูลงาน'; $('briefEdit').setAttribute('aria-expanded', details);
+}
 function drawJobs() {
   const j = job(), rank = x => ({ doing: 0, wait: 1, done: 2 })[stateOf(x)], when = x => { const b = books.find(b => b.id === x.f.bk); return b ? span(b)[0] : 0; };
   const open = jobs.filter(x => !x.done || x === j).sort((a, b) => rank(a) - rank(b) || (rank(a) === 1 ? when(a) - when(b) : b.id - a.id)), top = open.filter((x, i) => i < 8 || x === j), n = jobRowsAll().length;
@@ -1631,10 +1666,11 @@ function setBonus(b) { jBonus = b; if (PRICES[b]) $('jRate').value = PRICES[b]; 
 function syncSlot() { const i = SLOTS.findIndex(s => s[0] === val('jStart')); if (i >= 0) setBonus(week().rows[0][i + 1]); }
 // ====== เหตุการณ์ ======
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b && b.id === 'incomeBtn') openIncome(); else if (b) show(b.dataset.v); };
-$('steps').onclick = e => { const b = e.target.closest('button'); if (!b) return; step[view] = +b.dataset.i; if (job()) keep(); mode = VIEWS[view][step[view]].make().textFirst ? 'txt' : 'img'; render(); $('steps').children[step[view]].focus({ preventScroll: true }); };
+$('steps').onclick = e => { const b = e.target.closest('button'); if (!b) return; step[view] = +b.dataset.i; enterStep(); if (job()) keep(); mode = VIEWS[view][step[view]].make().textFirst ? 'txt' : 'img'; render(); $('steps').children[step[view]].focus({ preventScroll: true }); };
 document.querySelector('.form').addEventListener('click', e => { const b = e.target.closest('[data-fill] button'); if (b) { $(b.parentNode.dataset.fill).value = b.dataset.n; save(); render(); } });
 document.querySelector('.form').addEventListener('input', e => { if (e.target.closest('#addForm')) return; if (e.target.id === 'jDate') syncSlot(); save(); render(); });
 $('jobNew').onclick = createJob;
+$('briefEdit').onclick = () => { details = !details; render(); };
 $('jobAll').onclick = () => { $('jobsFind').value = ''; drawJobList(); $('jobsPanel').showModal(); document.activeElement.blur(); $('jobsPanel').scrollTop = 0; };
 $('jobsFind').oninput = drawJobList;
 $('jobTabs').onclick = e => { const b = e.target.closest('button'); if (b && +b.dataset.job !== cur[view]) openJob(+b.dataset.job); };
@@ -1643,7 +1679,7 @@ $('jobsList').onclick = e => {
   if ('del' in d) { d.job ? dropJob(+d.job) : dropBook(+d.book); drawJobList(); }
   else if (d.job) openJob(+d.job); else { $('jobsPanel').close(); openBook(+d.book); }
 };
-$('jobDone').onclick = () => { const j = job(); if (stateOf(j) === 'wait') { step.job = START; mode = 'txt'; keep(); render(); return toast('ย้ายไปกำลังทำแล้ว'); } put({ ...j, done: !j.done }); render(); toast(j.done ? 'กลับไปทำต่อได้เลย' : 'จบงานแล้ว เปิดดูได้ที่ Job ทั้งหมด'); };
+$('jobDone').onclick = () => { const j = job(); if (stateOf(j) === 'wait') { step.job = START; enterStep(); mode = 'txt'; keep(); render(); return toast('ย้ายไปกำลังทำแล้ว'); } put({ ...j, done: !j.done }); render(); toast(j.done ? 'กลับไปทำต่อได้เลย' : 'จบงานแล้ว เปิดดูได้ที่ Job ทั้งหมด'); };
 // งานถึงขั้นสุดท้ายแล้วแต่พิมพ์ชื่อหรือเลขงานใหม่ทับ: ถามก่อน จะได้ไม่ทับงานเดิม
 let typedOver = null;
 document.querySelector('.form').addEventListener('focusin', e => { if (e.target.id === NAME[view] || e.target.id === 'jNo') typedOver = { id: e.target.id, job: job() }; });
@@ -1675,7 +1711,7 @@ $('jKinds').onclick = e => { if ('k' in e.target.dataset) { jKind = e.target.dat
 $('jBonuses').onclick = e => { if (e.target.dataset.b) { setBonus(+e.target.dataset.b); save(); render(); } };
 $('bkEdit').onclick = () => saveBook();
 $('days').onclick = e => { const b = e.target.closest('button'); if (b) { $('jDate').value = b.dataset.d; syncSlot(); save(); render(); } };
-$('bkCopy').onclick = () => { step.job = 1; mode = 'img'; render(); document.querySelector('.out').scrollIntoView({ block: 'start' }); };
+$('bkCopy').onclick = () => { step.job = 1; details = false; mode = 'img'; render(); document.querySelector('.out').scrollIntoView({ block: 'start' }); };
 $('bkList').onclick = e => { const b = e.target.closest('button'); if (!b) return; if (b.dataset.open) openBook(+b.dataset.open); else dropBook(+b.dataset.del); };
 $('pOn').onclick = () => { pOn = !pOn; save(); render(); };
 $('mpOn').onclick = () => { mpOn = !mpOn; save(); render(); };
