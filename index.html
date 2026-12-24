@@ -542,6 +542,7 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:8px 0;border-top:1px solid rgba(140,165,215,.18)}.row .go{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:12px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--text);text-align:left}.row button.go:hover{background:rgba(140,165,215,.12)}
 .row time{flex:none;width:58px;font:500 15px/1.35 var(--num)}.row small{display:block;font-size:14px;font-weight:400;color:var(--muted)}.row .go span{flex:1;min-width:0;overflow-wrap:anywhere}.row strong{font-weight:600}.row .go b{flex:none;font:600 17px var(--num)}.row .out-amt{color:#ff9d94}
 .row .end{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 0 78px;min-height:40px}.row em{font-style:normal;font-size:14px;font-weight:600;color:var(--c)}.row em.ok{color:#7df0a8}.row em[data-st=owe]{color:#ffab6b}.row .end .btn{min-height:42px;padding:4px 14px;font-size:15px}.row .end .link{min-height:40px;font-size:14px}.income .more{width:100%;margin-top:12px}
+#cList .bk .go{display:block}#cList .go span{display:block}#closeBox .btn.main{width:100%;margin-top:6px}#cNew{display:block;margin:12px auto 0;min-height:40px}#cNote{margin:-8px 0 14px}#cWarn{margin:0 0 14px}#cHours[hidden],#cOpens[hidden]{display:none}.days button.off{opacity:.75;box-shadow:inset 0 0 0 1.5px rgba(255,120,110,.55)}.days button.off small{color:#ff9d94}#bkList em.warn{font-style:normal;color:#ffab6b}
 .row .go em{font-weight:500;color:#ffe39a}.kind span small{display:inline;margin-left:8px;font-size:14px;color:var(--muted)}#incRuns h3{margin-top:22px}#incWho{width:auto;min-width:130px;max-width:200px;min-height:46px;margin-left:auto}#runForm{border-top:1px solid var(--line);margin-top:14px;padding-top:16px}#runForm .btn{width:100%;margin:10px 0 0}#runMsg{min-height:24px;margin:8px 0 14px}
 #paidPanel .btn{width:100%;margin-top:12px}#paidPanel .link{display:block;margin:14px auto 0;min-height:40px}
 @media (min-width:961px){
@@ -666,6 +667,27 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
             </div>
           </div>
         </div>
+        <div id="closeBox" hidden>
+          <div class="two">
+            <div class="f"><label for="cFrom">ปิดตั้งแต่วันที่</label><div class="in"><input type="date" id="cFrom"></div></div>
+            <div class="f"><label for="cTo">ถึงวันที่</label><div class="in"><input type="date" id="cTo"></div></div>
+          </div>
+          <div class="f"><div class="lab">ปิดช่วงไหน</div><div class="opts" id="cHow"><button data-h="">ทั้งวัน</button><button data-h="1">เฉพาะบางเวลา</button></div></div>
+          <div class="two" id="cHours">
+            <div class="f"><label for="cA">ปิดเวลา</label><div class="in"><input type="time" id="cA"></div></div>
+            <div class="f"><label for="cZ">ถึงเวลา</label><div class="in"><input type="time" id="cZ"></div></div>
+          </div>
+          <div class="f"><label for="cWhy">เหตุผล (ไม่ใส่ก็ได้)</label><div class="in"><input id="cWhy" maxlength="60" placeholder="เช่น พักผ่อนประจำสัปดาห์" autocomplete="off"></div><div class="opts" id="cWhys" style="margin-top:10px"></div></div>
+          <div class="two" id="cOpens">
+            <div class="f"><label for="cOpen">เปิดอีกครั้งวันที่</label><div class="in"><input type="date" id="cOpen"></div></div>
+            <div class="f"><label for="cOpenT">เวลาเปิด</label><div class="in"><input type="time" id="cOpenT"></div></div>
+          </div>
+          <p class="hint" id="cNote"></p>
+          <p class="hint warn" id="cWarn" hidden></p>
+          <button class="btn main" id="cSave"></button>
+          <button class="link" id="cNew" hidden>เพิ่มวันปิดอีกช่วง</button>
+          <div class="rowlist" id="cList"></div>
+        </div>
         <div class="f" id="questBox" hidden><div class="lab">เควสที่รับทำ</div><div class="sum" id="questSum"></div><button class="btn" id="questOpen" style="width:100%;margin-top:12px">แก้เควสและราคา</button></div>
         <div id="jLive" hidden>
           <div class="f"><label for="jYt">ลิงก์ YouTube ที่สตรีม</label><div class="in"><input id="jYt" inputmode="url" placeholder="https://www.youtube.com/watch?v="></div></div>
@@ -774,7 +796,7 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
     <section class="out" aria-label="ส่งให้ลูกค้า"><div class="out-in">
       <h2 id="outTitle">ส่งให้ลูกค้า</h2>
       <div class="steps" id="steps" role="tablist"></div>
-      <div class="opts" id="rateTabs" hidden><button data-r="level">วิ่งเก็บเวล</button><button data-r="quest">ปลดเควส</button></div>
+      <div class="opts" id="rateTabs" hidden><button data-r="level">วิ่งเก็บเวล</button><button data-r="quest">ปลดเควส</button><button data-r="closed">ปิดทำการ</button></div>
       <div class="bar"><button id="asImg" onclick="setMode('img')">รูป</button><button id="asTxt" onclick="setMode('txt')">ข้อความ</button></div>
       <div class="stage"><canvas id="shot" role="img" aria-label="ตัวอย่างรูปที่จะส่งลูกค้า"></canvas><div id="msg" hidden></div></div>
       <div class="need" id="need" hidden><span></span><button onclick="openAccount()">กรอกบัญชี</button></div>
@@ -950,7 +972,7 @@ const sumHTML = rows => rows.filter(Boolean).map(r => `<div><span>${r[0]}</span>
   '';
 
 // ====== สถานะ ======
-let view = 'cash', mode = 'img', rateTab = 'level';      // rateTab = รูปในขั้นตาราง: level วิ่งเก็บเวล, quest ปลดเควส
+let view = 'cash', mode = 'img', rateTab = 'level';      // rateTab = รูปในขั้นตาราง: level วิ่งเก็บเวล, quest ปลดเควส, closed ปิดทำการ
 const step = { cash: 0, m: 0, shop: 0, job: 0, msell: 0, mbuy: 0 };
 let catalog = [], cart = {}, qrImg = null;
 const logo = new Image();
@@ -1150,10 +1172,10 @@ const VIEWS = {
       text: '🛒 สรุปรายการสั่งซื้อ\n' + LINE + '\n' + whoText('oCustomer') + t.list.map((i, n) => (n + 1) + '. ' + i.name + ' x' + i.qty + ' = ' + fmt(i.sum, 0) + ' Cash\n').join('') + LINE + '\n📦 รวม ' + t.qty + ' ชิ้น\n💰 รวม Cash: ' + fmt(t.c, 0) + ' Cash\n🧾 ราคาเต็ม: ' + fmt(t.full) + ' บาท\n' + (d ? '🏷️ ส่วนลด ' + nice(d) + '%: -' + fmt(t.off) + ' บาท\n' : '') + LINE + '\n💵 ราคาสุทธิที่ต้องจ่าย: ' + fmt(t.net) + ' บาท' + accountText() };
   } }],
   job: [
-    { name: 'ตาราง', make: () => rateTab === 'quest' ? questRate() : ({ card: { title: 'ราคาวิ่งเควส RAYCITY', schedule: true, promo: promo(), prep: PREP, note: PREP_TIP },
+    { name: 'ตาราง', make: () => rateTab === 'quest' ? questRate() : rateTab === 'closed' ? closeCard() : ({ card: { title: 'ราคาวิ่งเควส RAYCITY', schedule: true, promo: promo(), prep: PREP, note: PREP_TIP },
       text: promoText() + '📅 ช่วงเวลาโบนัส RAYCITY (EXP)\n' + ['week', 'end'].map(k => '\n' + BONUS[k].name + '\n' + SLOTS.map((s, i) => s[0] + '–' + s[1] + '  ' + BONUS[k].rows[0][i + 1] + '%').join('\n')).join('\n') + '\n\nราคาต่อชั่วโมง\n' + Object.keys(PRICES).map(b => bonusName(b) + ' = ' + priceText(PRICES[b])).join('\n') + '\n\n🎒 สิ่งที่ต้องเตรียม (ให้พอกับชั่วโมงที่จ้าง)\n' + PREP.map(p => '• ' + p[1]).join('\n') + '\n\n💡 ' + PREP_TIP + '\n\nสะดวกช่วงไหน กี่ชั่วโมง แจ้งได้เลยครับ' }) },
     { name: 'คิวว่าง', make: () => ({ need: val('jDate') ? '' : 'เลือกวันที่ก่อน',
-      card: { title: 'คิวว่าง', sub: thaiWeekday() + thaiDate(), slots: val('jDate') ? slotCards() : [], note: 'สนใจรอบไหน แจ้งเวลาและจำนวนชั่วโมงได้เลยครับ' },
+      card: { title: 'คิวว่าง', sub: thaiWeekday() + thaiDate(), slots: val('jDate') ? slotCards() : [], note: val('jDate') && shutDay(val('jDate')) ? 'เปิดอีกครั้ง ' + reopen(shutDay(val('jDate'))) : 'สนใจรอบไหน แจ้งเวลาและจำนวนชั่วโมงได้เลยครับ' },
       text: val('jDate') ? queueText() : '' }) },
     { name: 'ราคา', make() { const t = T.job(); return { need: t.net ? '' : 'ใส่ชั่วโมงและราคาก่อน',
       card: { title: 'สรุปค่าบริการ', rows: [...jobRows(), ['ราคา', rateText(t)], t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['รวมค่าบริการ', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
@@ -1410,6 +1432,17 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     p += 26; q.prices.forEach(([lab, n], i) => { const l = L + i * (w + gap); box(l, p, w, 176, 12, C.bg); line(l, p, w, 176, 12, 2); x.font = F(600, 40); let v = lab || 'ราคา', fs = 40; while (fs > 24 && x.measureText(v).width > w - 24) x.font = F(600, --fs); t(v, l + w / 2, p + 52, F(600, fs), C.text, 'center');
       const num = baht(n); x.font = F(600, 84, 1); const nw = x.measureText(num).width; x.font = F(500, 38); const uw = x.measureText('บาท').width, a = l + (w - nw - 14 - uw) / 2; t(num, a, p + 142, F(600, 84, 1), C.yel); t('บาท', a + nw + 14, p + 142, F(500, 38), C.mute); });
     y += h + 20;
+  }
+  if (c.sign) {                                   // ป้ายปิดทำการแขวนโซ่: วัน ช่วงวันที่ เวลา
+    const L = PAD + 6, w = W - PAD * 2 - 12, h = 400, top = y + 96, m = W / 2;
+    x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 10; x.lineWidth = 7; x.strokeStyle = shades(x, y, top, ['#fff0ae', '#c98d2b', '#8a5210']);
+    const run = w / 2 - 120, tilt = Math.atan2(84, run); for (const d of [-1, 1]) for (let i = 0; i <= 14; i++) { const k = i / 14; x.beginPath(); x.ellipse(m + d * (24 + k * run), y + 8 + k * 84, i % 2 ? 15 : 19, i % 2 ? 3 : 10, d * tilt, 0, 7); x.stroke(); }
+    x.fillStyle = shades(x, y - 18, y + 26, GOLD); x.beginPath(); x.arc(m, y + 4, 22, 0, 7); x.fill(); x.fillStyle = '#6b3c0a'; x.beginPath(); x.arc(m, y + 4, 8, 0, 7); x.fill(); x.restore();
+    x.save(); x.shadowColor = 'rgba(255,170,50,.6)'; x.shadowBlur = 34; box(L, top, w, h, 30, shades(x, top, top + h, ['#ffe9a4', '#c98d2b', '#7d4d12', '#c98d2b', '#ffdc84'])); x.restore();
+    const g = x.createLinearGradient(0, top, 0, top + h); g.addColorStop(0, '#3a1512'); g.addColorStop(1, '#170606'); box(L + 16, top + 16, w - 32, h - 32, 20, g); x.lineWidth = 2.5; x.strokeStyle = 'rgba(255,226,150,.7)'; x.beginPath(); x.roundRect(L + 28, top + 28, w - 56, h - 56, 13); x.stroke(); corners(x, L + 38, top + 38, w - 76, h - 76, 62);
+    for (const [a, b] of [[L + 8, top + 8], [L + w - 8, top + 8]]) spark(x, a + 26, b + 26, 34);
+    t(c.sign[0], m, top + 112, F(600, 52), C.text, 'center'); const fs = fitFont(x, c.sign[1], 104, w - 130); glowText(x, c.sign[1], m, top + 176 + fs * .55, F(600, fs, 1), fs, GOLD_TXT, 'center', 'rgba(255,150,30,.45)');
+    if (c.sign[2]) t(c.sign[2], m, top + 326, F(600, 54), C.text, 'center'); y = top + h + 6; if (c.rows?.some(r => r[1])) y += 30;
   }
   if (c.big) {                                    // เรทตัวใหญ่
     panel(PAD, y, W - PAD * 2, 400, 20); t(c.big[0], W / 2, y + 96, F(600, 72, 1), C.text, 'center');
@@ -1739,7 +1772,7 @@ function render() {
   if (view === 'job') renderJob();
   if (view === 'msell') renderPromoM();
   $('outTitle').textContent = view === 'mbuy' ? 'ส่งให้คนขาย' : 'ส่งให้ลูกค้า';
-  layout();
+  layout(); renderClose();
   renderOut();
 }
 // ====== ประเภทงาน (แก้ไขได้ เก็บในเบราว์เซอร์) ======
@@ -1770,7 +1803,7 @@ const sameBook = (b, f) => [...JOB_IDS, 'jType', 'jKind', 'jBonus', 'cars'].ever
 function slotSpan(s) { const a = at(val('jDate'), s[0]); return [a, a + ((mins(s[1]) - mins(s[0]) + 1440) % 1440) * 60000]; }
 function freeIn(s) {                 // ช่วงที่ยังว่างในรอบนั้น ตัดเวลาที่ผ่านไปแล้วออก (ปัดขึ้นทีละครึ่งชั่วโมง)
   const [a, z] = slotSpan(s), out = []; let c = Date.now() > a ? Math.ceil(Date.now() / (HOUR / 2)) * HOUR / 2 : a;
-  for (const b of byTime()) { const [x, y] = span(b); if (y <= c || x >= z) continue; if (x > c) out.push([c, x]); c = Math.max(c, y); }
+  for (const [x, y] of [...byTime().map(span), ...shutIn(val('jDate'), a, z)].sort((p, q) => p[0] - q[0])) { if (y <= c || x >= z) continue; if (x > c) out.push([c, x]); c = Math.max(c, y); }
   if (c < z) out.push([c, z]);
   return out;
 }
@@ -1780,12 +1813,14 @@ function partsIn(s) {                // รอบที่ว่างบาง�
     const [x, y] = span(b), f = Math.max(x, a), e = Math.min(y, z), last = busy[busy.length - 1]; if (f >= e || e <= Date.now()) continue;
     if (last && f <= last[1]) last[1] = Math.max(last[1], e); else busy.push([f, e]);
   }
-  return [...busy.map(g => ({ g, free: false })), ...freeIn(s).map(g => ({ g, free: true }))].sort((p, q) => p.g[0] - q.g[0])
-    .map(p => ({ time: p.g.map(hm).join('–'), free: p.free, state: p.free ? 'ว่าง' : 'จองแล้ว' }));
+  const shut = shutIn(val('jDate'), a, z).filter(g => g[1] > Date.now());      // ปิดทับกับจอง: ลูกค้าเห็นว่าปิด
+  return [...busy.flatMap(g => minus(g, shut)).map(g => ({ g, free: false })), ...shut.map(g => ({ g, free: false, shut: true })), ...freeIn(s).map(g => ({ g, free: true }))].sort((p, q) => p.g[0] - q.g[0])
+    .map(p => ({ time: p.g.map(hm).join('–'), free: p.free, state: p.free ? 'ว่าง' : p.shut ? 'ปิด' : 'จองแล้ว' }));
 }
 function slotState(s) {
   if (!val('jDate')) return '';
   const [a, z] = slotSpan(s); if (z <= Date.now()) return '<small class="part">ผ่านไปแล้ว</small>';
+  const cut = shutIn(val('jDate'), a, z); if (cut.length && cut[0][0] <= Math.max(a, Date.now()) && cut[0][1] === z) return '<small class="full">ปิด</small>';
   const left = freeIn(s).reduce((n, g) => n + g[1] - g[0], 0);
   return !left ? '<small class="full">เต็ม</small>' : left < z - a ? `<small class="part">เหลือ ${nice(left / HOUR)} ชม.</small>` : '<small>ว่าง</small>';
 }
@@ -1794,8 +1829,8 @@ const newId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
 const saveBooks = () => store.set('jobBookings', books);
 function renderBooks() {
   const f = formNow(), hit = clash(f), cur = books.find(b => b.id === curBk), day = val('jDate');
-  $('bkWarn').hidden = !hit.length;
-  $('bkWarn').textContent = hit.length ? 'เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ') : '';
+  const shut = shutFor(f).length || (day && shutDay(day)); $('bkWarn').hidden = !hit.length && !shut;
+  $('bkWarn').textContent = [shut && 'ช่วงนี้ร้านปิดทำการ ตามวันปิดที่บันทึกไว้', hit.length && 'เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ')].filter(Boolean).join(' และ ');
   // เปิดคิวเดิมอยู่: ยังไม่แก้ = ไปจองคิวถัดไปได้เลย, แก้ลูกค้า วัน หรือเวลา = จองเป็นคิวใหม่เป็นหลัก, แก้อย่างอื่น = บันทึกคิวเดิม
   const same = cur && sameBook(cur, f), asNew = cur && !same && isOther(cur, f);
   $('bkSave').textContent = !cur ? 'จองรอบนี้' : same ? '+ จองคิวต่อไป' : asNew ? '+ จองเพิ่มเป็นคิวใหม่' : 'บันทึกที่แก้ในคิวนี้';
@@ -1803,13 +1838,13 @@ function renderBooks() {
   $('bkEdit').hidden = !asNew; if (asNew) $('bkEdit').textContent = 'เปลี่ยนคิวเดิมของ ' + cur.jCustomer + ' ' + range(cur);
   $('bkNow').hidden = !same; if (same) $('bkNow').innerHTML = '✓ จองแล้ว ' + esc(cur.jCustomer) + ' ' + dayText(cur.jDate) + ' <span style="white-space:nowrap">' + range(cur) + '</span>';
   const now = new Date(), nAt = d => books.filter(b => b.jDate === d).length;
-  $('days').innerHTML = [...Array(7)].map((_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), v = iso(d), n = nAt(v);
-    return `<button data-d="${v}" aria-pressed="${v === day}" aria-label="${dayText(v)}${n ? ' มี ' + n + ' คิว' : ''}">${i ? d.toLocaleDateString('th-TH', { weekday: 'short' }) : 'วันนี้'}<b>${d.getDate()}</b><small>${n ? n + ' คิว' : ''}</small></button>`; }).join('');
+  $('days').innerHTML = [...Array(7)].map((_, i) => { const d = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i), v = iso(d), n = nAt(v), off = shutDay(v), part = !off && shutIn(v, at(v, '00:00'), at(nextDay(v), '00:00')).length;
+    return `<button data-d="${v}" aria-pressed="${v === day}" aria-label="${dayText(v)}${n ? ' มี ' + n + ' คิว' : ''}${off ? ' ร้านปิด' : part ? ' ร้านปิดบางเวลา' : ''}"${off ? ' class="off"' : ''}>${i ? d.toLocaleDateString('th-TH', { weekday: 'short' }) : 'วันนี้'}<b>${d.getDate()}</b><small>${off ? 'ปิด' + (n ? ' ' + n + ' คิว' : '') : n ? n + ' คิว' : part ? 'ปิดบางช่วง' : ''}</small></button>`; }).join('');
   const ahead = books.filter(b => span(b)[1] > Date.now()).length; $('bkCount').textContent = 'คิวที่จองไว้' + (ahead ? ' ' + ahead + ' คิว' : '');
   let last = '';
   $('bkList').innerHTML = byTime().filter(b => span(b)[1] > Date.now() || b.jDate === day).map(b => {
     const h = b.jDate === last ? '' : `<h3>${dayText(b.jDate)}</h3>`; last = b.jDate;
-    return h + `<div class="bk${b.id === curBk ? ' on' : ''}"><button class="go" data-open="${b.id}"><b>${range(b)}</b><span>${esc(b.jCustomer)}<small>${esc(b.jType)} ${nice(b.jHours)} ชม.</small></span></button><button class="sq x" data-del="${b.id}" aria-label="ลบคิวของ ${esc(b.jCustomer)}">✕</button></div>`;
+    return h + `<div class="bk${b.id === curBk ? ' on' : ''}"><button class="go" data-open="${b.id}"><b>${range(b)}</b><span>${esc(b.jCustomer)}<small>${esc(b.jType)} ${nice(b.jHours)} ชม.${span(b)[1] > Date.now() && shutFor(b).length ? ' <em class="warn">อยู่ในช่วงร้านปิด</em>' : ''}</small></span></button><button class="sq x" data-del="${b.id}" aria-label="ลบคิวของ ${esc(b.jCustomer)}">✕</button></div>`;
   }).join('') || '<p class="hint" style="margin:0">ยังไม่มีคิว จองได้ในขั้นราคา</p>';
 }
 const dayText = v => {
@@ -1832,6 +1867,7 @@ function saveBook(asNew) {
   if (miss) { toast('ใส่' + miss[1] + 'ก่อนจอง'); if (step.job !== ENTRY.job) details = true; render(); $(miss[0]).focus(); return; }
   const hit = clash(f, asNew ? null : curBk);
   if (hit.length && !confirm('เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ') + '\nจองซ้อนเลยไหม?')) return;
+  const was = !asNew && old; if (shutFor(f).length && !(was && was.jDate === f.jDate && was.jStart === f.jStart && was.jHours === f.jHours) && !confirm('ช่วงนี้ร้านปิดทำการ\n' + dayText(f.jDate) + ' ' + range(f) + '\nจะรับคิวนี้เลยไหม?')) return;
   const i = asNew ? -1 : books.findIndex(b => b.id === curBk);
   const net = T.job().net;            // ราคาหลังหักโปร ณ ตอนจอง ใช้เป็นยอดตั้งต้นตอนรับเงิน
   if (i >= 0) books[i] = { ...f, id: curBk, net }; else {
@@ -1852,14 +1888,75 @@ function dropBook(id) {
   books = books.filter(x => x.id !== id); if (curBk === id) curBk = null; saveBooks(); save(); render();
 }
 const thaiWeekday = () => { const d = jobDay(); return d ? d.toLocaleDateString('th-TH', { weekday: 'long' }) + 'ที่ ' : ''; };
+// ====== วันปิดทำการ ======
+// { id, from, to, a, z, why, open, openT } ไม่มี a = ปิดทั้งวัน นับตามวันของรอบ รอบ 23:00–02:00 จึงเป็นของวันที่เริ่ม
+const closures = () => { const v = store.json('shopClosed'); return Array.isArray(v) ? v.filter(c => c && c.id && c.from && c.to) : []; };
+const nextDay = (v, n = 1) => { const [y, m, d] = v.split('-').map(Number); return iso(new Date(y, m - 1, d + n)); };
+const openAt = c => c.open ? [c.open, c.openT || ''] : c.a ? [c.z <= c.a ? nextDay(c.to) : c.to, c.z] : [nextDay(c.to), c.openT || ''];      // วันและเวลาที่เปิดอีกครั้ง
+const allDay = (c, day) => !c.a && day >= c.from && day < openAt(c)[0];
+const shutDay = day => closures().find(c => allDay(c, day));
+function shutIn(day, a, z, list = closures()) {      // ช่วงที่ร้านปิดภายใน a–z ของวันนั้น รวมช่วงที่ต่อกันแล้ว
+  const out = [], add = (x, y) => { x = Math.max(x, a); y = Math.min(y, z); if (x < y) out.push([x, y]); };
+  for (const c of list) {
+    if (allDay(c, day)) { add(a, z); continue; } const [o, t] = openAt(c);
+    if (!c.a) { if (day === o && t) add(at(day, '00:00'), at(day, t)); continue; }
+    for (const d of [nextDay(day, -1), day, nextDay(day)]) if (d >= c.from && d <= c.to) add(at(d, c.a), at(c.z <= c.a ? nextDay(d) : d, c.z));
+  }
+  return out.sort((x, y) => x[0] - y[0]).reduce((l, g) => { const e = l[l.length - 1]; if (e && g[0] <= e[1]) e[1] = Math.max(e[1], g[1]); else l.push([...g]); return l; }, []);
+}
+const minus = (g, cuts) => cuts.reduce((l, [x, y]) => l.flatMap(([a, z]) => y <= a || x >= z ? [[a, z]] : [[a, x], [y, z]].filter(k => k[0] < k[1])), [g]);
+const shutFor = (f, list) => ready(f) ? shutIn(f.jDate, ...span(f), list) : [];
+const monthOf = (v, y) => { const a = v.split('-').map(Number); return new Date(a[0], a[1] - 1, a[2]).toLocaleDateString('th-TH', { month: 'long', ...(y && { year: 'numeric' }) }); }, dayNo = v => +v.slice(8);
+const closeDays = c => c.from === c.to ? thaiIso(c.from) : c.from.slice(0, 7) === c.to.slice(0, 7) ? dayNo(c.from) + ' – ' + thaiIso(c.to) : (c.from.slice(0, 4) === c.to.slice(0, 4) ? dayNo(c.from) + ' ' + monthOf(c.from) : thaiIso(c.from)) + ' – ' + thaiIso(c.to);
+const closeWhen = c => c.a ? 'เวลา ' + c.a + ' – ' + c.z + ' น.' : 'ปิดทั้งวัน';
+const openText = c => { const [d, t] = openAt(c); return dayText(d).replace(/^(วันนี้|พรุ่งนี้) /, 'วัน') + (t ? ' เวลา ' + t + ' น.' : ''); };
+const reopen = c => { const [d, t] = openAt(c); return dayNo(d) + ' ' + monthOf(d) + (t ? ' เวลา ' + t + ' น.' : ''); };
+let closePart = false, closeId = null;      // กำลังแก้วันปิดที่บันทึกไว้อันไหน
+const C_IDS = { from: 'cFrom', to: 'cTo', a: 'cA', z: 'cZ', why: 'cWhy', open: 'cOpen', openT: 'cOpenT' }, WHYS = ['พักผ่อน', 'ติดธุระ', 'ไม่สบาย', 'เซิร์ฟเวอร์ปิดปรับปรุง'];
+function closeForm() { const c = Object.fromEntries(Object.entries(C_IDS).map(([k, i]) => [k, val(i)])); if (!closePart) c.a = c.z = ''; if (c.a || closePart) c.open = c.openT = ''; if (!c.open) c.openT = ''; return c; }
+function putClose(c) { closeId = c.id && closures().some(x => x.id === c.id) ? c.id : null; closePart = !!c.a; for (const k in C_IDS) $(C_IDS[k]).value = c[k] || ''; if (!val('cFrom') || (!c.id && val('cFrom') < iso(new Date()))) $('cFrom').value = $('cTo').value = iso(new Date()); if (!val('cTo')) $('cTo').value = val('cFrom'); }
+const closeBad = c => !c.from || !c.to ? 'เลือกวันที่ปิดก่อน' : c.to < c.from ? 'วันสุดท้ายต้องไม่ก่อนวันเริ่มปิด' : closePart && !(c.a && c.z) ? 'ใส่เวลาปิดให้ครบ' : closePart && c.a === c.z ? 'เวลาเริ่มกับเวลาสิ้นสุดต้องไม่เท่ากัน' : c.open && c.open <= c.to ? 'วันเปิดอีกครั้งต้องอยู่หลังวันสุดท้ายที่ปิด' : '';
+const hitBy = c => byTime().filter(b => span(b)[1] > Date.now() && shutFor(b, [c]).length);
+function closeCard() {                 // รูปป้ายปิดทำการ
+  const c = closeForm(), need = closeBad(c); if (need) return { need, card: { title: 'ปิดทำการ', sign: ['', 'เลือกวันที่ปิด', ''] }, text: '' };
+  const [d, t] = openAt(c), one = c.from === c.to, tail = 'เปิดแล้วทักแชทจองคิวได้เลยครับ';
+  return { need: '', card: { title: 'ปิดทำการ', sign: [one ? dayText(c.from).replace(/^(วันนี้|พรุ่งนี้) /, 'วัน').split('ที่ ')[0] : 'ปิดตั้งแต่วันที่', c.from.slice(0, 7) === c.to.slice(0, 7) ? closeDays(c) : shortDay(c.from) + ' – ' + shortDay(c.to) + ' ' + (+c.to.slice(0, 4) + 543), closeWhen(c) + (one || !c.a ? '' : ' ทุกวัน')], rows: [['เหตุผล', c.why]], total: ['เปิดอีกครั้ง', dayNo(d) + ' ' + monthOf(d) + (t ? ' ' + t : ''), t ? 'น.' : ' '], note: tail },
+    text: '🚫 ร้านปิดทำการ\n' + LINE + '\n📅 ' + (one ? 'วันที่ ' : 'ตั้งแต่วันที่ ') + closeDays(c) + '\n⏰ ' + closeWhen(c) + (one || !c.a ? '' : ' ทุกวัน') + '\n' + (c.why ? '📝 เหตุผล: ' + c.why + '\n' : '') + LINE + '\n✅ เปิดอีกครั้ง ' + openText(c) + '\n\n' + tail + '\nขออภัยในความไม่สะดวกครับ 🙏' };
+}
+function renderClose() {
+  if ($('closeBox').hidden) return; const c = closeForm(), bad = closeBad(c), old = closures().find(x => x.id === closeId), same = old && Object.keys(C_IDS).every(k => (old[k] || '') === c[k]), hit = bad ? [] : hitBy(c);
+  $('cTo').min = val('cFrom'); $('cHow').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', !!b.dataset.h === closePart)); $('cHours').hidden = !closePart; $('cOpens').hidden = closePart;
+  $('cWhys').innerHTML = WHYS.map(w => `<button data-w="${w}" aria-pressed="${w === c.why}">${w}</button>`).join('');
+  $('cNote').textContent = bad ? '' : 'ในรูปจะบอกว่าเปิดอีกครั้ง ' + openText(c) + (c.a || c.open ? '' : '  เปลี่ยนวันเปิดได้ที่ช่องด้านบน'); $('cWarn').hidden = !bad && !hit.length;
+  $('cWarn').textContent = bad || (hit.length ? 'มีคิวจองอยู่ในช่วงนี้ ' + hit.length + ' คิว: ' + hit.map(b => b.jCustomer + ' ' + shortDay(b.jDate) + ' ' + range(b)).join(', ') + ' คิวยังอยู่เหมือนเดิม อย่าลืมบอกลูกค้า' : '');
+  $('cSave').textContent = same ? '✓ บันทึกวันปิดแล้ว' : old ? 'บันทึกที่แก้' : 'บันทึกวันปิด'; $('cSave').disabled = !!bad || !!same; $('cNew').hidden = !old;
+  const ahead = closures().filter(x => at(openAt(x)[0], openAt(x)[1] || '00:00') > Date.now()).sort((x, y) => x.from.localeCompare(y.from));
+  $('cList').innerHTML = '<h3>วันปิดที่บันทึกไว้</h3>' + (ahead.map(x => `<div class="bk${x.id === closeId ? ' on' : ''}"><button class="go" data-open="${x.id}"><span>${closeDays(x)}<small>${esc(closeWhen(x) + (x.why ? ' · ' + x.why : ''))}</small></span></button><button class="sq x" data-del="${x.id}" aria-label="ลบวันปิด ${closeDays(x)}">✕</button></div>`).join('') || '<p class="hint" style="margin:0">ยังไม่มี บันทึกแล้ววันนั้นจะขึ้นว่าปิดในรูปคิวว่าง</p>');
+}
+const keepClose = () => store.set('closeDraft', { ...closeForm(), id: closeId });
+const saveClosed = l => store.set('shopClosed', l.filter(c => openAt(c)[0] >= nextDay(iso(new Date()), -60)));
+$('closeBox').addEventListener('input', e => { if (e.target.id === 'cFrom' && val('cTo') < val('cFrom')) $('cTo').value = val('cFrom'); keepClose(); });
+$('cHow').onclick = e => { const b = e.target.closest('button'); if (b) { closePart = !!b.dataset.h; keepClose(); render(); } };
+$('cWhys').onclick = e => { const w = e.target.dataset.w; if (w) { $('cWhy').value = val('cWhy') === w ? '' : w; keepClose(); render(); } };
+$('cSave').onclick = () => {
+  const c = closeForm(); if (closeBad(c)) return; const n = hitBy(c).length; closeId = closeId || newId(); const ok = saveClosed([...closures().filter(x => x.id !== closeId), { ...c, id: closeId }]); keepClose(); render();
+  toast(ok === false ? 'เบราว์เซอร์นี้บันทึกไว้ไม่ได้' : 'บันทึกวันปิดแล้ว' + (n ? ' มี ' + n + ' คิวอยู่ในช่วงนี้' : ''));
+};
+$('cNew').onclick = () => { putClose({}); keepClose(); render(); };
+$('cList').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const c = closures().find(x => x.id === +(b.dataset.open || b.dataset.del)); if (!c) return;
+  if (b.dataset.open) putClose(c); else { if (!confirm('ลบวันปิด ' + closeDays(c) + '?\nวันนั้นจะกลับมารับคิวได้ตามปกติ')) return; saveClosed(closures().filter(x => x !== c && x.id !== c.id)); if (closeId === c.id) putClose({}); }
+  keepClose(); render();
+};
 function slotCards() {               // สถานะของแต่ละรอบสำหรับรูปคิวว่าง ไม่มีชื่อลูกค้า
   return SLOTS.map((s, i) => {
-    const [a, z] = slotSpan(s), g = freeIn(s), past = z <= Date.now(), all = g.length === 1 && g[0][0] === a && g[0][1] === z;
+    const [a, z] = slotSpan(s), g = freeIn(s), past = z <= Date.now(), cut = shutIn(val('jDate'), a, z), shut = cut.length && cut[0][0] <= Math.max(a, Date.now()) && cut[0][1] === z, mix = !g.length && cut.length && !shut, all = g.length === 1 && g[0][0] === a && g[0][1] === z;
     return { time: s[0] + '–' + s[1], bonus: week().rows[0][i + 1], kind: past ? 'past' : !g.length ? 'full' : all ? 'free' : 'part',
-      state: past ? 'ผ่านไปแล้ว' : !g.length ? 'เต็ม' : 'ว่าง', parts: !past && g.length && !all ? partsIn(s) : null };
+      state: past ? 'ผ่านไปแล้ว' : shut ? 'ปิดทำการ' : !g.length ? 'เต็ม' : 'ว่าง', parts: !past && !shut && (mix || g.length && !all) ? partsIn(s) : null };
   });
 }
 function queueText() {               // ข้อความคิวว่างของวันที่เลือก ไม่มีชื่อลูกค้าคนอื่น
+  const off = shutDay(val('jDate')); if (off) return '📅 คิววันที่ ' + thaiDate() + '\n' + LINE + '\n🚫 ร้านปิดทำการ\n✅ เปิดอีกครั้ง ' + openText(off);
   const line = (time, free, state) => (free ? '✅ ' : '❌ ') + time + '  ' + state;
   const rows = slotCards().filter(c => c.kind !== 'past').flatMap(c => c.parts ? c.parts.map(p => line(p.time, p.free, p.state)) : [line(c.time, c.kind === 'free', c.state)]);
   return '📅 คิววันที่ ' + thaiDate() + '\n' + LINE + '\n' + (rows.join('\n') || 'หมดรอบของวันนี้แล้ว') + '\n\nสนใจรอบไหน แจ้งเวลาและจำนวนชั่วโมงได้เลยครับ';
@@ -2129,7 +2226,7 @@ const ENTRY = { cash: 0, m: 0, shop: 0, job: 2, msell: 1, mbuy: 1 };       // �
 const AT = {
   cash: { rates: '0' }, shop: { rates: '0' },
   m: { mCustomer: '0', mAmount: '0', mSum: '0', rates: '0', mChar: '23', mNote: '2' },
-  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '26', jRuns: '2', jSpots: '2', jQuests: '2', questBox: '0', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
+  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '26', jRuns: '2', jSpots: '2', jQuests: '2', questBox: '0', closeBox: '0', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
   msell: { mPromo: '0', rates: '01', sCustomer: '1', sAmount: '1', msellSum: '1', sChar: '34', sNote: '3' },
   mbuy: { bRate: '01', bSeller: '1', bAmount: '1', bGame: '2', bPayTo: '3' }
 };
@@ -2146,7 +2243,7 @@ function layout() {
     $(jKind === 'quest' ? 'jSpots' : 'jQuests').closest('.f').hidden = true;
     if (flat()) $('slots').closest('.f').hidden = $('jBonuses').closest('.f').hidden = $('jWarn').hidden = true;      // ราคาเหมา ไม่ขึ้นกับช่วงโบนัส
     $('jRateLab').textContent = flat() ? 'ราคาเหมาทั้งงาน' : 'ราคาต่อชั่วโมง';
-    $(rateTab === 'quest' ? 'promo' : 'questBox').hidden = true;
+    for (const [id, k] of [['promo', 'level'], ['questBox', 'quest'], ['closeBox', 'closed']]) if (rateTab !== k) $(id).hidden = true;
     const kind = $('jKinds').closest('.f'), up = at === VIEWS.job.length - 1, by = up ? $('jResult') : $('jTypes').closest('.f');      // ขั้นส่งงาน: เลือกแบบก่อน แล้วค่อยกรอก
     if ((up ? kind.nextElementSibling : kind.previousElementSibling) !== by) up ? by.before(kind) : by.after(kind);
     $('bkSave').hidden = !btn; if (!btn) $('bkEdit').hidden = $('bkWarn').hidden = true; if (at !== 2) $('bkNow').hidden = true;
@@ -2678,12 +2775,12 @@ function localMap(base) {
   return m;
 }
 function syncSoon(k) {
-  if (!user || !shop || !(k in SETTINGS || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests', 'jobRuns'].includes(k))) return;
+  if (!user || !shop || !(k in SETTINGS || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests', 'jobRuns', 'shopClosed'].includes(k))) return;
   fast = fast || k === 'jobBookings' || k === 'sales';      // คิวที่รอส่งอยู่แล้ว ไม่ถูกงานที่กำลังพิมพ์เลื่อนออกไป
   clearTimeout(timer); timer = setTimeout(reconcile, fast ? 300 : 2500); syncState();
 }
 const QUESTS_AT = 'pics/quests';         // รายการเควสอยู่ใน pics เพราะหน้าเวอร์ชันก่อนหน้าที่เปิดค้างจะลบค่าใน jobs/ ที่มันไม่รู้จัก แต่ไม่ยุ่งกับ pics
-const RUNS_AT = 'pics/runs', LISTS = { [QUESTS_AT]: 'jobQuests', [RUNS_AT]: 'jobRuns' };      // คนรับงานเก็บคู่กับรายการเควสด้วยเหตุผลเดียวกัน
+const RUNS_AT = 'pics/runs', LISTS = { [QUESTS_AT]: 'jobQuests', [RUNS_AT]: 'jobRuns', 'pics/closed': 'shopClosed' };      // คนรับงานเก็บคู่กับรายการเควสด้วยเหตุผลเดียวกัน
 const SPOTS_AT = 'jobs/spots';           // รายชื่อตัวละครอยู่กลุ่มเดียวกับ Job เพราะหน้าเวอร์ชันเก่าที่เปิดค้างจะลบค่าใน set/ ที่มันไม่รู้จัก
 const meta = () => { const m = store.json('syncMeta'); return m && m.uid === shop ? m : null; };
 const ACCOUNT = ['set/accountData', 'set/accountQR'];
@@ -2718,7 +2815,7 @@ function joinShop() {                 // ผู้ช่วยเข้าเค
   if (own && confirm('เครื่องนี้มีข้อมูลเดิมอยู่ คิว ' + books.length + ' และ Job ' + jobs.length + ' รายการ\n\nตกลง = รวมเข้ากับข้อมูลร้าน\nยกเลิก = ใช้เฉพาะข้อมูลร้าน')) return;
   if (own) localStorage.setItem('beforeShop', JSON.stringify({ books, sales, jobs }));
   books = []; sales = []; jobs = []; curBk = null; for (const k in SETTINGS) localStorage.removeItem(k);
-  localStorage.setItem('jobs', '[]'); localStorage.removeItem('jobSpots'); localStorage.removeItem('jobQuests'); localStorage.removeItem('jobRuns'); for (const v in VIEWS) blank(v); putPrice(view);
+  localStorage.setItem('jobs', '[]'); localStorage.removeItem('jobSpots'); localStorage.removeItem('jobQuests'); localStorage.removeItem('jobRuns'); localStorage.removeItem('shopClosed'); for (const v in VIEWS) blank(v); putPrice(view);
 }
 
 async function reconcile() {
@@ -2761,6 +2858,7 @@ async function reconcile() {
 }
 function logEntry(p, l, r) {
   if (p === QUESTS_AT) return { act: 'edit', what: 'เควสและราคา', txt: (parse(l) || []).map(q => q.name + ' ' + questPrices(q).map(x => x.join(' ')).join(' / ')).join(', ').slice(0, 300) };
+  if (p === 'pics/closed') return { act: 'edit', what: 'วันปิดทำการ', txt: (parse(l) || []).map(c => closeDays(c) + ' ' + closeWhen(c)).join(', ').slice(0, 300) || 'ไม่มี' };
   if (p === RUNS_AT) return { act: 'edit', what: 'รายชื่อคนรับงาน', txt: (parse(l) || []).join(', ') };
   if (p === SPOTS_AT) return { act: 'edit', what: 'ตัวละครที่เก็บเวล', txt: (parse(l) || []).map(spotLabel).join(', ') };
   const [c, k] = p.split('/'), act = l == null ? 'del' : r == null ? 'add' : 'edit', a = parse(r), b = parse(l), x = b || a;
@@ -2779,6 +2877,7 @@ function applyRemote(list) {
   for (const [p, t] of list) {
     const [c, k] = p.split('/');
     if (p === QUESTS_AT) { if (t == null) localStorage.removeItem('jobQuests'); else localStorage.setItem('jobQuests', t); if ($('questsPanel').open) drawQuests(); continue; }
+    if (p === 'pics/closed') { if (t == null) localStorage.removeItem('shopClosed'); else localStorage.setItem('shopClosed', t); if (closeId && !closures().some(c => c.id === closeId)) closeId = null; continue; }
     if (p === RUNS_AT) { if (t == null) localStorage.removeItem('jobRuns'); else localStorage.setItem('jobRuns', t); if ($('runsPanel').open && !$('runRows').contains(document.activeElement)) drawRuns(); continue; }
     if (p === SPOTS_AT) { if (t == null) localStorage.removeItem('jobSpots'); else localStorage.setItem('jobSpots', t); continue; }
     if (c === 'set') {
@@ -2809,7 +2908,7 @@ function showSettings() {             // นำค่าที่เพิ่ง
 }
 // แท็บอื่นในเครื่องเดียวกันเพิ่งบันทึก: อ่านใหม่ ไม่ให้แท็บนี้เขียนข้อมูลเก่าทับ
 function reloadLocal() { const was = jobState(); if (store.get('jobs') != null) loadJobs(); if (store.get('jobBookings') != null) loadBooks(); if (store.get('sales') != null) loadSales(); showSettings(); refreshJob(was); render(); }
-addEventListener('storage', e => { if (!e.key || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests', 'jobRuns'].includes(e.key) || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
+addEventListener('storage', e => { if (!e.key || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests', 'jobRuns', 'shopClosed'].includes(e.key) || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (timer) reconcile(); } else reloadLocal(); });
 addEventListener('online', () => { syncState(); sendPics(); }); addEventListener('offline', () => syncState());
 
@@ -2944,7 +3043,8 @@ function listen() {
   catalog = store.json('shopCatalog') || [900, 2900, 6900].map((cash, i) => ({ id: i + 1, name: 'Item โกดัง 7 วัน', cash })); cart = store.json('shopCart') || {};
   const j = store.json('jobDraft') || {}; JOB_IDS.forEach(i => { if (j[i]) $(i).value = j[i]; });
   const ty = store.json('jobTypes'); if (Array.isArray(ty) && ty.length) types = ty.map(String); jType = types[0]; if (types.includes(j.jType)) jType = j.jType; jKind = j.jKind ?? guessKind(jType); cars = readCars(j.cars); drawCars(); if (j.jBonus != null) jBonus = j.jBonus;
-  if (store.get('rateTab') === 'quest') rateTab = 'quest';
+  if (['quest', 'closed'].includes(store.get('rateTab'))) rateTab = store.get('rateTab');
+  putClose(store.json('closeDraft') || {});
   loadBooks(); loadSales(); if (books.some(b => b.id === j.curBk)) curBk = j.curBk;
   const fresh = store.json('jobs') == null; loadJobs(); cur = store.json('curJobs') || {};
   const adopt = v => { if (!val(NAME[v])) return; const x = { id: newId() + Object.keys(cur).length, kind: v, at: Date.now(), done: false, ...snap(v) }; if (!x.f.bk) x.st = 'draft'; jobs.push(x); cur[v] = x.id; };   // เปิดครั้งแรกหลังมีระบบ Job: ฟอร์มที่กรอกค้างกลายเป็น Job
