@@ -542,6 +542,7 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:8px 0;border-top:1px solid rgba(140,165,215,.18)}.row .go{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:12px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--text);text-align:left}.row button.go:hover{background:rgba(140,165,215,.12)}
 .row time{flex:none;width:58px;font:500 15px/1.35 var(--num)}.row small{display:block;font-size:14px;font-weight:400;color:var(--muted)}.row .go span{flex:1;min-width:0;overflow-wrap:anywhere}.row strong{font-weight:600}.row .go b{flex:none;font:600 17px var(--num)}.row .out-amt{color:#ff9d94}
 .row .end{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 0 78px;min-height:40px}.row em{font-style:normal;font-size:14px;font-weight:600;color:var(--c)}.row em.ok{color:#7df0a8}.row em[data-st=owe]{color:#ffab6b}.row .end .btn{min-height:42px;padding:4px 14px;font-size:15px}.row .end .link{min-height:40px;font-size:14px}.income .more{width:100%;margin-top:12px}
+.row .go em{font-weight:500;color:#ffe39a}.kind span small{display:inline;margin-left:8px;font-size:14px;color:var(--muted)}#incRuns h3{margin-top:22px}#incWho{width:auto;min-width:130px;max-width:200px;min-height:46px;margin-left:auto}#runForm{border-top:1px solid var(--line);margin-top:14px;padding-top:16px}#runForm .btn{width:100%;margin:10px 0 0}#runMsg{min-height:24px;margin:8px 0 14px}
 #paidPanel .btn{width:100%;margin-top:12px}#paidPanel .link{display:block;margin:14px auto 0;min-height:40px}
 @media (min-width:961px){
   .side{position:sticky;top:0;z-index:30;height:84px;border-bottom:1.5px solid rgba(242,198,90,.5);padding:0 max(28px,calc(50vw - 720px))}
@@ -688,6 +689,7 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
         </div>
         <div class="f"><div class="labrow"><div class="lab">ประเภทงาน</div><button class="link" id="typesEdit">แก้ไข</button></div><div class="opts" id="jTypes"></div></div>
         <div class="f"><div class="lab">ส่งงานเป็น</div><div class="opts" id="jKinds"><button data-k="both" data-ic="user">เลเวลคน (ได้รถด้วย)</button><button data-k="car" data-ic="car">เลเวลรถ</button><button data-k="quest" data-ic="img">รูปผ่านเควส</button><button data-k="">ไม่ระบุ</button></div></div>
+        <div class="f"><div class="labrow"><div class="lab">คนรับงาน (ลูกค้าไม่เห็น)</div><button class="link" id="runsEdit">แก้ไข</button></div><div class="opts" id="jRuns"></div></div>
         <div class="f"><div class="labrow"><div class="lab">เก็บเวลที่ตัวละคร (เลือกได้หลายตัว)</div><button class="link" id="spotsEdit">แก้ไข</button></div><input type="hidden" id="jSpot"><div class="opts" id="jSpots"></div></div>
         <div class="f"><div class="labrow"><div class="lab">เควสที่รับ (เลือกได้หลายเควส)</div><button class="link" id="questsEdit">แก้ไข</button></div><input type="hidden" id="jQuest"><div class="opts" id="jQuests"></div></div>
         <div class="f"><div class="lab" id="dayLab">วันที่รับงาน</div><div class="days" id="days" role="group" aria-labelledby="dayLab"></div></div>
@@ -760,10 +762,10 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
     <section class="income" id="income" aria-label="รายได้" hidden>
       <div class="tiles" id="incTiles"></div>
       <div class="incbar"><div class="month"><button class="sq" id="incPrev" aria-label="เดือนก่อน">‹</button><b id="incMonth"></b><button class="sq" id="incNext" aria-label="เดือนถัดไป">›</button></div>
-        <div class="bar" id="incBy" role="group" aria-label="กราฟราย"><button data-by="day">รายวัน</button><button data-by="month">รายเดือน</button></div></div>
+        <select class="plain" id="incWho" aria-label="ดูเฉพาะคนรับงาน" hidden></select><div class="bar" id="incBy" role="group" aria-label="กราฟราย"><button data-by="day">รายวัน</button><button data-by="month">รายเดือน</button></div></div>
       <div class="cols">
         <div class="box"><h3 id="incChartT"></h3><p class="note" id="incChartS"></p><div class="plot" id="incPlot"></div><div class="tip" id="incTip" hidden><b></b><span></span></div></div>
-        <div class="box"><h3>รายได้แยกตามงาน</h3><p class="note" id="incKindS"></p><div id="incKinds"></div><div class="sum" id="incSum"></div></div>
+        <div class="box"><h3>รายได้แยกตามงาน</h3><p class="note" id="incKindS"></p><div id="incKinds"></div><div id="incRuns"></div><div class="sum" id="incSum"></div></div>
       </div>
       <div class="box hist"><div class="labrow"><h3>ประวัติรับงาน</h3><span class="note" id="incCount"></span></div>
         <div class="find"><input class="plain" id="incFind" type="search" placeholder="ค้นหาชื่อลูกค้า งาน หรือเลขงาน" aria-label="ค้นหาประวัติรับงาน"><div class="opts" id="incFil" role="group" aria-label="กรองการรับเงิน"></div></div>
@@ -819,6 +821,18 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
   </form>
   <p class="hint warn" id="spotMsg" role="status"></p>
   <button class="btn main" style="width:100%" id="spotsDone">เสร็จแล้ว</button>
+</dialog>
+<dialog id="runsPanel" aria-labelledby="runsTitle">
+  <h2 id="runsTitle">คนรับงาน</h2>
+  <p>ใช้ดูว่างานไหนใครทำ แก้ชื่อแล้วงานเก่าของคนนั้นเปลี่ยนตาม ลบชื่อแล้วงานเก่ายังมีชื่อเดิม</p>
+  <div id="runRows"></div>
+  <form id="runForm">
+    <div class="lab">เพิ่มคน</div>
+    <input class="plain" id="runName" maxlength="30" placeholder="เช่น นาย A" aria-label="ชื่อคนใหม่" autocomplete="off">
+    <button class="btn">ยืนยันเพิ่มคน</button>
+  </form>
+  <p class="hint warn" id="runMsg" role="status"></p>
+  <button class="btn main" style="width:100%" id="runsDone">เสร็จแล้ว</button>
 </dialog>
 <dialog id="questsPanel" aria-labelledby="questsTitle">
   <h2 id="questsTitle">เควสและราคา</h2>
@@ -950,6 +964,9 @@ const CAP = { char: 35, car: 150 };          // เลเวลตัน
 // Job เก็บชื่อกับช่วงเลเวลไว้เอง (คั่นด้วย |) ลบหรือแก้รายชื่อทีหลังจึงไม่เปลี่ยนงานเก่า
 const spots = () => { const v = store.json('jobSpots'); return Array.isArray(v) ? v.map(([n, ...x]) => [gameName(String(n)), ...x]) : SPOTS; };
 const spotLabel = ([n, a, z]) => n + (a && z ? ' (LV.' + a + '-' + z + ')' : a || z ? ' (LV.' + (a || z) + ')' : '');
+const runs = () => { const v = store.json('jobRuns'), l = Array.isArray(v) ? v.map(String).filter(Boolean) : []; return l.length ? l : ['เจ้าของร้าน']; };      // รายชื่อคนรับงาน เป็นแค่ชื่อ ไม่เกี่ยวกับสิทธิ์เข้าใช้
+let runPick = null;                    // คนที่เลือกไว้ก่อนที่ฟอร์มใหม่จะกลายเป็น Job
+const runNow = () => runPick ?? (runs().length === 1 ? runs()[0] : ''), runNew = v => { if (v !== 'job') return {}; const run = runNow(); runPick = null; return { run }; };
 const picked = () => jKind === 'quest' ? [] : val('jSpot').split('|').filter(Boolean).map(gameName), spotText = () => picked().join(', ');
 const charCap = () => { const hi = t => +(t.match(/(\d+)\)$/) || [])[1] || 0; return picked().some(t => hi(t) > CAP.char) ? Math.max(...picked().map(hi), ...spots().map(x => +x[2] || 0)) : CAP.char; };   // เลือกตัวละครที่เกินเลเวล 35 ใส่เลเวลได้ถึงตัวที่สูงสุด
 const quests = () => { const v = store.json('jobQuests'); return Array.isArray(v) ? v.filter(q => q && q.name && Array.isArray(q.need)) : QUESTS; };
@@ -1882,6 +1899,7 @@ function renderJob() {
   const quest = jKind === 'quest'; $('questPics').hidden = !quest; if (quest) drawPics();
   $('lvChar').hidden = quest || jKind === 'car'; $('lvCar').hidden = quest || !jKind; $('lvChar').firstElementChild.hidden = !jKind;
   const list = spots().filter(x => x[0]).map(spotLabel), sel = picked();
+  const rs = runs(), rj = job(), run = rj ? rj.run || '' : runNow(); $('jRuns').innerHTML = [...new Set([...rs, run].filter(Boolean))].map(n => `<button data-ic="user" data-run="${esc(n)}" aria-pressed="${n === run}">${esc(n)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
   $('jSpots').innerHTML = [...new Set([...list, ...sel])].map(t => `<button data-s="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
   const got = taken(), same = (a, b) => a.n === b.n && a.l === b.l && a.p === b.p, group = {};
   questChips = quests().flatMap(q => [...(+q.all > 0 ? [{ n: q.name, l: q.need.length ? ALL : '', p: +q.all, h: +q.hours || 0 }] : []), ...(+q.each > 0 ? q.need.map(l => ({ n: q.name, l, p: +q.each, h: (+q.hours || 0) / q.need.length })) : [])]);
@@ -2030,7 +2048,7 @@ function keep() {                     // บันทึกฟอร์มลง
   let j = job(); if (!j && !val(NAME[view]) && !(newJob === view && filled())) return;
   const s = snap(view), booked = s.f.bk && s.f.bk !== (j && j.f.bk);
   if (!j) newJob = '';
-  j = { ...(j || { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft' }), ...s, ...(booked ? { st: 'wait' } : j && bookOf(j) && !j.st && !j.done && { st: stateOf(j) }) };      // จองรอบแล้ว = รอคิว
+  j = { ...(j || { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft', ...runNew(view) }), ...s, ...(booked ? { st: 'wait' } : j && bookOf(j) && !j.st && !j.done && { st: stateOf(j) }) };      // จองรอบแล้ว = รอคิว
   if (view === 'shop') held = Object.fromEntries(j.f.items.map(i => [i.id, { id: i.id, name: i.name, cash: i.cash }]));
   put(j); if (cur[view] !== j.id) setCur(view, j.id);
 }
@@ -2052,7 +2070,7 @@ function loadJob(j) {
   if (v === view && loadJob.id !== j.id) { loadJob.id = j.id; enterStep(); }
 }
 function blank(v) {                   // ฟอร์มเปล่า Job เดิมไม่ถูกแตะ
-  setCur(v, null); step[v] = ENTRY[v]; details = false;
+  setCur(v, null); runPick = null; step[v] = ENTRY[v]; details = false;
   if (v === 'job') { const n = nextNo(); if (flat()) { $('jQuest').value = ''; setBonus(jBonus); } JOB_IDS.filter(i => i !== 'jRate').forEach(i => $(i).value = ''); cars = [newCar()]; drawCars(); showBulk(false); curBk = null; $('jNo').value = n; $('jDate').value = iso(new Date()); $('jHours').value = 2; }
   else JOB_FORM[v].forEach(i => $(i).value = '');
   if (v === 'shop') { cart = {}; held = {}; store.set('shopCart', cart); renderItems(); }
@@ -2111,7 +2129,7 @@ const ENTRY = { cash: 0, m: 0, shop: 0, job: 2, msell: 1, mbuy: 1 };       // �
 const AT = {
   cash: { rates: '0' }, shop: { rates: '0' },
   m: { mCustomer: '0', mAmount: '0', mSum: '0', rates: '0', mChar: '23', mNote: '2' },
-  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '26', jSpots: '2', jQuests: '2', questBox: '0', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
+  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '26', jRuns: '2', jSpots: '2', jQuests: '2', questBox: '0', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
   msell: { mPromo: '0', rates: '01', sCustomer: '1', sAmount: '1', msellSum: '1', sChar: '34', sNote: '3' },
   mbuy: { bRate: '01', bSeller: '1', bAmount: '1', bGame: '2', bPayTo: '3' }
 };
@@ -2136,7 +2154,7 @@ function layout() {
   }
   const past = at > ENTRY[view], x = saleNow(); $('brief').hidden = !past; if (!past) return;
   if ($('brief').parentNode !== sec) sec.prepend($('brief'));
-  $('briefRows').innerHTML = sumHTML([[view === 'mbuy' ? 'ผู้ขาย' : 'ลูกค้า', esc(x.who || '-')], ['รายการ', esc((view === 'job' && val('jNo') ? 'งานที่ ' + val('jNo') + ' ' : '') + (x.what || '-'))], view === 'job' && spotText() && ['เก็บเวลที่', esc(spotText())], view === 'job' && ['เวลา', esc(thaiDate() + ' ' + timeRange())], [view === 'mbuy' ? 'เราจ่าย' : 'ยอด', baht(x.amount) + ' บาท']]);
+  $('briefRows').innerHTML = sumHTML([[view === 'mbuy' ? 'ผู้ขาย' : 'ลูกค้า', esc(x.who || '-')], ['รายการ', esc((view === 'job' && val('jNo') ? 'งานที่ ' + val('jNo') + ' ' : '') + (x.what || '-'))], view === 'job' && job()?.run && ['คนรับงาน', esc(job().run)], view === 'job' && spotText() && ['เก็บเวลที่', esc(spotText())], view === 'job' && ['เวลา', esc(thaiDate() + ' ' + timeRange())], [view === 'mbuy' ? 'เราจ่าย' : 'ยอด', baht(x.amount) + ' บาท']]);
   $('briefEdit').textContent = details ? 'ซ่อนข้อมูลงาน' : 'แก้ข้อมูลงาน'; $('briefEdit').setAttribute('aria-expanded', details);
 }
 let jobFil = 'doing', filFor = '', autoFil = true;      // autoFil = เพิ่งเปิดหน้า ยังไม่ได้เลือกแท็บ: ไปแท็บแรกที่มีงาน
@@ -2151,7 +2169,7 @@ function drawJobs() {
   let rows = all.filter(r => r.state === jobFil); if (jobFil === 'wait') rows.reverse();      // คิวที่ใกล้ถึงก่อนอยู่หน้าสุด
   const top = rows.filter((r, i) => i < SHOWN), on = rows.find(r => r.on); if (on && !top.includes(on)) top[SHOWN - 1] = on;      // Job ที่เปิดอยู่ต้องเห็นเสมอ
   const act = { draft: ['doing', 'เริ่มงาน'], wait: ['doing', 'เริ่มงาน'], doing: ['done', 'จบงาน'], done: ['doing', 'กลับไปทำต่อ'] }[jobFil];
-  const html = top.map(r => `<div class="card${r.on ? ' on' : ''}" data-st="${r.state}" data-${r.book ? 'book="' + r.book : 'job="' + r.id}"><button class="go"${r.on ? ' aria-current="true"' : ''}><span class="hd"><span>${esc(r.no)}</span><em>${STATE[r.state]}</em></span><strong>${esc(r.name)}</strong><small>${esc(r.info)}</small>${r.late ? `<small class="late">${r.late}</small>` : ''}</button><div class="btns"><button class="do" data-ic="${{ draft: 'play', wait: 'play', doing: 'check', done: 'back' }[jobFil]}" data-to="${act[0]}" aria-label="${act[1]} ${esc(r.name)}">${act[1]}</button><button class="rm" data-ic="trash" data-rm aria-label="ลบ ${esc(r.title)}" title="ลบงานนี้"></button></div></div>`).join('') +
+  const html = top.map(r => `<div class="card${r.on ? ' on' : ''}" data-st="${r.state}" data-${r.book ? 'book="' + r.book : 'job="' + r.id}"><button class="go"${r.on ? ' aria-current="true"' : ''}><span class="hd"><span>${esc(r.no)}</span><em>${STATE[r.state]}</em></span><strong>${esc(r.name)}</strong><small>${esc(r.info)}</small>${r.run ? `<small>${esc(r.run)}</small>` : ''}${r.late ? `<small class="late">${r.late}</small>` : ''}</button><div class="btns"><button class="do" data-ic="${{ draft: 'play', wait: 'play', doing: 'check', done: 'back' }[jobFil]}" data-to="${act[0]}" aria-label="${act[1]} ${esc(r.name)}">${act[1]}</button><button class="rm" data-ic="trash" data-rm aria-label="ลบ ${esc(r.title)}" title="ลบงานนี้"></button></div></div>`).join('') +
     (rows.length > top.length ? `<button class="more" data-more>ดูอีก ${rows.length - top.length} งาน</button>` : '') || `<p>${NONE[jobFil]}</p>`;
   if (drawJobs.html !== html) $('jobTabs').innerHTML = drawJobs.html = html;
   drawAlertRow(); $('jobNow').hidden = !j && newJob !== view; if ($('jobNow').hidden) return;
@@ -2160,7 +2178,7 @@ function drawJobs() {
 function jobRowsAll() {               // รวมคิวเก่าที่จองไว้ก่อนมีระบบ Job
   const has = new Set(jobs.map(j => j.f.bk));
   return [...jobs.map(j => { const f = jobData(j), d = j.kind === 'job' && f.jDate ? f.jDate : iso(new Date(j.at)); const st = stateOf(j), time = j.kind === 'job' && f.jStart ? dayShort(d) + ' ' + f.jStart : dayShort(d);
-    return { id: j.id, on: cur[view] === j.id, late: lateNote(bookOf(j) || j.step >= START && j.kind === 'job' && f, st), start: st === 'wait' && span(bookOf(j))[0], bk: f.bk, no: j.kind === 'job' && f.jNo ? 'งานที่ ' + f.jNo : KINDS[j.kind], name: f[NAME[j.kind]] || 'ยังไม่ใส่ชื่อ', info: st === 'draft' && j.kind === 'job' && !f.jStart ? 'ยังไม่ใส่เวลา' : st === 'doing' ? (stepName(j) ? 'ขั้น' + stepName(j) + ' · ' : '') + time : st === 'done' && j.net ? time + ' · ' + baht(j.net) + ' บาท' : time, title: jobTitle(j), state: stateOf(j), date: d, sort: d + (f.jStart || ''), key: j.id, sub: [KINDS[j.kind], thaiIso(d), stateOf(j) === 'wait' ? range(books.find(b => b.id === f.bk)) : !j.done && stepName(j), j.net && baht(j.net) + ' บาท'] }; }),
+    return { id: j.id, on: cur[view] === j.id, late: lateNote(bookOf(j) || j.step >= START && j.kind === 'job' && f, st), start: st === 'wait' && span(bookOf(j))[0], bk: f.bk, no: j.kind === 'job' && f.jNo ? 'งานที่ ' + f.jNo : KINDS[j.kind], name: f[NAME[j.kind]] || 'ยังไม่ใส่ชื่อ', run: j.kind === 'job' ? j.run ? 'คนรับงาน ' + j.run : runs().length > 1 ? 'ยังไม่ระบุคนรับงาน' : '' : '', info: st === 'draft' && j.kind === 'job' && !f.jStart ? 'ยังไม่ใส่เวลา' : st === 'doing' ? (stepName(j) ? 'ขั้น' + stepName(j) + ' · ' : '') + time : st === 'done' && j.net ? time + ' · ' + baht(j.net) + ' บาท' : time, title: jobTitle(j), state: stateOf(j), date: d, sort: d + (f.jStart || ''), key: j.id, sub: [KINDS[j.kind], j.run, thaiIso(d), stateOf(j) === 'wait' ? range(books.find(b => b.id === f.bk)) : !j.done && stepName(j), j.net && baht(j.net) + ' บาท'] }; }),
     ...books.filter(b => !has.has(b.id)).map(b => ({ book: b.id, bk: b.id, late: lateNote(b, bookState(b)), start: bookState(b) === 'wait' && span(b)[0], no: b.jNo ? 'งานที่ ' + b.jNo : KINDS.job, name: b.jCustomer, info: dayShort(b.jDate) + ' ' + b.jStart, title: (b.jNo ? 'งานที่ ' + b.jNo + ' ' : '') + b.jCustomer, state: bookState(b), date: b.jDate, sort: b.jDate + b.jStart, key: b.id, sub: [KINDS.job, thaiIso(b.jDate), range(b), baht(bookNet(b)) + ' บาท'] }))]
     .sort((a, b) => b.sort.localeCompare(a.sort) || b.key - a.key);
 }
@@ -2260,7 +2278,7 @@ document.querySelector('.form').addEventListener('change', e => {
   const was = String(jobData(t.job)[t.id] || ''), last = VIEWS[view].length - 1; if (!was || !x || was === x || !(t.job.done || (last && step[view] === last))) return;
   if (!confirm('เก็บ ' + jobTitle(t.job) + ' ไว้เหมือนเดิม แล้วสร้าง Job ใหม่ให้ "' + x + '" ไหม?\n\nตกลง = สร้าง Job ใหม่\nยกเลิก = แก้ในงานเดิม')) return;
   put({ ...t.job, done: view !== 'job' || t.job.done }); blank(view); $(t.id).value = x;
-  const n = { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft', ...snap(view) }; put(n); setCur(view, n.id); save(); render();
+  const n = { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft', ...runNew(view), ...snap(view) }; put(n); setCur(view, n.id); save(); render();
 });
 $('typesEdit').onclick = () => openTypes(false);
 $('typeAdd').onclick = addType;
@@ -2337,6 +2355,35 @@ $('questRows').onclick = e => {
   drawQuests();
 };
 $('rateTabs').onclick = e => { if (e.target.dataset.r) { rateTab = e.target.dataset.r; store.set('rateTab', rateTab); render(); } };
+// ====== คนรับงาน ======
+let runDel = '';                       // ชื่อที่รอกดยืนยันลบ
+const cleanRun = v => v.replace(/\s+/g, ' ').trim();
+const saveRuns = l => { store.set('jobRuns', l); render(); };
+function drawRuns() {
+  const l = runs(); $('runRows').innerHTML = l.map((n, i) => n === runDel ? `<div class="typerow spotrow"><b>ลบ ${esc(n)}?</b><button class="btn" data-no>ยกเลิก</button><button class="btn del" data-yes="${i}">ยืนยันลบ</button></div>`
+    : `<div class="typerow"><input class="plain" data-i="${i}" value="${esc(n)}" maxlength="30" aria-label="ชื่อคนที่ ${i + 1}"><button class="sq x" data-del="${i}" aria-label="ลบ ${esc(n)}"${l.length < 2 ? ' disabled' : ''}>✕</button></div>`).join('');
+}
+function openRuns(add) { runDel = ''; $('runForm').reset(); $('runMsg').textContent = ''; drawRuns(); $('runsPanel').showModal(); if (add) $('runName').focus(); else document.activeElement.blur(); }
+$('runsEdit').onclick = () => openRuns(false);
+$('jRuns').onclick = e => {
+  if ('add' in e.target.dataset) return openRuns(true); const n = e.target.dataset.run; if (n == null) return;
+  const j = job(); if (j) put({ ...j, run: j.run === n ? '' : n }); else runPick = runNow() === n ? '' : n; save(); render();      // กดซ้ำ = ไม่ระบุคน
+};
+$('runForm').onsubmit = e => {
+  e.preventDefault(); const n = cleanRun(val('runName')), bad = !n ? 'ใส่ชื่อก่อน' : runs().includes(n) ? 'มีชื่อนี้อยู่แล้ว' : ''; if (bad) { $('runMsg').textContent = bad; return; }
+  saveRuns([...runs(), n]); drawRuns(); $('runForm').reset(); $('runMsg').textContent = '✓ เพิ่ม ' + n + ' แล้ว';
+};
+$('runRows').onchange = e => {         // แก้ชื่อ: คนเดิม งานเก่าจึงเปลี่ยนชื่อตาม
+  const l = runs(), i = +e.target.dataset.i, was = l[i], n = cleanRun(e.target.value); if (was == null || n === was) return drawRuns();
+  if (!n || l.includes(n)) { $('runMsg').textContent = n ? 'มีชื่อนี้อยู่แล้ว' : 'ชื่อว่างไม่ได้ ถ้าไม่ใช้แล้วกดลบ'; return drawRuns(); }
+  jobs = jobs.map(j => j.run === was ? { ...j, run: n } : j); saveJobs(); if (runPick === was) runPick = n; if (incWho === was) incWho = n; l[i] = n; saveRuns(l); $('runMsg').textContent = '✓ เปลี่ยนเป็น ' + n + ' แล้ว';
+};
+$('runRows').onclick = e => {
+  const d = e.target.dataset, l = runs(); if (d.del != null) runDel = l[+d.del]; else if ('no' in d) runDel = '';
+  else if (d.yes != null) { const [n] = l.splice(+d.yes, 1); runDel = ''; if (runPick === n) runPick = null; saveRuns(l); $('runMsg').textContent = '✓ ลบ ' + n + ' แล้ว งานเก่ายังมีชื่อนี้'; } else return;
+  drawRuns();
+};
+$('runsDone').onclick = () => { const n = val('runName'); if (n && $('runMsg').textContent !== 'ยังไม่ได้กดยืนยันเพิ่ม ' + n) { $('runMsg').textContent = 'ยังไม่ได้กดยืนยันเพิ่ม ' + n; return; } $('runsPanel').close(); };
 let spotRowsNow = [], spotDel = -1, spotWarned = false;   // spotDel = แถวที่รอกดยืนยันลบ
 function drawSpots() {
   $('spotRows').innerHTML = spotRowsNow.map((x, i) => i === spotDel ? `<div class="typerow spotrow"><b>ลบ ${esc(x[0])}?</b><button class="btn" data-no>ยกเลิก</button><button class="btn del" data-yes="${i}">ยืนยันลบ</button></div>`
@@ -2444,7 +2491,7 @@ function findQuest(i) {                // หาหน้าต่างเค�
 async function openPic(file) { const url = URL.createObjectURL(file); try { return await loadImg(url); } finally { URL.revokeObjectURL(url); } }
 async function addPics(files) {
   if (!files.length) return;
-  if (!job()) { const n = { id: newId(), kind: 'job', at: Date.now(), done: false, st: 'draft', ...snap('job') }; put(n); setCur('job', n.id); }
+  if (!job()) { const n = { id: newId(), kind: 'job', at: Date.now(), done: false, st: 'draft', ...runNew('job'), ...snap('job') }; put(n); setCur('job', n.id); }
   const to = cur.job; let n = 0, bad = 0, over = 0, lost = 0, whole = 0;      // จำ Job ไว้ เผื่อสลับงานระหว่างย่อรูป
   for (const f of files) {
     if ((jobs.find(j => j.id === to)?.pics || []).length >= PIC_MAX) { over++; continue; }
@@ -2515,9 +2562,12 @@ const shiftM = (m, n) => { const [y, k] = m.split('-').map(Number); return iso(n
 const monthName = m => { const [y, k] = m.split('-').map(Number); return new Date(y, k - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }); };
 const total = (m, f) => sales.filter(s => s.date.startsWith(m) && f(s)).reduce((n, s) => n + s.amount, 0);
 const isIn = s => s.kind !== 'mbuy';
+let incWho = '';                      // '' = ทุกคน, '-' = งานที่ยังไม่ระบุคน
+const inWho = run => !incWho || (incWho === '-' ? run === '' : run === incWho);
+const runOfSale = s => { const j = saleJob(s); return s.kind === 'job' ? j?.run || '' : null; }, saleJob = s => jobs.find(j => j.id === s.jobId) || (s.bookId != null && jobOfBook(s.bookId));
 let incBy = 'day', incFil = 'all', incMax = 40;
 function openIncome(date) {            // หน้าเต็มเหมือนเมนูอื่น ฟอร์มของเมนูเดิมยังอยู่ครบ
-  incM = (date || iso(new Date())).slice(0, 7); incFil = 'all'; incMax = 40; $('incFind').value = '';
+  incM = (date || iso(new Date())).slice(0, 7); incFil = 'all'; incWho = ''; incMax = 40; $('incFind').value = '';
   document.querySelectorAll('#nav button').forEach(b => b.id === 'incomeBtn' ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   document.body.classList.add('on-income'); $('income').hidden = false; store.set('onIncome', '1'); scrollTo(0, 0); render();
 }
@@ -2528,9 +2578,9 @@ function whatOf(j) {                   // รายละเอียดสั�
 const saleOf = j => { const b = bookOf(j); return b && saleOfBook(b.id) || saleOfJob(j.id); };
 function jobHistory() {                   // งานที่รับทั้งหมด (ไม่รวมดราฟที่ยังไม่รับเงิน) และเงินที่บันทึกไว้โดยไม่มี Job
   const seen = new Set(), use = s => { if (s) seen.add(s.id); return s; }, has = new Set(jobs.map(j => j.f.bk)), day = t => iso(new Date(t));
-  const list = jobs.map(j => { const f = jobData(j), sale = use(saleOf(j)); return { job: j.id, kind: j.kind, no: j.kind === 'job' && f.jNo, who: f[NAME[j.kind]], what: whatOf(j), date: j.kind === 'job' && f.jDate || day(j.at), time: j.kind === 'job' && f.jStart || '', amount: sale ? sale.amount : jobAmount(j), sale, state: stateOf(j), key: j.id }; }).filter(r => r.sale || r.state !== 'draft');
-  books.filter(b => !has.has(b.id)).forEach(b => { const sale = use(saleOfBook(b.id)); list.push({ book: b.id, kind: 'job', no: b.jNo, who: b.jCustomer, what: jobWhat(b), date: b.jDate, time: b.jStart, amount: sale ? sale.amount : bookNet(b), sale, state: bookState(b), key: b.id }); });
-  sales.filter(s => !seen.has(s.id)).forEach(s => list.push({ kind: s.kind, who: s.who, what: s.what, date: s.date, time: '', amount: s.amount, sale: s, state: 'done', key: s.id }));
+  const list = jobs.map(j => { const f = jobData(j), sale = use(saleOf(j)); return { job: j.id, run: j.kind === 'job' ? j.run || '' : null, kind: j.kind, no: j.kind === 'job' && f.jNo, who: f[NAME[j.kind]], what: whatOf(j), date: j.kind === 'job' && f.jDate || day(j.at), time: j.kind === 'job' && f.jStart || '', amount: sale ? sale.amount : jobAmount(j), sale, state: stateOf(j), key: j.id }; }).filter(r => r.sale || r.state !== 'draft');
+  books.filter(b => !has.has(b.id)).forEach(b => { const sale = use(saleOfBook(b.id)); list.push({ book: b.id, run: '', kind: 'job', no: b.jNo, who: b.jCustomer, what: jobWhat(b), date: b.jDate, time: b.jStart, amount: sale ? sale.amount : bookNet(b), sale, state: bookState(b), key: b.id }); });
+  sales.filter(s => !seen.has(s.id)).forEach(s => list.push({ run: s.kind === 'job' ? '' : null, kind: s.kind, who: s.who, what: s.what, date: s.date, time: '', amount: s.amount, sale: s, state: 'done', key: s.id }));
   return list.map(r => ({ ...r, owe: !r.sale && r.state === 'done' && r.amount > 0 && r.kind !== 'mbuy' })).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time) || b.key - a.key);
 }
 const sumOf = (l, k = 'amount') => l.reduce((n, x) => n + x[k], 0), shortDay = v => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }); };
@@ -2538,9 +2588,9 @@ function drawPlot() {                  // แท่งละวันหรื�
   const [y, m] = incM.split('-').map(Number), now = iso(new Date());
   const cols = incBy === 'day' ? Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => { const d = incM + '-' + String(i + 1).padStart(2, '0'); return { at: d, tick: (i + 1) % 5 && i ? '' : i + 1, name: shortDay(d), on: d === now, off: d > now }; })
     : Array.from({ length: 12 }, (_, i) => { const d = shiftM(incM, i - 11), t = new Date(...d.split('-').map((v, k) => k ? v - 1 : +v), 1); return { at: d, tick: t.toLocaleDateString('th-TH', { month: 'short' }), name: monthName(d), on: d === incM }; });
-  cols.forEach(c => { const l = sales.filter(s => isIn(s) && s.date.startsWith(c.at)); c.v = sumOf(l); c.n = l.length; });
+  cols.forEach(c => { const l = sales.filter(s => isIn(s) && s.date.startsWith(c.at) && inWho(runOfSale(s))); c.v = sumOf(l); c.n = l.length; });
   const top = Math.max(...cols.map(c => c.v)), e = 10 ** Math.floor(Math.log10(top / 2 || 1)), unit = top ? [1, 2, 2.5, 5, 10].map(k => k * e).find(k => k * 2 >= top) : 0, max = unit * 2, peak = cols.findIndex(c => c.v === top);
-  $('incChartT').textContent = incBy === 'day' ? 'รายได้รายวัน' : 'รายได้ 12 เดือน'; $('incChartS').textContent = (incBy === 'day' ? monthName(incM) : 'ถึง ' + monthName(incM)) + ' นับตามวันที่รับเงิน';
+  $('incChartT').textContent = incBy === 'day' ? 'รายได้รายวัน' : 'รายได้ 12 เดือน'; $('incChartS').textContent = (incBy === 'day' ? monthName(incM) : 'ถึง ' + monthName(incM)) + ' นับตามวันที่รับเงิน' + (incWho ? ' เฉพาะ' + (incWho === '-' ? 'งานที่ไม่ระบุคน' : ' ' + incWho) : '');
   $('incPlot').className = 'plot ' + incBy; $('incPlot').innerHTML = !top ? `<p class="none">${incBy === 'day' ? 'เดือนนี้' : 'ช่วงนี้'}ยังไม่มีเงินที่บันทึกว่าได้รับ</p>` : [2, 1, 0].map(k => `<i class="grid" style="bottom:${k * 50}%"><span>${fmt(unit * k, unit % 1 ? 1 : 0)}</span></i>`).join('') +
     `<div class="colz">${cols.map((c, i) => `<button class="col${c.on ? ' on' : ''}" data-i="${i}" data-at="${c.at}" data-v="${baht(c.v)} บาท" data-n="${c.name}${c.n ? ' · ' + c.n + ' รายการ' : ''}" aria-label="${c.name} ${baht(c.v)} บาท"><i style="height:${c.v / max * 100}%">${i === peak ? `<b>${baht(c.v)}</b>` : ''}</i><small>${c.tick}</small></button>`).join('')}</div>`;
 }
@@ -2550,21 +2600,26 @@ function renderIncome() {
   const d = money.filter(s => s.date === today), w = money.filter(s => s.date >= week && s.date <= today), mm = money.filter(s => s.date.startsWith(cur)), prev = total(shiftM(cur, -1), isIn), owe = all.filter(r => r.owe), items = l => l.length ? l.length + ' รายการ' : 'ยังไม่มีรายการ';
   $('incTiles').innerHTML = tile('วันนี้', sumOf(d), items(d)) + tile('สัปดาห์นี้', sumOf(w), 'ตั้งแต่ ' + shortDay(week)) + tile('เดือนนี้', sumOf(mm), prev ? 'เดือนก่อน ' + baht(prev) + ' บาท' : items(mm)) + tile('ยังไม่ได้รับเงิน', sumOf(owe), owe.length ? owe.length + ' งานที่จบแล้ว กดดู' : 'ไม่มีงานค้างรับเงิน', owe.length ? ' owe' : '');
   $('hTitle').textContent = 'รายได้'; $('hSub').textContent = 'และประวัติรับงาน'; $('hLabel').textContent = 'เดือนนี้'; $('hTotal').textContent = baht(sumOf(mm));
-  $('incMonth').textContent = monthName(incM); $('incNext').disabled = incM >= cur; document.querySelectorAll('#incBy button').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === incBy)); drawPlot(); $('incTip').hidden = true;
-  const got = total(incM, isIn), paid = total(incM, s => !isIn(s)), kinds = Object.keys(KINDS).filter(k => k !== 'mbuy').map(k => [KINDS[k], total(incM, s => s.kind === k)]).filter(k => k[1]).sort((a, b) => b[1] - a[1]);
-  $('incKindS').textContent = monthName(incM); $('incKinds').innerHTML = kinds.map(([n, v]) => `<div class="kind"><span>${n}</span><b>${baht(v)} บาท</b><i><u style="width:${v / kinds[0][1] * 100}%"></u></i></div>`).join('') || '<p class="none">ยังไม่มีรายได้ในเดือนนี้</p>';
+  $('incMonth').textContent = monthName(incM); $('incNext').disabled = incM >= cur; const names = [...new Set([...runs(), ...all.map(r => r.run)].filter(Boolean))]; if (incWho && incWho !== '-' && !names.includes(incWho)) incWho = '';
+  const opts = [['', 'ทุกคน'], ...names.map(n => [n, n]), ['-', 'ไม่ระบุคน']].map(([v, n]) => `<option value="${esc(v)}">${esc(n)}</option>`).join(''); if (renderIncome.opts !== opts) $('incWho').innerHTML = renderIncome.opts = opts; $('incWho').value = incWho; $('incWho').hidden = names.length < 2;
+  document.querySelectorAll('#incBy button').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === incBy)); drawPlot(); $('incTip').hidden = true;
+  const mine = s => inWho(runOfSale(s)), got = total(incM, s => isIn(s) && mine(s)), paid = total(incM, s => !isIn(s) && mine(s)), kinds = Object.keys(KINDS).filter(k => k !== 'mbuy').map(k => [KINDS[k], total(incM, s => s.kind === k && mine(s))]).filter(k => k[1]).sort((a, b) => b[1] - a[1]);
+  $('incKindS').textContent = monthName(incM) + (incWho ? incWho === '-' ? ' ไม่ระบุคน' : ' ' + incWho : ''); $('incKinds').innerHTML = kinds.map(([n, v]) => `<div class="kind"><span>${n}</span><b>${baht(v)} บาท</b><i><u style="width:${v / kinds[0][1] * 100}%"></u></i></div>`).join('') || '<p class="none">ยังไม่มีรายได้ในเดือนนี้</p>';
   $('incSum').innerHTML = sumHTML([['รายได้รวม', baht(got) + ' บาท'], ...(paid ? [['จ่ายรับซื้อ M', '-' + baht(paid) + ' บาท'], ['เหลือหลังหักรับซื้อ M', baht(got - paid) + ' บาท']] : [])]); $('incSum').hidden = !got && !paid;
-  const q = val('incFind').toLowerCase(), inM = all.filter(r => r.date.startsWith(incM) || r.sale?.date.startsWith(incM)), find = l => l.filter(r => !q || [r.who, r.what, KINDS[r.kind], r.no && 'งานที่ ' + r.no].join(' ').toLowerCase().includes(q));
-  const sets = { all: inM, paid: inM.filter(r => r.sale), owe };      // ยังไม่ได้รับเงิน: รวมทุกเดือน จะได้ไม่ตกหล่น
-  if (q) { sets.all = all; sets.paid = all.filter(r => r.sale); }      // พิมพ์ค้นหา: หาทุกเดือน
+  const byRun = names.length < 2 || incWho ? [] : [...names, ''].map(n => [n || 'ไม่ระบุคน', total(incM, s => isIn(s) && runOfSale(s) === n), all.filter(r => r.run === n && r.date.startsWith(incM)).length]).filter(x => x[1] || x[2]).sort((a, b) => b[1] - a[1]), most = Math.max(1, ...byRun.map(x => x[1]));
+  $('incRuns').innerHTML = byRun.length ? '<h3>แยกตามคนรับงาน</h3>' + byRun.map(([n, v, c]) => `<div class="kind"><span>${esc(n)}<small>${c} งาน</small></span><b>${baht(v)} บาท</b><i>${v ? `<u style="width:${v / most * 100}%"></u>` : ''}</i></div>`).join('') : '';
+  const q = val('incFind').toLowerCase(), list = all.filter(r => inWho(r.run)), inM = list.filter(r => r.date.startsWith(incM) || r.sale?.date.startsWith(incM)), find = l => l.filter(r => !q || [r.who, r.what, r.run, KINDS[r.kind], r.no && 'งานที่ ' + r.no].join(' ').toLowerCase().includes(q));
+  const sets = { all: inM, paid: inM.filter(r => r.sale), owe: list.filter(r => r.owe) };      // ยังไม่ได้รับเงิน: รวมทุกเดือน จะได้ไม่ตกหล่น
+  if (q) { sets.all = list; sets.paid = list.filter(r => r.sale); }      // พิมพ์ค้นหา: หาทุกเดือน
   $('incFil').innerHTML = [['all', 'ทั้งหมด'], ['paid', 'รับเงินแล้ว'], ['owe', 'ยังไม่ได้รับเงิน']].map(([k, n]) => `<button data-fil="${k}" aria-pressed="${k === incFil}">${n} ${find(sets[k]).length}</button>`).join('');
   const rows = find(sets[incFil]); $('incCount').textContent = (q || incFil === 'owe' ? 'ทุกเดือน' : monthName(incM)) + ' ' + rows.length + ' งาน';
   $('incList').innerHTML = rows.slice(0, incMax).map(r => { const out = r.kind === 'mbuy', name = (r.no ? 'งานที่ ' + r.no + ' ' : '') + (r.who || 'ยังไม่ใส่ชื่อ'), id = r.job != null ? `data-job="${r.job}"` : r.book != null ? `data-book="${r.book}"` : '', late = r.sale && r.sale.date !== r.date;
-      return `<div class="row"><${id ? 'button' : 'div'} class="go" ${id}><time>${shortDay(r.date)}<small>${r.time || ''}</small></time><span><strong>${esc(name)}</strong><small>${esc(r.kind === 'job' && r.what || KINDS[r.kind] + (r.what ? ' · ' + r.what : ''))}</small></span><b${out ? ' class="out-amt"' : ''}>${out ? '-' : ''}${baht(r.amount)} บาท</b></${id ? 'button' : 'div'}>
+      return `<div class="row"><${id ? 'button' : 'div'} class="go" ${id}><time>${shortDay(r.date)}<small>${r.time || ''}</small></time><span><strong>${esc(name)}</strong><small>${esc(r.kind === 'job' && r.what || KINDS[r.kind] + (r.what ? ' · ' + r.what : ''))}${r.run ? ' · <em>' + esc(r.run) + '</em>' : ''}</small></span><b${out ? ' class="out-amt"' : ''}>${out ? '-' : ''}${baht(r.amount)} บาท</b></${id ? 'button' : 'div'}>
         <div class="end">${r.sale ? `<em class="ok">✓ ${out ? 'จ่ายแล้ว' : 'รับเงินแล้ว'}${late ? ' ' + shortDay(r.sale.date) : ''}</em><button class="link" data-del="${r.sale.id}" aria-label="${id ? 'ยกเลิกการรับเงินของ' : 'ลบรายการของ'} ${esc(name)}">${id ? out ? 'ยกเลิกจ่ายเงิน' : 'ยกเลิกรับเงิน' : 'ลบ'}</button>` : `<em data-st="${r.owe ? 'owe' : r.state}">${r.owe ? 'ยังไม่ได้รับเงิน' : STATE[r.state]}</em>${r.amount > 0 ? `<button class="btn" data-pay="${r.job ?? r.book}" aria-label="บันทึกรับเงินของ ${esc(name)}">${out ? 'บันทึกจ่ายเงิน' : 'บันทึกรับเงิน'}</button>` : ''}`}</div></div>`; }).join('') + (rows.length > incMax ? `<button class="btn more" data-more>ดูอีก ${rows.length - incMax} งาน</button>` : '') || `<p class="none">${q ? 'ไม่พบงานที่ค้นหา' : incFil === 'owe' ? 'ไม่มีงานค้างรับเงิน' : 'ยังไม่มีงานในเดือนนี้'}</p>`;
 }
 $('incPrev').onclick = () => { incM = shiftM(incM, -1); incMax = 40; renderIncome(); };
 $('incNext').onclick = () => { incM = shiftM(incM, 1); incMax = 40; renderIncome(); };
+$('incWho').onchange = e => { incWho = e.target.value; incMax = 40; renderIncome(); };
 $('incBy').onclick = e => { const b = e.target.closest('button'); if (b) { incBy = b.dataset.by; renderIncome(); } };
 $('incFil').onclick = e => { const b = e.target.closest('button'); if (b) { incFil = b.dataset.fil; incMax = 40; renderIncome(); $('incFil').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } };
 $('incFind').oninput = () => { incMax = 40; renderIncome(); };
@@ -2618,16 +2673,17 @@ function localMap(base) {
   const m = {};
   for (const k in SETTINGS) { const t = readSetting(k), p = 'set/' + k; if (t != null && t.length < 1e6 && (p in base || !isDefault(k, t))) m[p] = t; }
   for (const [c, l] of [['books', books], ['sales', noIncome() ? [] : sales], ['jobs', jobsOn ? jobs : []]]) for (const x of l) m[c + '/' + x.id] = JSON.stringify(x);
-  const qs = store.get('jobQuests'); if (questsOn && qs != null) m[QUESTS_AT] = qs;
+  if (questsOn) for (const p in LISTS) { const t = store.get(LISTS[p]); if (t != null) m[p] = t; }
   const sp = store.get('jobSpots'); if (jobsOn && sp != null) m[SPOTS_AT] = sp;
   return m;
 }
 function syncSoon(k) {
-  if (!user || !shop || !(k in SETTINGS || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests'].includes(k))) return;
+  if (!user || !shop || !(k in SETTINGS || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests', 'jobRuns'].includes(k))) return;
   fast = fast || k === 'jobBookings' || k === 'sales';      // คิวที่รอส่งอยู่แล้ว ไม่ถูกงานที่กำลังพิมพ์เลื่อนออกไป
   clearTimeout(timer); timer = setTimeout(reconcile, fast ? 300 : 2500); syncState();
 }
 const QUESTS_AT = 'pics/quests';         // รายการเควสอยู่ใน pics เพราะหน้าเวอร์ชันก่อนหน้าที่เปิดค้างจะลบค่าใน jobs/ ที่มันไม่รู้จัก แต่ไม่ยุ่งกับ pics
+const RUNS_AT = 'pics/runs', LISTS = { [QUESTS_AT]: 'jobQuests', [RUNS_AT]: 'jobRuns' };      // คนรับงานเก็บคู่กับรายการเควสด้วยเหตุผลเดียวกัน
 const SPOTS_AT = 'jobs/spots';           // รายชื่อตัวละครอยู่กลุ่มเดียวกับ Job เพราะหน้าเวอร์ชันเก่าที่เปิดค้างจะลบค่าใน set/ ที่มันไม่รู้จัก
 const meta = () => { const m = store.json('syncMeta'); return m && m.uid === shop ? m : null; };
 const ACCOUNT = ['set/accountData', 'set/accountQR'];
@@ -2662,7 +2718,7 @@ function joinShop() {                 // ผู้ช่วยเข้าเค
   if (own && confirm('เครื่องนี้มีข้อมูลเดิมอยู่ คิว ' + books.length + ' และ Job ' + jobs.length + ' รายการ\n\nตกลง = รวมเข้ากับข้อมูลร้าน\nยกเลิก = ใช้เฉพาะข้อมูลร้าน')) return;
   if (own) localStorage.setItem('beforeShop', JSON.stringify({ books, sales, jobs }));
   books = []; sales = []; jobs = []; curBk = null; for (const k in SETTINGS) localStorage.removeItem(k);
-  localStorage.setItem('jobs', '[]'); localStorage.removeItem('jobSpots'); localStorage.removeItem('jobQuests'); for (const v in VIEWS) blank(v); putPrice(view);
+  localStorage.setItem('jobs', '[]'); localStorage.removeItem('jobSpots'); localStorage.removeItem('jobQuests'); localStorage.removeItem('jobRuns'); for (const v in VIEWS) blank(v); putPrice(view);
 }
 
 async function reconcile() {
@@ -2672,7 +2728,7 @@ async function reconcile() {
   if (!m) { try { if (member) joinShop(); firstMerge(base); } catch (e) { console.error(e); syncErr = 'รวมข้อมูลไม่สำเร็จ ข้อมูลในเครื่องยังอยู่ครบ'; return syncState(); } }
   const local = localMap(base), push = [], pull = [];
   for (const p of new Set([...Object.keys(local), ...Object.keys(remote), ...Object.keys(base)])) {
-    if ((noIncome() && p.startsWith('sales/')) || (!jobsOn && p.startsWith('jobs/')) || (!questsOn && p === QUESTS_AT)) { delete base[p]; continue; }
+    if ((noIncome() && p.startsWith('sales/')) || (!jobsOn && p.startsWith('jobs/')) || (!questsOn && p in LISTS)) { delete base[p]; continue; }
     const l = local[p], r = remote[p], hl = hash(l), hr = hash(r), hb = base[p] ?? null;
     if (hl === hr) { if (hl) base[p] = hl; else delete base[p]; }
     else if (hl === hb || (member && ACCOUNT.includes(p)) || (l == null && hr !== hb)) { pull.push([p, r]); if (hr) base[p] = hr; else delete base[p]; }   // ลบในเครื่อง แต่อีกเครื่องเพิ่งแก้: เก็บไว้ก่อน
@@ -2705,6 +2761,7 @@ async function reconcile() {
 }
 function logEntry(p, l, r) {
   if (p === QUESTS_AT) return { act: 'edit', what: 'เควสและราคา', txt: (parse(l) || []).map(q => q.name + ' ' + questPrices(q).map(x => x.join(' ')).join(' / ')).join(', ').slice(0, 300) };
+  if (p === RUNS_AT) return { act: 'edit', what: 'รายชื่อคนรับงาน', txt: (parse(l) || []).join(', ') };
   if (p === SPOTS_AT) return { act: 'edit', what: 'ตัวละครที่เก็บเวล', txt: (parse(l) || []).map(spotLabel).join(', ') };
   const [c, k] = p.split('/'), act = l == null ? 'del' : r == null ? 'add' : 'edit', a = parse(r), b = parse(l), x = b || a;
   if (c === 'set') return { act: act === 'del' ? 'del' : 'edit', what: SETTINGS[k], txt: k === 'accountData' || k === 'accountQR' ? '' : a && b && !Array.isArray(b) ? changes(a, b) : Array.isArray(b) ? b.map(i => i.name || i).join(', ').slice(0, 300) : '' };
@@ -2722,6 +2779,7 @@ function applyRemote(list) {
   for (const [p, t] of list) {
     const [c, k] = p.split('/');
     if (p === QUESTS_AT) { if (t == null) localStorage.removeItem('jobQuests'); else localStorage.setItem('jobQuests', t); if ($('questsPanel').open) drawQuests(); continue; }
+    if (p === RUNS_AT) { if (t == null) localStorage.removeItem('jobRuns'); else localStorage.setItem('jobRuns', t); if ($('runsPanel').open && !$('runRows').contains(document.activeElement)) drawRuns(); continue; }
     if (p === SPOTS_AT) { if (t == null) localStorage.removeItem('jobSpots'); else localStorage.setItem('jobSpots', t); continue; }
     if (c === 'set') {
       if (k === 'buyDraft') { if (t) localStorage.setItem(k, JSON.stringify({ ...(store.json(k) || {}), ...parse(t) })); }
@@ -2751,7 +2809,7 @@ function showSettings() {             // นำค่าที่เพิ่ง
 }
 // แท็บอื่นในเครื่องเดียวกันเพิ่งบันทึก: อ่านใหม่ ไม่ให้แท็บนี้เขียนข้อมูลเก่าทับ
 function reloadLocal() { const was = jobState(); if (store.get('jobs') != null) loadJobs(); if (store.get('jobBookings') != null) loadBooks(); if (store.get('sales') != null) loadSales(); showSettings(); refreshJob(was); render(); }
-addEventListener('storage', e => { if (!e.key || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests'].includes(e.key) || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
+addEventListener('storage', e => { if (!e.key || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests', 'jobRuns'].includes(e.key) || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (timer) reconcile(); } else reloadLocal(); });
 addEventListener('online', () => { syncState(); sendPics(); }); addEventListener('offline', () => syncState());
 
@@ -2865,16 +2923,16 @@ async function startSync() {
 function listen() {
     if (stopListen) stopListen(); remote = null; jobsOn = questsOn = true; resetPics(); clearTimeout(timer); timer = 0;
     const got = noIncome() ? { sales: {} } : {}, cols = noIncome() ? ['set', 'books', 'jobs'] : ['set', 'books', 'sales', 'jobs'];
-    const ready = () => { if (got.set && got.books && got.sales && got.jobs && got.quests) { remote = { ...got.quests, ...got.set, ...got.books, ...got.sales, ...got.jobs }; unlock(); if (!timer) reconcile(); render(); sendPics(); } };
+    const ready = () => { if (got.set && got.books && got.sales && got.jobs && Object.keys(LISTS).every(p => got[p])) { remote = { ...Object.assign({}, ...Object.keys(LISTS).map(p => got[p])), ...got.set, ...got.books, ...got.sales, ...got.jobs }; unlock(); if (!timer) reconcile(); render(); sendPics(); } };
     const un = cols.map(c => fb.onSnapshot(fb.collection(fb.db, 'users/' + shop + '/' + c), { includeMetadataChanges: true }, s => {
       if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;      // เชื่อเฉพาะข้อมูลที่เซิร์ฟเวอร์ยืนยันแล้ว
       got[c] = Object.fromEntries(s.docs.map(d => [c + '/' + d.id, d.data().v]));
       ready();
     }, c !== 'jobs' ? syncFail : e => { if (!/permission-denied/.test(e.code)) return syncFail(e); console.warn('jobs: rules not published'); jobsOn = false; got.jobs = {}; ready(); }));   // กฎใน Firestore ยังไม่เปิดให้ Job: เก็บในเครื่องไปก่อน
-    un.push(fb.onSnapshot(fb.doc(fb.db, 'users/' + shop + '/' + QUESTS_AT), { includeMetadataChanges: true }, d => {
+    for (const p in LISTS) un.push(fb.onSnapshot(fb.doc(fb.db, 'users/' + shop + '/' + p), { includeMetadataChanges: true }, d => {
       if (d.metadata.fromCache || d.metadata.hasPendingWrites) return;
-      got.quests = d.exists() ? { [QUESTS_AT]: d.data().v } : {}; ready();
-    }, e => { if (!/permission-denied/.test(e.code)) return syncFail(e); questsOn = false; got.quests = {}; ready(); }));
+      got[p] = d.exists() ? { [p]: d.data().v } : {}; ready();
+    }, e => { if (!/permission-denied/.test(e.code)) return syncFail(e); questsOn = false; got[p] = {}; ready(); }));
     stopListen = () => un.forEach(f => f());
     syncState();
 }
