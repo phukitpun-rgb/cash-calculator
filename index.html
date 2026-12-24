@@ -451,6 +451,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 .st{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--gold)}.st.wait{background:var(--blue)}.st.done{background:#3ddc84}#brief{margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--line)}#brief .sum{margin:0;padding:0;border:0;box-shadow:none;background:none}#briefEdit{min-height:44px}.form [hidden]{display:none!important}
 /* รูปตัวอย่างกว้างเท่ากันทุกบิล ยาวตามเนื้อหา ปุ่มอยู่เหนือรูปจึงไม่เลื่อนไปมา */
 @media (min-width:961px){.out-in{display:flex;flex-direction:column;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;margin:0 -14px;padding:4px 14px 18px}.out-in>*{flex:none}.stage{order:9;height:auto;min-height:0;margin-top:18px}#shot{width:100%;max-height:none}#msg{max-height:none}}
+#picList .pic{display:flex;align-items:center;gap:8px;min-height:56px}#picList .pic>:first-child{flex:1;margin:0}#picList .btn{flex:none;min-height:46px}#picHint{margin-top:10px}#cropPanel{width:min(1100px,calc(100vw - 24px))}#cropBox{position:relative;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none;border-radius:8px}#cropImg{display:block;width:100%}#cropSel{position:absolute;border:2px solid var(--yellow,#ffd21f);box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}.cropbtns{display:flex;gap:10px;margin-top:12px}.cropbtns .btn{flex:1}
 .spotrow{display:flex!important;align-items:center;gap:8px;min-height:56px}.spotrow b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.spotrow .btn{flex:none;min-height:46px}.spotrow .del{color:var(--red);border-color:var(--red)}#spotForm{border-top:1px solid var(--line);margin-top:14px;padding-top:16px}#spotForm .btn{width:100%;margin:8px 0 0}#spotMsg{min-height:24px;margin:8px 0 14px}.spotrow input[type=number]{width:66px;flex:none;padding:0 8px;text-align:center}.spotrow input:first-child{flex:1;min-width:0}.spotrow span{color:var(--muted);flex:none}@media (max-width:480px){.spotrow{flex-wrap:wrap;margin-bottom:14px}.spotrow input:first-child{flex:1 1 100%}.spotrow input[type=number]{flex:1}.spotrow b{flex:1 1 100%}.spotrow .btn{flex:1}}#jobsFind{margin-bottom:6px}#jobsPanel .bk .go{display:block}#jobsPanel .bk.on{border-color:var(--gold)}
 .member #accBtn,.noincome :is(#incomeBtn,#gotPaid){display:none!important}
 </style>
@@ -550,6 +551,8 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
           <div class="f"><label for="jYt">ลิงก์ YouTube ที่สตรีม</label><div class="in"><input id="jYt" inputmode="url" placeholder="https://www.youtube.com/watch?v="></div></div>
         </div>
         <div id="jResult" hidden>
+          <div class="f" id="questPics" hidden><div class="lab">รูปผ่านเควส</div><div id="picList"></div>
+            <input type="file" id="picFile" accept="image/*" multiple hidden><button class="btn" id="picAdd" style="width:100%"></button><p class="hint" id="picHint" role="status"></p></div>
           <div id="lvChar"><div class="lab lvh">เลเวลคน</div><div class="two">
             <div class="f"><label for="jLvBefore">เลเวลก่อนทำ</label><div class="in"><input type="number" id="jLvBefore" inputmode="numeric"></div></div>
             <div class="f"><label for="jExpBefore">EXP ก่อนทำ</label><div class="in u"><input type="number" id="jExpBefore" step="0.01" inputmode="decimal"><span>%</span></div></div>
@@ -565,7 +568,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
           <div class="f"><label for="jNo">งานที่</label><div class="in"><input type="number" id="jNo" min="1" inputmode="numeric"></div></div>
         </div>
         <div class="f"><div class="labrow"><div class="lab">ประเภทงาน</div><button class="link" id="typesEdit">แก้ไข</button></div><div class="opts" id="jTypes"></div></div>
-        <div class="f"><div class="lab">เก็บเลเวล</div><div class="opts" id="jKinds"><button data-k="both">คน (ได้รถด้วย)</button><button data-k="car">รถ</button><button data-k="">ไม่ระบุ</button></div></div>
+        <div class="f"><div class="lab">ส่งงานเป็น</div><div class="opts" id="jKinds"><button data-k="both">เลเวลคน (ได้รถด้วย)</button><button data-k="car">เลเวลรถ</button><button data-k="quest">รูปผ่านเควส</button><button data-k="">ไม่ระบุ</button></div></div>
         <div class="f"><div class="labrow"><div class="lab">เก็บเวลที่ตัวละคร (เลือกได้หลายตัว)</div><button class="link" id="spotsEdit">แก้ไข</button></div><input type="hidden" id="jSpot"><div class="opts" id="jSpots"></div></div>
         <div class="f"><div class="lab" id="dayLab">วันที่รับงาน</div><div class="days" id="days" role="group" aria-labelledby="dayLab"></div></div>
         <div class="two">
@@ -684,6 +687,13 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
   <p class="hint warn" id="spotMsg" role="status"></p>
   <button class="btn main" style="width:100%" id="spotsDone">เสร็จแล้ว</button>
 </dialog>
+<dialog id="cropPanel" aria-labelledby="cropTitle">
+  <h2 id="cropTitle">ตัดรูป</h2>
+  <p>ลากคลุมส่วนที่จะส่งให้ลูกค้า</p>
+  <div id="cropBox"><img id="cropImg" alt="" draggable="false"><i id="cropSel"></i></div>
+  <div class="cropbtns"><button class="btn" id="cropAuto">หน้าต่างเควส</button><button class="btn" id="cropFull">ทั้งภาพ</button></div>
+  <div class="cropbtns"><button class="btn" id="cropNo">ยกเลิก</button><button class="btn main" id="cropOk">ใช้ส่วนนี้</button></div>
+</dialog>
 <dialog id="jobsPanel" aria-labelledby="jobsTitle">
   <h2 id="jobsTitle">Job ทั้งหมด</h2>
   <p>แตะเพื่อเปิดดูหรือแก้ต่อ คิวที่จองไว้จะย้ายมากำลังทำเองเมื่อถึงเวลา</p>
@@ -728,7 +738,8 @@ const CASH_TO_BAHT = 50 / 5000;
 const FIREBASE = { apiKey: 'AIzaSyD0dkebIJazCx9bLjuxg_6sR6rQ3ehOsTo', authDomain: 'cash-calculator-1aecb.firebaseapp.com', projectId: 'cash-calculator-1aecb', appId: '1:574234333629:web:9b8eb3af1e7be68a8902d4' };
 const JOB_TYPES = ['วิ่งเควส RCX', 'ฟาร์มเลเวลรถ', 'ฟาร์มเลเวลคน', 'เหวี่ยง / ปั่นเควส'];
 // ตัวละครที่ไปเก็บเวล (ชุดเริ่มต้น แก้ได้ในหน้าเว็บ): ชื่อ, เลเวลเริ่ม, เลเวลสุดท้าย
-const SPOTS = [['ซองอิ', 20, 30], ['มโยซอน', 30, 35], ['แจวูใจร้าน', 35, 40], ['Siter Miran', 40, 45]];
+const SPOTS = [['ซองอิ', 20, 30], ['มโยซอน', 30, 35], ['แจวูใจร้าย', 35, 40], ['Sister Miran', 40, 45]];
+const gameName = t => t.replace(/^แจวูใจร้าน(?= \(LV\.35-40\)$|$)/, 'แจวูใจร้าย').replace(/^Siter Miran(?= \(LV\.40-45\)$|$)/, 'Sister Miran');   // ชื่อเริ่มต้นชุดแรกสะกดไม่ตรงกับในเกม
 const PREP = [['char', 'X2 คน'], ['car', 'X2 รถ'], ['up', '+10%'], ['cow', 'ใบแกงวัว']];   // ของที่ลูกค้าต้องเตรียม: [รูป, ชื่อ]
 // ข้อความปิดท้ายตอนส่งงาน
 const PASSWORD_URL = 'https://rcxth.com/account/security';
@@ -772,14 +783,14 @@ let catalog = [], cart = {}, qrImg = null;
 const logo = new Image();
 let jobs = [], cur = {}, held = {};              // Job ทุกงาน, Job ที่เปิดอยู่ของแต่ละเมนู, สินค้าใน Job ตามราคาตอนนั้น
 let books = [], sales = [], curBk = null;       // คิวที่จองไว้ และคิวที่เปิดอยู่ในฟอร์ม
-// เลเวลที่เก็บ: both คือจ้างเก็บคนแล้วได้รถด้วย, car คือรถอย่างเดียว, '' คือไม่ระบุ (เดาจากชื่องานเมื่อเลือก)
-const guessKind = n => /คน/.test(n) ? 'both' : /รถ/.test(n) ? 'car' : '';
+// เลเวลที่เก็บ: both คือจ้างเก็บคนแล้วได้รถด้วย, car คือรถอย่างเดียว, quest คือทำเควสให้ผ่าน ส่งเป็นรูปหน้าต่างเควสแทนเลเวล, '' คือไม่ระบุ (เดาจากชื่องานเมื่อเลือก)
+const guessKind = n => /(ปลด|ผ่าน|ทำ|ปิด)เควส/.test(n) ? 'quest' : /คน/.test(n) ? 'both' : /รถ/.test(n) ? 'car' : '';
 let jKind = '';
 const CAP = { char: 35, car: 150 };          // เลเวลตัน
 // Job เก็บชื่อกับช่วงเลเวลไว้เอง (คั่นด้วย |) ลบหรือแก้รายชื่อทีหลังจึงไม่เปลี่ยนงานเก่า
-const spots = () => { const v = store.json('jobSpots'); return Array.isArray(v) ? v : SPOTS; };
+const spots = () => { const v = store.json('jobSpots'); return Array.isArray(v) ? v.map(([n, ...x]) => [gameName(String(n)), ...x]) : SPOTS; };
 const spotLabel = ([n, a, z]) => n + (a && z ? ' (LV.' + a + '-' + z + ')' : a || z ? ' (LV.' + (a || z) + ')' : '');
-const picked = () => val('jSpot').split('|').filter(Boolean), spotText = () => picked().join(', ');
+const picked = () => jKind === 'quest' ? [] : val('jSpot').split('|').filter(Boolean).map(gameName), spotText = () => picked().join(', ');
 const charCap = () => { const hi = t => +(t.match(/(\d+)\)$/) || [])[1] || 0; return picked().some(t => hi(t) > CAP.char) ? Math.max(...picked().map(hi), ...spots().map(x => +x[2] || 0)) : CAP.char; };   // เลือกตัวละครที่เกินเลเวล 35 ใส่เลเวลได้ถึงตัวที่สูงสุด
 const newCar = () => ({ name: '', a: '', ea: '', b: '', eb: '' });
 let cars = [newCar()];                      // รถที่เก็บในงานนี้ ตันแล้วเปลี่ยนคันได้
@@ -884,6 +895,7 @@ function level(label, a, ea, b, eb, cap) {
   return { label, a, ea, b, eb, up, max, err, gain: a && b && up > 0 ? '+' + up + ' เลเวล' : '' };
 }
 function levels() {                  // ผลเลเวลที่ต้องส่ง: เก็บคนมีคนกับรถ เก็บรถมีเฉพาะรถ รถมีได้หลายคัน
+  if (jKind === 'quest') return { person: null, list: [], many: false, sum: 0, err: picNeed() };
   const j = ['jLvBefore', 'jExpBefore', 'jLvAfter', 'jExpAfter'].map(val), many = cars.length > 1;
   const person = jKind === 'car' ? null : level(jKind ? 'เลเวลคน' : '', ...j, jKind && charCap());
   const list = jKind ? cars.map((c, i) => ({ named: !!c.name.trim(), ...level(many ? c.name.trim() || 'คันที่ ' + (i + 1) : 'เลเวลรถ' + (c.name.trim() ? ' ' + c.name.trim() : ''), c.a, c.ea, c.b, c.eb, CAP.car) })) : [];
@@ -958,8 +970,8 @@ const VIEWS = {
     { name: 'ส่งงาน', make() {
       const lv = levels(), no = val('jNo');
       return { need: lv.err,
-        card: { title: 'ส่งงานเรียบร้อย', compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ...spotRows(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()], ['เปลี่ยน Password ที่', PASSWORD_URL.replace('https://', '')]], note: THANKS + ' รบกวนเปลี่ยน Password เพื่อความปลอดภัย' },
-        text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + spotLine() + levelsText(lv) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + '\n' + THANKS + ' 🙏\n\n🔒 ' + PASSWORD_TIP + '\n' + PASSWORD_URL + '\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
+        card: { title: 'ส่งงานเรียบร้อย', pics: jKind === 'quest' ? jobPics() : [], compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ...spotRows(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()], ['เปลี่ยน Password ที่', PASSWORD_URL.replace('https://', '')]], note: THANKS + ' รบกวนเปลี่ยน Password เพื่อความปลอดภัย' },
+        text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + spotLine() + (jKind === 'quest' ? '✅ ผ่านเควสเรียบร้อยแล้ว ดูรูปที่แนบได้เลยครับ\n' : levelsText(lv)) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + '\n' + THANKS + ' 🙏\n\n🔒 ' + PASSWORD_TIP + '\n' + PASSWORD_URL + '\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
     } }
   ],
   msell: [
@@ -1183,6 +1195,14 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     x.fillStyle = '#d3200f'; x.beginPath(); x.arc(tx + 13, y + 344, 13, 0, 7); x.fill();
     t('กำลังทำให้ในไอดีของคุณ', tx + 40, y + 358, F(500, 40), '#4a2c00');
     y += h + 20;
+  }
+  if (c.pics && c.pics.length) {                  // งานทำเควส: รูปผ่านเควส กว้างเต็มใบ
+    t('ผ่านเควสเรียบร้อย', PAD, y + 44, F(600, 50, 1), C.text); if (c.pics.length > 1) t(c.pics.length + ' รูป', W - PAD, y + 44, F(600, 50, 1), C.yel, 'right'); y += 70;
+    for (const { img: i, c: [cx, cy, cw, ch] } of c.pics) {
+      const sw = i.naturalWidth * cw, sh = i.naturalHeight * ch, k = Math.min((W - PAD * 2) / sw, 1500 / sh), w = sw * k, h = Math.round(sh * k), l = (W - w) / 2;
+      x.save(); x.beginPath(); x.roundRect(l, y, w, h, 14); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(i, i.naturalWidth * cx, i.naturalHeight * cy, sw, sh, l, y, w, h); x.restore(); y += h + 20;
+    }
+    y += 10;
   }
   for (const k of c.compare || []) {
     const w = (W - PAD * 2 - 80) / 2;
@@ -1448,7 +1468,8 @@ function renderJob() {
   const wk = week(), st = val('jStart');
   $('jTypes').innerHTML = cleanTypes().map(t => `<button data-t="${esc(t)}" aria-pressed="${t === jType}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
   $('jKinds').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === jKind));
-  $('lvChar').hidden = jKind === 'car'; $('lvCar').hidden = !jKind; $('lvChar').firstElementChild.hidden = !jKind;
+  const quest = jKind === 'quest'; $('questPics').hidden = !quest; if (quest) drawPics();
+  $('lvChar').hidden = quest || jKind === 'car'; $('lvCar').hidden = quest || !jKind; $('lvChar').firstElementChild.hidden = !jKind;
   const list = spots().filter(x => x[0]).map(spotLabel), sel = picked();
   $('jSpots').innerHTML = [...new Set([...list, ...sel])].map(t => `<button data-s="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
   const full = jKind === 'both' && num('jLvBefore') >= charCap(); $('lvHint').hidden = !full; $('lvHint').textContent = full ? 'เลเวลคนตันที่ ' + charCap() + ' แล้ว ถ้าเก็บต่อเฉพาะรถ ให้เลือกเก็บเลเวล "รถ"' : '';
@@ -1644,7 +1665,7 @@ const ENTRY = { cash: 0, m: 0, shop: 0, job: 2, msell: 1, mbuy: 1 };       // �
 const AT = {
   cash: { rates: '0' }, shop: { rates: '0' },
   m: { mCustomer: '0', mAmount: '0', mSum: '0', rates: '0', mChar: '23', mNote: '2' },
-  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '2', jSpots: '2', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
+  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '26', jSpots: '2', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
   msell: { mPromo: '0', rates: '01', sCustomer: '1', sAmount: '1', msellSum: '1', sChar: '34', sNote: '3' },
   mbuy: { bRate: '01', bSeller: '1', bAmount: '1', bGame: '2', bPayTo: '3' }
 };
@@ -1658,6 +1679,9 @@ function layout() {
   if (view === 'job') {
     const list = at === 1 || at === 2, b = books.find(x => x.id === curBk), same = b && sameBook(b, formNow()), btn = at === 2 || ((at === 3 || at === 4 || details) && !same);
     if (!on('2')) $('jWarn').hidden = true;
+    if (jKind === 'quest') $('jSpots').closest('.f').hidden = true;
+    const kind = $('jKinds').closest('.f'), up = at === VIEWS.job.length - 1, by = up ? $('jResult') : $('jTypes').closest('.f');      // ขั้นส่งงาน: เลือกแบบก่อน แล้วค่อยกรอก
+    if ((up ? kind.nextElementSibling : kind.previousElementSibling) !== by) up ? by.before(kind) : by.after(kind);
     $('bkSave').hidden = !btn; if (!btn) $('bkEdit').hidden = $('bkWarn').hidden = true; if (at !== 2) $('bkNow').hidden = true;
     $('bkList').hidden = $('bkCount').parentNode.hidden = !list; $('bkCopy').hidden = at === 1; document.querySelector('.queue').hidden = !list && !btn;
   }
@@ -1734,6 +1758,23 @@ $('carMany').onclick = () => showBulk($('carBulk').hidden);
 $('carPut').onclick = putCars;
 $('carText').oninput = () => { $('carBad').textContent = ''; };
 $('jKinds').onclick = e => { if ('k' in e.target.dataset) { jKind = e.target.dataset.k; save(); render(); } };
+$('picAdd').onclick = () => $('picFile').click();
+$('picFile').onchange = e => { const f = [...e.target.files]; e.target.value = ''; addPics(f); };
+$('picList').onclick = e => { const d = e.target.dataset; if (d.pic) dropPic(d.pic); else if (d.crop) openCrop(d.crop); };
+$('cropBox').onpointerdown = e => {    // ลากคลุมส่วนที่จะส่ง
+  e.preventDefault(); const b = $('cropBox'), r = b.getBoundingClientRect(), at = v => [Math.min(1, Math.max(0, (v.clientX - r.left) / r.width)), Math.min(1, Math.max(0, (v.clientY - r.top) / r.height))], [x0, y0] = at(e), was = crop.c;
+  b.setPointerCapture(e.pointerId);
+  b.onpointermove = v => { const [x, y] = at(v); crop.c = [Math.min(x, x0), Math.min(y, y0), Math.abs(x - x0), Math.abs(y - y0)]; drawCrop(); };
+  b.onpointerup = b.onpointercancel = () => { b.onpointermove = b.onpointerup = b.onpointercancel = null; if (crop.c[2] < .05 || crop.c[3] < .05) { crop.c = was; drawCrop(); } };      // แตะเฉยๆ ไม่เปลี่ยน
+};
+$('cropAuto').onclick = () => { crop.c = crop.auto; drawCrop(); };
+$('cropFull').onclick = () => { crop.c = FULL; drawCrop(); };
+$('cropNo').onclick = () => $('cropPanel').close();
+$('cropOk').onclick = () => { const j = jobs.find(x => x.id === crop.job); if (j) put({ ...j, pics: (j.pics || []).map(p => p.id === crop.id ? { ...p, c: crop.c } : p) }); $('cropPanel').close(); render(); };
+addEventListener('paste', e => {
+  const f = [...(e.clipboardData?.files || [])].filter(x => x.type.startsWith('image/')); if (!f.length || view !== 'job' || jKind !== 'quest' || step.job !== VIEWS.job.length - 1 || document.querySelector('dialog[open]')) return;
+  e.preventDefault(); addPics(f);
+});
 $('jSpots').onclick = e => {
   if ('add' in e.target.dataset) return openSpots(true); const t = e.target.dataset.s; if (!t) return;
   const sel = picked(); $('jSpot').value = (sel.includes(t) ? sel.filter(x => x !== t) : [...sel, t]).join('|'); save(); render();
@@ -1787,6 +1828,95 @@ $('addForm').onsubmit = e => {
 ['accBank','accNumber','accName','accPromptpay'].forEach(i => $(i).oninput = () => { store.set('accountData', account()); refreshAccount(); render(); });
 $('accQRFile').onchange = e => { pickQR(e.target.files[0]); e.target.value = ''; };
 $('accountPanel').onclick = e => { if (e.target === $('accountPanel')) $('accountPanel').close(); };
+
+// ====== รูปผ่านเควส ======
+// Job เก็บแค่เลขรูปกับส่วนที่ตัด j.pics = [{ id, c: [ซ้าย, บน, กว้าง, สูง] เป็นสัดส่วน 0-1 }] ตัวรูปอยู่ใน IndexedDB เพราะ localStorage จุได้แค่ราว 5 MB และซิงค์แยกที่ users/{shop}/pics
+const PIC_MAX = 4;
+let pics = {}, picsOn = true, picWatch = [];      // pics[id] = { img, sent } หรือ { state: 'wait' | 'none' }
+const picDb = (() => { let p; return () => p ||= new Promise((ok, no) => { const q = indexedDB.open('pics', 1); q.onupgradeneeded = () => q.result.createObjectStore('pics'); q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); })();
+const picStore = async (mode, f) => { const tx = (await picDb()).transaction('pics', mode), q = f(tx.objectStore('pics')); return new Promise((ok, no) => { tx.oncomplete = () => ok(q.result); tx.onerror = tx.onabort = () => no(tx.error); }); };
+const FULL = [0, 0, 1, 1], picList = () => job()?.pics || [], picIds = () => picList().map(x => x.id);
+const picRef = id => fb.doc(fb.db, 'users/' + shop + '/pics/' + id);
+const jobPics = () => picList().map(x => ({ img: pics[x.id]?.img, c: x.c || FULL })).filter(x => x.img);
+const picNeed = () => { const ids = picIds(); return !ids.length ? 'แนบรูปผ่านเควสก่อน' : ids.some(id => !pics[id] || pics[id].state === 'wait') ? 'กำลังโหลดรูป' : ids.some(id => !pics[id].img) ? 'รูปนี้ยังไม่อยู่ในเครื่องนี้ แนบใหม่หรือเปิดจากเครื่องที่แนบไว้' : ''; };
+async function loadPic(id) {           // หาในเครื่องก่อน ไม่มีค่อยรอจากออนไลน์
+  if (pics[id]) return; pics[id] = { state: 'wait' };
+  const show = async (data, sent) => { try { pics[id] = { img: await loadImg(data), sent }; } catch (e) { pics[id] = { state: 'none' }; } render(); };
+  const x = await picStore('readonly', s => s.get(id)).catch(() => null); if (x) return show(x.data, x.sent);
+  if (!user || !shop || !picsOn) { pics[id] = { state: 'none' }; return render(); }
+  const off = fb.onSnapshot(picRef(id), d => {
+    if (!d.exists()) { if (!d.metadata.fromCache) { pics[id] = { state: 'none' }; render(); } return; }      // เครื่องที่แนบยังส่งไม่เสร็จ ฟังต่อ
+    off(); const v = { data: d.data().v, sent: shop }; picStore('readwrite', s => s.put(v, id)).catch(console.error); show(v.data, v.sent);
+  }, e => { if (/permission-denied/.test(e.code)) picsOn = false; pics[id] = { state: 'none' }; render(); });
+  picWatch.push(off);
+}
+function resetPics() {                 // เริ่มซิงค์ใหม่: รูปที่ยังหาไม่เจอให้หาอีกครั้ง
+  picWatch.forEach(f => f()); picWatch = []; picsOn = true; for (const id in pics) if (!pics[id].img) delete pics[id];
+}
+const picSending = new Set();
+async function sendPics() {            // ส่งรูปที่ยังไม่ได้ขึ้นออนไลน์ เฉพาะรูปที่มี Job ใช้อยู่
+  if (!user || !shop || !picsOn) return; const to = shop;
+  for (const id of new Set(jobs.flatMap(j => (j.pics || []).map(x => x.id)))) {
+    if (picSending.has(id)) continue; picSending.add(id);
+    try {
+      const x = await picStore('readonly', s => s.get(id)).catch(() => null);
+      if (x && x.sent !== to && user && shop === to) { await fb.setDoc(picRef(id), { v: x.data }); await picStore('readwrite', s => s.put({ ...x, sent: to }, id)); if (pics[id]) pics[id].sent = to; render(); }
+    } catch (e) { console.warn('pics', e); if (/permission-denied/.test(e.code)) { picsOn = false; render(); return; } } finally { picSending.delete(id); }
+  }
+}
+const toCanvas = (i, k) => { const c = document.createElement('canvas'), x = c.getContext('2d', { willReadFrequently: true }); c.width = Math.max(1, Math.round(i.naturalWidth * k)); c.height = Math.max(1, Math.round(i.naturalHeight * k)); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height); return c; };
+function shrinkPic(i) {                // เก็บเต็มจอให้ตัวหนังสือชัด ลดคุณภาพก่อนค่อยลดขนาด ไม่ให้เกิน 1 MB ที่ซิงค์ได้
+  for (let max = 1920; ; max *= .85) {
+    const c = toCanvas(i, Math.min(1, max / Math.max(i.naturalWidth, i.naturalHeight)));
+    for (const q of [.92, .86, .8]) { const data = c.toDataURL('image/jpeg', q); if (data.length < 9.5e5) return data; }
+  }
+}
+function findQuest(i) {                // หาหน้าต่างเควสจากแถบหัวตารางสีเหลือง (กว้าง 549 จุดในเกม) ไม่เจอคืน null
+  const c = toCanvas(i, 1), W = c.width, H = c.height, d = c.getContext('2d').getImageData(0, 0, W, H).data, rows = [];
+  for (let y = 0; y < H; y++) {
+    let from = -1, last = -99, best = [0, 0];
+    for (let x = 0; x < W; x++) { const p = (y * W + x) * 4; if (d[p] > 190 && d[p + 1] > 120 && d[p + 1] < 225 && d[p + 2] < 110) { if (x - last > 8) from = x; last = x; if (x - from > best[1] - best[0]) best = [from, x]; } }
+    if (best[1] - best[0] > 380) rows.push([y, ...best]);
+  }
+  const wide = rows.sort((a, b) => (b[2] - b[1]) - (a[2] - a[1]))[0]; if (!wide) return null;
+  const [y0, l, r] = wide, u = (r - l) / 549, near = rows.filter(q => Math.abs(q[0] - y0) < 20 * u && Math.abs(q[1] - l) < 12 * u && Math.abs(q[2] - r) < 12 * u).map(q => q[0]); if (near.length < 4) return null;
+  const mid = (Math.min(...near) + Math.max(...near)) / 2, x1 = Math.max(0, l - 30 * u), y1 = Math.max(0, mid - 47 * u), x2 = Math.min(W, l + 894 * u), y2 = Math.min(H, mid + 413 * u);
+  return [x1 / W, y1 / H, (x2 - x1) / W, (y2 - y1) / H];
+}
+async function openPic(file) { const url = URL.createObjectURL(file); try { return await loadImg(url); } finally { URL.revokeObjectURL(url); } }
+async function addPics(files) {
+  if (!files.length) return;
+  if (!job()) { const n = { id: newId(), kind: 'job', at: Date.now(), done: false, ...snap('job') }; put(n); setCur('job', n.id); }
+  const to = cur.job; let n = 0, bad = 0, over = 0, lost = 0, whole = 0;      // จำ Job ไว้ เผื่อสลับงานระหว่างย่อรูป
+  for (const f of files) {
+    if ((jobs.find(j => j.id === to)?.pics || []).length >= PIC_MAX) { over++; continue; }
+    let data, c; try { const i = await openPic(f); data = shrinkPic(i); c = findQuest(i) || FULL; } catch (e) { bad++; continue; }
+    const id = String(newId()); pics[id] = { img: await loadImg(data) };
+    try { await picStore('readwrite', s => s.put({ data }, id)); } catch (e) { console.error(e); lost++; }
+    const j = jobs.find(x => x.id === to); if (!j) return; put({ ...j, pics: [...(j.pics || []), { id, c }] }); n++; if (c === FULL) whole++;
+  }
+  render(); sendPics();
+  toast(lost ? 'ใช้รูปได้ แต่เบราว์เซอร์นี้บันทึกรูปไว้ไม่ได้' : bad ? 'เปิดบางรูปไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG' : over ? 'แนบได้ไม่เกิน ' + PIC_MAX + ' รูปต่องาน' : whole ? 'แนบแล้ว กดตัดรูปเพื่อเลือกเฉพาะหน้าต่างเควสได้' : 'แนบแล้ว ตัดให้เหลือหน้าต่างเควสแล้ว');
+}
+function dropPic(id) {
+  const j = job(); if (!j || !confirm('ลบรูปนี้ออกจากงาน?')) return;
+  put({ ...j, pics: j.pics.filter(x => x.id !== id) }); picStore('readwrite', s => s.delete(id)).catch(console.error); delete pics[id];
+  if (user && shop && picsOn) fb.deleteDoc(picRef(id)).catch(console.warn); render();
+}
+let crop = null;                      // กำลังตัดรูป { id, job, c, auto }
+function openCrop(id) {
+  const x = picList().find(p => p.id === id); if (!x || !pics[id]?.img) return;
+  crop = { id, job: cur.job, c: x.c || FULL, auto: findQuest(pics[id].img) }; $('cropImg').src = pics[id].img.src; $('cropAuto').hidden = !crop.auto; drawCrop(); $('cropPanel').showModal(); document.activeElement.blur();
+}
+function drawCrop() { const [x, y, w, h] = crop.c.map(v => v * 100 + '%'); Object.assign($('cropSel').style, { left: x, top: y, width: w, height: h }); }
+function drawPics() {
+  const ids = picIds(); if (step.job === VIEWS.job.length - 1) ids.forEach(loadPic);
+  const html = ids.map((id, i) => `<div class="pic">${pics[id]?.img ? `<span>รูปที่ ${i + 1}</span><button class="btn" data-crop="${id}">ตัดรูป</button>` : `<p class="hint">${pics[id]?.state === 'none' ? 'รูปยังไม่อยู่ในเครื่องนี้' : 'กำลังโหลดรูป'}</p>`}<button class="sq x" data-pic="${id}" aria-label="ลบรูปที่ ${i + 1}">✕</button></div>`).join('');
+  if (drawPics.html !== html) $('picList').innerHTML = drawPics.html = html;
+  $('picAdd').textContent = ids.length ? '+ เพิ่มรูปอีก' : 'เลือกรูปผ่านเควส'; $('picAdd').hidden = ids.length >= PIC_MAX;
+  const have = ids.some(id => pics[id]?.img), sent = ids.every(id => !pics[id]?.img || pics[id].sent === shop);
+  $('picHint').textContent = !have ? 'เลือกจากเครื่อง หรือแคปหน้าจอแล้วกด Ctrl+V ในหน้านี้ได้เลย ใส่ได้ ' + PIC_MAX + ' รูป' : !user || !picsOn ? 'รูปเก็บไว้กับงานนี้ในเครื่องนี้' : sent ? 'รูปเก็บไว้กับงานนี้แล้ว เปิดดูจากเครื่องอื่นได้' : 'กำลังส่งรูปขึ้นออนไลน์';
+}
 
 // ====== รายได้: หนึ่งรายการต่อหนึ่งครั้งที่รับหรือจ่ายเงินจริง ======
 const KINDS = { job: 'วิ่งเควส', cash: 'กด Cash', m: 'แปลง M', msell: 'ขาย M', shop: 'สินค้า', mbuy: 'รับซื้อ M' };
@@ -2005,7 +2135,7 @@ function showSettings() {             // นำค่าที่เพิ่ง
 function reloadLocal() { const was = jobState(); if (store.get('jobs') != null) loadJobs(); if (store.get('jobBookings') != null) loadBooks(); if (store.get('sales') != null) loadSales(); showSettings(); refreshJob(was); render(); if ($('incomePanel').open) renderIncome(); }
 addEventListener('storage', e => { if (!e.key || ['jobBookings', 'sales', 'jobs', 'jobSpots'].includes(e.key) || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (timer) reconcile(); } else reloadLocal(); });
-addEventListener('online', () => syncState()); addEventListener('offline', () => syncState());
+addEventListener('online', () => { syncState(); sendPics(); }); addEventListener('offline', () => syncState());
 
 function syncFail(e) {
   console.error(e); const c = e?.code || '';
@@ -2087,7 +2217,7 @@ function setMember(m) {
 async function leaveShop(u) {          // เจ้าของถอนสิทธิ์: ลบข้อมูลร้านออกจากเครื่องของผู้ช่วยด้วย
   if (stopListen) stopListen(); if (stopRole) stopRole(); stopListen = stopRole = null; clearTimeout(timer); timer = 0; user = null;
   lock('กำลังออกจากระบบ', false); await fb.signOut(fb.auth).catch(console.error);
-  localStorage.clear(); sessionStorage.setItem('denied', 'บัญชี ' + (u.email || 'นี้') + ' ถูกถอนสิทธิ์แล้ว'); location.reload();
+  await picStore('readwrite', s => s.clear()).catch(console.error); localStorage.clear(); sessionStorage.setItem('denied', 'บัญชี ' + (u.email || 'นี้') + ' ถูกถอนสิทธิ์แล้ว'); location.reload();
 }
 async function startSync() {
   if (!FIREBASE) return unlock();
@@ -2115,9 +2245,9 @@ async function startSync() {
   });
 }
 function listen() {
-    if (stopListen) stopListen(); remote = null; jobsOn = true; clearTimeout(timer); timer = 0;
+    if (stopListen) stopListen(); remote = null; jobsOn = true; resetPics(); clearTimeout(timer); timer = 0;
     const got = noIncome() ? { sales: {} } : {}, cols = noIncome() ? ['set', 'books', 'jobs'] : ['set', 'books', 'sales', 'jobs'];
-    const ready = () => { if (got.set && got.books && got.sales && got.jobs) { remote = { ...got.set, ...got.books, ...got.sales, ...got.jobs }; unlock(); if (!timer) reconcile(); } };
+    const ready = () => { if (got.set && got.books && got.sales && got.jobs) { remote = { ...got.set, ...got.books, ...got.sales, ...got.jobs }; unlock(); if (!timer) reconcile(); render(); sendPics(); } };
     const un = cols.map(c => fb.onSnapshot(fb.collection(fb.db, 'users/' + shop + '/' + c), { includeMetadataChanges: true }, s => {
       if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;      // เชื่อเฉพาะข้อมูลที่เซิร์ฟเวอร์ยืนยันแล้ว
       got[c] = Object.fromEntries(s.docs.map(d => [c + '/' + d.id, d.data().v]));
