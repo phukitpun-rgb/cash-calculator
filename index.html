@@ -2038,7 +2038,7 @@ const stepName = j => VIEWS[j.kind].length > 1 ? VIEWS[j.kind][Math.min(j.step |
 // สถานะ: done = จบแล้ว, wait = จองคิวไว้แล้วยังไม่ถึงเวลา, doing = กำลังทำ (ถึงเวลาหรือกดขั้นเริ่มงานแล้ว และงานที่ไม่ได้จองคิว)
 const STATE = { doing: 'กำลังทำ', wait: 'รอคิว', done: 'จบแล้ว' }, START = 5;      // START = ขั้น "เริ่มงาน" ของวิ่งเควส
 // สถานะเปลี่ยนเมื่อกดปุ่มเท่านั้น (j.st) เวลาแค่เตือน งานที่มีก่อน SINCE ยังไม่มี j.st จึงใช้กติกาเดิมที่ดูจากเวลา
-const SINCE = Date.parse('2026-12-24T19:00:00Z');
+const SINCE = Date.parse('2026-12-24T18:57:00Z');
 const bookState = b => { const [a, z] = span(b); return a > SINCE ? 'wait' : z <= Date.now() ? 'done' : a > Date.now() ? 'wait' : 'doing'; };
 const bookOf = j => j.kind === 'job' && books.find(x => x.id === j.f.bk);
 function stateOf(j) { const b = bookOf(j); return j.done ? 'done' : !b ? 'doing' : j.st || ((j.step || 0) < START && span(b)[0] > Math.min(SINCE, Date.now()) ? 'wait' : 'doing'); }
