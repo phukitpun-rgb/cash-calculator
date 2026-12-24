@@ -451,7 +451,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 .st{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:7px;background:var(--gold)}.st.wait{background:var(--blue)}.st.done{background:#3ddc84}#brief{margin-bottom:22px;padding-bottom:12px;border-bottom:1px solid var(--line)}#brief .sum{margin:0;padding:0;border:0;box-shadow:none;background:none}#briefEdit{min-height:44px}.form [hidden]{display:none!important}
 /* รูปตัวอย่างกว้างเท่ากันทุกบิล ยาวตามเนื้อหา ปุ่มอยู่เหนือรูปจึงไม่เลื่อนไปมา */
 @media (min-width:961px){.out-in{display:flex;flex-direction:column;max-height:calc(100vh - 110px);overflow-y:auto;scrollbar-width:thin;margin:0 -14px;padding:4px 14px 18px}.out-in>*{flex:none}.stage{order:9;height:auto;min-height:0;margin-top:18px}#shot{width:100%;max-height:none}#msg{max-height:none}}
-.qprice{display:grid;grid-template-columns:1fr 110px;gap:8px;margin-bottom:8px}.qprice .plain,#questForm .f .plain{width:100%}#questForm{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}#questRows .bk{display:flex;align-items:center;gap:8px}#questRows .bk span{flex:1;min-width:0}#questRows .bk small{display:block}#questSum div span{flex:none;margin-right:12px}#questSum b{text-align:right}#questRows .bk .btn{width:auto;margin:0;flex:none}#questRows .del{color:#ff9a8f}#rateTabs{margin:0 0 14px}
+#jQuests .lab{flex-basis:100%;margin:4px 0 0}#jQuests .lab:empty{height:0;margin:0}#jQuests button{max-width:100%;white-space:normal;text-align:left}#questForm .f .plain{width:100%}#questForm{border-top:1px solid var(--line);margin-top:16px;padding-top:16px}#questRows .bk{display:flex;align-items:center;gap:8px}#questRows .bk span{flex:1;min-width:0}#questRows .bk small{display:block}#questSum div span{flex:none;margin-right:12px}#questSum b{text-align:right}#questRows .bk .btn{width:auto;margin:0;flex:none}#questRows .del{color:#ff9a8f}#rateTabs{margin:0 0 14px}
 #picList .pic{display:flex;align-items:center;gap:8px;min-height:56px}#picList .pic>:first-child{flex:1;margin:0}#picList .btn{flex:none;min-height:46px}#picHint{margin-top:10px}#cropPanel{width:min(1100px,calc(100vw - 24px))}#cropBox{position:relative;overflow:hidden;touch-action:none;cursor:crosshair;user-select:none;border-radius:8px}#cropImg{display:block;width:100%}#cropSel{position:absolute;border:2px solid var(--yellow,#ffd21f);box-shadow:0 0 0 9999px rgba(0,0,0,.6);pointer-events:none}.cropbtns{display:flex;gap:10px;margin-top:12px}.cropbtns .btn{flex:1}
 .spotrow{display:flex!important;align-items:center;gap:8px;min-height:56px}.spotrow b{flex:1;min-width:0;font-weight:500;overflow-wrap:anywhere}.spotrow .btn{flex:none;min-height:46px}.spotrow .del{color:var(--red);border-color:var(--red)}#spotForm{border-top:1px solid var(--line);margin-top:14px;padding-top:16px}#spotForm .btn{width:100%;margin:8px 0 0}#spotMsg{min-height:24px;margin:8px 0 14px}.spotrow input[type=number]{width:66px;flex:none;padding:0 8px;text-align:center}.spotrow input:first-child{flex:1;min-width:0}.spotrow span{color:var(--muted);flex:none}@media (max-width:480px){.spotrow{flex-wrap:wrap;margin-bottom:14px}.spotrow input:first-child{flex:1 1 100%}.spotrow input[type=number]{flex:1}.spotrow b{flex:1 1 100%}.spotrow .btn{flex:1}}#jobsFind{margin-bottom:6px}#jobsPanel .bk .go{display:block}#jobsPanel .bk.on{border-color:var(--gold)}
 .member #accBtn,.noincome :is(#incomeBtn,#gotPaid){display:none!important}
@@ -700,9 +700,8 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
     <div class="f"><label for="qName">ชื่อเควส</label><input class="plain" id="qName" maxlength="60" autocomplete="off" placeholder="เช่น ปลด 310"></div>
     <div class="f"><label for="qNeed">เงื่อนไข บรรทัดละข้อ (ไม่ใส่ก็ได้)</label><textarea class="plain" id="qNeed" rows="3"></textarea></div>
     <div class="f"><label for="qHours">ใช้เวลากี่ชั่วโมง</label><input class="plain" type="number" id="qHours" min="0.5" step="0.5" inputmode="decimal"></div>
-    <div class="lab">ราคา ใส่ได้ 2 แบบ</div>
-    <div class="qprice"><input class="plain" id="qLab0" maxlength="30" placeholder="ชื่อแบบ" aria-label="ชื่อราคาแบบที่ 1"><input class="plain" type="number" id="qPrice0" min="0" inputmode="decimal" placeholder="บาท" aria-label="ราคาแบบที่ 1"></div>
-    <div class="qprice"><input class="plain" id="qLab1" maxlength="30" placeholder="ชื่อแบบ" aria-label="ชื่อราคาแบบที่ 2"><input class="plain" type="number" id="qPrice1" min="0" inputmode="decimal" placeholder="บาท" aria-label="ราคาแบบที่ 2"></div>
+    <div class="two"><div class="f"><label for="qAll">ราคาครบทุกเงื่อนไข</label><input class="plain" type="number" id="qAll" min="0" inputmode="decimal" placeholder="บาท"></div>
+      <div class="f"><label for="qEach">แยกทำ เงื่อนไขละ</label><input class="plain" type="number" id="qEach" min="0" inputmode="decimal" placeholder="บาท"></div></div>
     <p class="hint warn" id="questMsg" role="status"></p>
     <div class="cropbtns"><button class="btn" type="button" id="questCancel">ยกเลิกการแก้</button><button class="btn" id="questSave"></button></div>
   </form>
@@ -760,10 +759,10 @@ const FIREBASE = { apiKey: 'AIzaSyD0dkebIJazCx9bLjuxg_6sR6rQ3ehOsTo', authDomain
 const JOB_TYPES = ['วิ่งเควส RCX', 'ฟาร์มเลเวลรถ', 'ฟาร์มเลเวลคน', 'เหวี่ยง / ปั่นเควส'];
 // ตัวละครที่ไปเก็บเวล (ชุดเริ่มต้น แก้ได้ในหน้าเว็บ): ชื่อ, เลเวลเริ่ม, เลเวลสุดท้าย
 const SPOTS = [['ซองอิ', 20, 30], ['มโยซอน', 30, 35], ['แจวูใจร้าย', 35, 40], ['Sister Miran', 40, 45]];
-// เควสที่รับปลด คิดเหมาต่อเควส prices = [[ชื่อแบบ, บาท], ...]
+// เควสที่รับปลด need = เงื่อนไข, all = ราคาทำครบทุกเงื่อนไข, each = ราคาแยกทำต่อหนึ่งเงื่อนไข
 const QUESTS = [
-  { id: 1, name: 'ปลด 280', need: ['ผู้ทดสอบของ Gaia 5 รอบ', 'ซองอิ ซึ่งโกรธจัด 5 รอบ'], hours: 2, prices: [['ทั้งเควส', 200], ['เฉพาะเควส', 100]] },
-  { id: 2, name: 'ปลด 310', need: ['แจวูใจร้าย 6 รอบ', 'อาวุธสุดท้ายของ Dr.Kim 6 รอบ', 'Sister Miran 3 รอบ'], hours: 2, prices: [['ทั้งเควส', 200], ['เฉพาะเควส', 100]] }
+  { id: 1, name: 'ปลด 280', need: ['ผู้ทดสอบของ Gaia 5 รอบ', 'ซองอิ ซึ่งโกรธจัด 5 รอบ'], hours: 2, all: 200, each: 100 },
+  { id: 2, name: 'ปลด 310', need: ['แจวูใจร้าย 6 รอบ', 'อาวุธสุดท้ายของ Dr.Kim 6 รอบ', 'Sister Miran 3 รอบ'], hours: 2, all: 200, each: 100 }
 ];
 const QUEST_TIP = 'ไอเทมที่เควสต้องใช้ ลูกค้าเตรียมเองนะครับ';
 const gameName = t => t.replace(/^แจวูใจร้าน(?= \(LV\.35-40\)$|$)/, 'แจวูใจร้าย').replace(/^Siter Miran(?= \(LV\.40-45\)$|$)/, 'Sister Miran');   // ชื่อเริ่มต้นชุดแรกสะกดไม่ตรงกับในเกม
@@ -819,8 +818,9 @@ const spots = () => { const v = store.json('jobSpots'); return Array.isArray(v) 
 const spotLabel = ([n, a, z]) => n + (a && z ? ' (LV.' + a + '-' + z + ')' : a || z ? ' (LV.' + (a || z) + ')' : '');
 const picked = () => jKind === 'quest' ? [] : val('jSpot').split('|').filter(Boolean).map(gameName), spotText = () => picked().join(', ');
 const charCap = () => { const hi = t => +(t.match(/(\d+)\)$/) || [])[1] || 0; return picked().some(t => hi(t) > CAP.char) ? Math.max(...picked().map(hi), ...spots().map(x => +x[2] || 0)) : CAP.char; };   // เลือกตัวละครที่เกินเลเวล 35 ใส่เลเวลได้ถึงตัวที่สูงสุด
-const quests = () => { const v = store.json('jobQuests'); return Array.isArray(v) ? v.filter(q => q && q.name && Array.isArray(q.prices)) : QUESTS; };
-// Job เก็บเควสที่เลือกพร้อมราคาไว้เอง: [{ n: ชื่อ, l: แบบ, p: บาท, h: ชั่วโมง }] เลือกแล้ว jRate คือราคาเหมาทั้งงาน
+const quests = () => { const v = store.json('jobQuests'); return Array.isArray(v) ? v.filter(q => q && q.name && Array.isArray(q.need)) : QUESTS; };
+const ALL = 'ครบทุกเงื่อนไข', questPrices = q => [[q.need.length ? ALL : '', +q.all], ['แยกทำ เงื่อนไขละ', q.need.length ? +q.each : 0]].filter(x => x[1] > 0);
+// Job เก็บเควสที่เลือกพร้อมราคาไว้เอง: [{ n: ชื่อ, l: ครบทุกเงื่อนไขหรือชื่อเงื่อนไข, p: บาท, h: ชั่วโมง }] เลือกแล้ว jRate คือราคาเหมาทั้งงาน
 const readQuests = t => { try { const v = JSON.parse(t); return Array.isArray(v) ? v : []; } catch (e) { return []; } };
 const taken = () => jKind === 'quest' ? readQuests(val('jQuest')) : [], flat = () => taken().length > 0;
 const questName = q => q.n + (q.l ? ' (' + q.l + ')' : '');
@@ -973,8 +973,8 @@ const mSteps = o => {
 
 function questRate() {                 // รูปเรทปลดเควส แยกจากตารางวิ่งเก็บเวล
   const list = quests(), note = 'สนใจเควสไหน แจ้งชื่อเควสได้เลยครับ';
-  return { need: list.length ? '' : 'เพิ่มเควสก่อน', card: { title: 'ราคาปลดเควส RAYCITY', quests: list, note: QUEST_TIP },
-    text: '🔓 ราคาปลดเควส RAYCITY\n' + LINE + '\n' + list.map(q => '📌 ' + q.name + (+q.hours ? ' (ประมาณ ' + nice(q.hours) + ' ชั่วโมง)' : '') + '\n' + (q.need || []).map(n => '• ' + n + '\n').join('') + q.prices.map(([l, p]) => '💵 ' + (l ? l + ' ' : '') + baht(p) + ' บาท\n').join('')).join('\n') + LINE + '\n🎒 ' + QUEST_TIP + '\n\n' + note };
+  return { need: list.length ? '' : 'เพิ่มเควสก่อน', card: { title: 'ราคาปลดเควส RAYCITY', quests: list.map(q => ({ ...q, prices: questPrices(q) })), note: QUEST_TIP },
+    text: '🔓 ราคาปลดเควส RAYCITY\n' + LINE + '\n' + list.map(q => '📌 ' + q.name + (+q.hours ? ' (ประมาณ ' + nice(q.hours) + ' ชั่วโมง)' : '') + '\n' + q.need.map(n => '• ' + n + '\n').join('') + questPrices(q).map(([l, p]) => '💵 ' + (l ? l + ' ' : '') + baht(p) + ' บาท\n').join('')).join('\n') + LINE + '\n🎒 ' + QUEST_TIP + '\n\n' + note };
 }
 
 const VIEWS = {
@@ -1198,7 +1198,7 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
   };
   for (const q of c.quests || []) {               // เรทปลดเควส: หนึ่งกล่องต่อเควส เงื่อนไขแล้วตามด้วยราคา
     const L = PAD + 36, IW = W - PAD * 2 - 72, gap = 14, w = (IW - gap * (q.prices.length - 1)) / q.prices.length;
-    x.font = F(600, 60, 1); const nl = wrap(x, q.name, IW); x.font = F(500, 40); const cl = (q.need || []).map(n => wrap(x, n, IW - 40)), cn = cl.reduce((n, a) => n + a.length, 0);
+    x.font = F(600, 60, 1); const nl = wrap(x, q.name, IW); x.font = F(500, 40); const cl = q.need.map(n => wrap(x, n, IW - 40)), cn = cl.reduce((n, a) => n + a.length, 0);
     const h = 30 + nl.length * 72 + (+q.hours ? 54 : 0) + (cn ? 16 + cn * 54 : 0) + 26 + 176 + 34; box(PAD, y, W - PAD * 2, h, 16, C.panel); box(PAD, y, 14, h, [16, 0, 0, 16], C.yel);
     let p = y + 30; nl.forEach(v => { t(v, L, p + 54, F(600, 60, 1), C.text); p += 72; });
     if (+q.hours) { t('ใช้เวลาประมาณ ' + nice(q.hours) + ' ชั่วโมง', L, p + 36, F(500, 38), C.mute); p += 54; }
@@ -1525,10 +1525,11 @@ function renderJob() {
   $('lvChar').hidden = quest || jKind === 'car'; $('lvCar').hidden = quest || !jKind; $('lvChar').firstElementChild.hidden = !jKind;
   const list = spots().filter(x => x[0]).map(spotLabel), sel = picked();
   $('jSpots').innerHTML = [...new Set([...list, ...sel])].map(t => `<button data-s="${esc(t)}" aria-pressed="${sel.includes(t)}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
-  const got = taken(), chips = quests().flatMap(q => q.prices.map(([l, p]) => ({ n: q.name, l, p: +p || 0, h: +q.hours || 0 }))), same = (a, b) => a.n === b.n && a.l === b.l && a.p === b.p;
-  questChips = [...chips, ...got.filter(q => !chips.some(c => same(c, q)))];
-  $('jQuests').innerHTML = questChips.map((q, i) => `<button data-q="${i}" aria-pressed="${got.some(g => same(g, q))}">${esc(questName(q))} ${baht(q.p)} บาท</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
-  $('questSum').innerHTML = sumHTML(quests().map(q => [esc(q.name), q.prices.map(([l, p]) => esc((l ? l + ' ' : '') + baht(p))).join(' / ') + ' บาท']));
+  const got = taken(), same = (a, b) => a.n === b.n && a.l === b.l && a.p === b.p, group = {};
+  questChips = quests().flatMap(q => [...(+q.all > 0 ? [{ n: q.name, l: q.need.length ? ALL : '', p: +q.all, h: +q.hours || 0 }] : []), ...(+q.each > 0 ? q.need.map(l => ({ n: q.name, l, p: +q.each, h: (+q.hours || 0) / q.need.length })) : [])]);
+  questChips.push(...got.filter(q => !questChips.some(c => same(c, q)))); questChips.forEach((q, i) => (group[q.n] ||= []).push(`<button data-q="${i}" aria-pressed="${got.some(g => same(g, q))}">${esc((q.l || q.n) + ' ' + baht(q.p))} บาท</button>`));
+  $('jQuests').innerHTML = Object.entries(group).map(([n, b]) => `<div class="lab">${esc(n)}</div>${b.join('')}`).join('') + '<div class="lab"></div><button class="plus" data-add>+ เพิ่มเควส</button>';
+  $('questSum').innerHTML = sumHTML(quests().map(q => [esc(q.name), questPrices(q).map(([l, p]) => esc((l ? l + ' ' : '') + baht(p))).join(' / ') + ' บาท']));
   const full = jKind === 'both' && num('jLvBefore') >= charCap(); $('lvHint').hidden = !full; $('lvHint').textContent = full ? 'เลเวลคนตันที่ ' + charCap() + ' แล้ว ถ้าเก็บต่อเฉพาะรถ ให้เลือกเก็บเลเวล "รถ"' : '';
   $('slotLab').textContent = 'ช่วงโบนัส EXP ' + wk.name;
   $('slots').innerHTML = SLOTS.map((s, i) => `<button data-i="${i}" aria-pressed="${st === s[0]}"><b${wk.rows[0][i + 1] >= 200 ? ' class="hi"' : ''}>${wk.rows[0][i + 1]}%</b>${s[0]}–${s[1]}${slotState(s)}</button>`).join('');
@@ -1777,7 +1778,7 @@ function setBonus(b) { jBonus = b; if (PRICES[b] && !flat()) $('jRate').value = 
 function setKind(k) {                 // สลับแบบงาน: ราคาเหมากับราคาต่อชั่วโมงไม่ปนกัน
   const was = flat(); jKind = k; if (flat() && !was) questPrice(); else if (was && !flat()) setBonus(jBonus);
 }
-function questPrice() { const q = taken(), sum = k => q.reduce((n, x) => n + (+x[k] || 0), 0); $('jRate').value = sum('p'); if (sum('h')) $('jHours').value = sum('h'); }
+function questPrice() { const q = taken(), sum = k => q.reduce((n, x) => n + (+x[k] || 0), 0); $('jRate').value = sum('p'); if (sum('h')) $('jHours').value = Math.ceil(sum('h') * 2 - .01) / 2; }      // เวลาปัดขึ้นทีละครึ่งชั่วโมง
 function syncSlot() { const i = SLOTS.findIndex(s => s[0] === val('jStart')); if (i >= 0) setBonus(week().rows[0][i + 1]); }
 // ====== เหตุการณ์ ======
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b && b.id === 'incomeBtn') openIncome(); else if (b) show(b.dataset.v); };
@@ -1847,26 +1848,28 @@ $('jSpots').onclick = e => {
 let questChips = [], questDel = null, questId = null;      // questId = เควสที่กำลังแก้ในแบบฟอร์ม
 $('jQuests').onclick = e => {
   const d = e.target.dataset; if ('add' in d) return openQuests(true); const q = questChips[d.q]; if (!q) return;
-  const was = taken(), on = was.some(x => x.n === q.n && x.l === q.l && x.p === q.p), now = was.filter(x => x.n !== q.n); if (!on) now.push(q);      // เควสเดียวกันเลือกได้แบบเดียว
+  const was = taken(), on = was.some(x => x.n === q.n && x.l === q.l && x.p === q.p), one = x => x.l && x.l !== ALL, src = quests().find(x => x.name === q.n);
+  let now = on ? was.filter(x => !(x.n === q.n && x.l === q.l)) : [...was.filter(x => x.n !== q.n || (one(q) && one(x) && x.l !== q.l)), q];      // ครบทุกเงื่อนไขกับแยกเงื่อนไข เลือกพร้อมกันไม่ได้
+  if (!on && one(q) && src && +src.all > 0 && src.need.length > 1 && src.need.every(l => now.some(x => x.n === q.n && x.l === l))) now = [...now.filter(x => x.n !== q.n), questChips.find(x => x.n === q.n && x.l === ALL)];      // เลือกครบทุกข้อ = ราคาทั้งเควส
   $('jQuest').value = now.length ? JSON.stringify(now) : ''; if (now.length) questPrice(); else setBonus(jBonus); save(); render();
 };
 function drawQuests() {
   $('questRows').innerHTML = quests().map(q => q.id === questDel ? `<div class="bk"><span>ลบ ${esc(q.name)}?</span><button class="btn" data-no>ยกเลิก</button><button class="btn del" data-yes="${q.id}">ยืนยันลบ</button></div>`
-    : `<div class="bk"><span>${esc(q.name)}<small>${q.prices.map(([l, p]) => esc((l ? l + ' ' : '') + baht(p))).join(' / ')} บาท</small></span><button class="btn" data-edit="${q.id}" aria-label="แก้ ${esc(q.name)}">แก้</button><button class="sq x" data-del="${q.id}" aria-label="ลบ ${esc(q.name)}">✕</button></div>`).join('') || '<p class="hint">ยังไม่มีเควส</p>';
+    : `<div class="bk"><span>${esc(q.name)}<small>${questPrices(q).map(([l, p]) => esc((l ? l + ' ' : '') + baht(p))).join(' / ')} บาท</small></span><button class="btn" data-edit="${q.id}" aria-label="แก้ ${esc(q.name)}">แก้</button><button class="sq x" data-del="${q.id}" aria-label="ลบ ${esc(q.name)}">✕</button></div>`).join('') || '<p class="hint">ยังไม่มีเควส</p>';
 }
 function fillQuest(q) {
   questId = q ? q.id : null; $('questFormLab').textContent = q ? 'แก้ ' + q.name : 'เพิ่มเควส'; $('questSave').textContent = q ? 'ยืนยันที่แก้' : 'ยืนยันเพิ่มเควส'; $('questCancel').hidden = !q; $('questMsg').textContent = '';
-  $('qName').value = q ? q.name : ''; $('qNeed').value = q ? (q.need || []).join('\n') : ''; $('qHours').value = q ? q.hours || '' : '';
-  [0, 1].forEach(i => { const p = q ? q.prices[i] : [['ทั้งเควส', 'เฉพาะเควส'][i], '']; $('qLab' + i).value = p ? p[0] : ''; $('qPrice' + i).value = p ? p[1] : ''; });
+  $('qName').value = q ? q.name : ''; $('qNeed').value = q ? q.need.join('\n') : ''; $('qHours').value = q ? q.hours || '' : '';
+  $('qAll').value = q ? q.all || '' : ''; $('qEach').value = q ? q.each || '' : '';
 }
 const saveQuests = v => { store.set('jobQuests', v); drawQuests(); render(); };
 function openQuests(add) { questDel = null; drawQuests(); fillQuest(); $('questsPanel').showModal(); if (add) $('qName').focus(); else { document.activeElement.blur(); $('questsPanel').scrollTop = 0; } }
 $('questsEdit').onclick = $('questOpen').onclick = () => openQuests(false);
 $('questForm').onsubmit = e => {
-  e.preventDefault(); const name = val('qName'), list = quests(), prices = [0, 1].filter(i => num('qPrice' + i) > 0).map(i => [val('qLab' + i), num('qPrice' + i)]);
-  const bad = !name ? 'ใส่ชื่อเควสก่อน' : list.some(q => q.name === name && q.id !== questId) ? 'มีเควสชื่อนี้อยู่แล้ว' : !prices.length ? 'ใส่ราคาอย่างน้อยหนึ่งแบบ' : prices.length > 1 && prices[0][0] === prices[1][0] ? 'ตั้งชื่อราคา 2 แบบให้ต่างกัน' : '';
+  e.preventDefault(); const name = val('qName'), list = quests(), need = [...new Set(val('qNeed').split('\n').map(x => x.trim()).filter(Boolean))], all = num('qAll'), each = num('qEach');
+  const bad = !name ? 'ใส่ชื่อเควสก่อน' : list.some(q => q.name === name && q.id !== questId) ? 'มีเควสชื่อนี้อยู่แล้ว' : !all && !each ? 'ใส่ราคาก่อน' : each && !need.length ? 'ใส่เงื่อนไขก่อน ถ้าจะคิดราคาแยก' : '';
   if (bad) { $('questMsg').textContent = bad; return; }
-  const q = { id: questId ?? newId(), name, need: val('qNeed').split('\n').map(x => x.trim()).filter(Boolean), hours: num('qHours'), prices }, edit = list.some(x => x.id === q.id);
+  const q = { id: questId ?? newId(), name, need, hours: num('qHours'), all, each }, edit = list.some(x => x.id === q.id);
   saveQuests(edit ? list.map(x => x.id === q.id ? q : x) : [...list, q]); fillQuest(); $('questMsg').textContent = '✓ ' + (edit ? 'แก้ ' : 'เพิ่ม ') + name + ' แล้ว';
 };
 $('questCancel').onclick = () => fillQuest();
@@ -2189,7 +2192,7 @@ async function reconcile() {
   syncState();
 }
 function logEntry(p, l, r) {
-  if (p === QUESTS_AT) return { act: 'edit', what: 'เควสและราคา', txt: (parse(l) || []).map(q => q.name + ' ' + q.prices.map(x => x.join(' ')).join(' / ')).join(', ').slice(0, 300) };
+  if (p === QUESTS_AT) return { act: 'edit', what: 'เควสและราคา', txt: (parse(l) || []).map(q => q.name + ' ' + questPrices(q).map(x => x.join(' ')).join(' / ')).join(', ').slice(0, 300) };
   if (p === SPOTS_AT) return { act: 'edit', what: 'ตัวละครที่เก็บเวล', txt: (parse(l) || []).map(spotLabel).join(', ') };
   const [c, k] = p.split('/'), act = l == null ? 'del' : r == null ? 'add' : 'edit', a = parse(r), b = parse(l), x = b || a;
   if (c === 'set') return { act: act === 'del' ? 'del' : 'edit', what: SETTINGS[k], txt: k === 'accountData' || k === 'accountQR' ? '' : a && b && !Array.isArray(b) ? changes(a, b) : Array.isArray(b) ? b.map(i => i.name || i).join(', ').slice(0, 300) : '' };
