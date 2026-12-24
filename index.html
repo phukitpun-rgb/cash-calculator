@@ -1012,7 +1012,7 @@ const VIEWS = {
     { name: 'ส่งงาน', make() {
       const lv = levels(), no = val('jNo');
       return { need: lv.err,
-        card: { title: 'ส่งงานเรียบร้อย', pics: jKind === 'quest' ? jobPics() : [], compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ...spotRows(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()], ['เปลี่ยน Password ที่', PASSWORD_URL.replace('https://', '')]], note: THANKS + ' รบกวนเปลี่ยน Password เพื่อความปลอดภัย' },
+        card: { win: true, title: 'ส่งงานเรียบร้อย', pics: jKind === 'quest' ? jobPics() : [], compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ...spotRows(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()]], safe: ['เพื่อความปลอดภัย รบกวนเปลี่ยน Password', PASSWORD_URL.replace('https://', '')], note: THANKS },
         text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + (flat() ? '' : ' — ' + bonusText()) + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + spotLine() + (jKind === 'quest' ? '✅ ผ่านเควสเรียบร้อยแล้ว ดูรูปที่แนบได้เลยครับ\n' : levelsText(lv)) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + '\n' + THANKS + ' 🙏\n\n🔒 ' + PASSWORD_TIP + '\n' + PASSWORD_URL + '\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
     } }
   ],
@@ -1261,53 +1261,6 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     t('กำลังทำให้ในไอดีของคุณ', tx + 40, y + 358, F(500, 40), '#4a2c00');
     y += h + 20;
   }
-  if (c.pics && c.pics.length) {                  // งานทำเควส: รูปผ่านเควส กว้างเต็มใบ
-    t('ผ่านเควสเรียบร้อย', PAD, y + 44, F(600, 50, 1), C.text); if (c.pics.length > 1) t(c.pics.length + ' รูป', W - PAD, y + 44, F(600, 50, 1), C.yel, 'right'); y += 70;
-    for (const { img: i, c: [cx, cy, cw, ch] } of c.pics) {
-      const sw = i.naturalWidth * cw, sh = i.naturalHeight * ch, k = Math.min((W - PAD * 2) / sw, 1500 / sh), w = sw * k, h = Math.round(sh * k), l = (W - w) / 2;
-      x.save(); x.beginPath(); x.roundRect(l, y, w, h, 14); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(i, i.naturalWidth * cx, i.naturalHeight * cy, sw, sh, l, y, w, h); x.restore(); y += h + 20;
-    }
-    y += 10;
-  }
-  for (const k of c.compare || []) {
-    const w = (W - PAD * 2 - 80) / 2, up = k.badge ? 152 : 0, h0 = 262 + up, m = h0 / 2;      // up = ที่ว่างของไอคอนเลเวล
-    if (k.label) { t(k.label, PAD, y + 44, F(600, 50, 1), C.text); if (k.gain) t(k.gain, W - PAD, y + 44, F(600, 54, 1), C.yel, 'right'); y += 70; }
-    [[PAD, 'ก่อนทำ', k.a || '–', k.ea, C.text], [PAD + w + 80, 'หลังทำ', k.b || '–', k.eb, C.yel]].forEach(([l, h, lv, e, col]) => { box(l, y, w, h0, 12, C.panel); if (up && +lv) levelBadge(x, l + w / 2, y + 146, 66, +lv); t(h, l + w / 2, y + 56, F(500, 40), C.mute, 'center'); t('เลเวล ' + lv, l + w / 2, y + 150 + up, F(600, 84, 1), col, 'center'); if (k.max && col === C.yel) t('ตันแล้ว', l + w / 2, y + 218 + up, F(600, 44), C.yel, 'center'); else if (e) t('EXP ' + e + '%', l + w / 2, y + 218 + up, F(500, 42, 1), C.mute, 'center'); });
-    x.strokeStyle = C.yel; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(W / 2 - 18, y + m); x.lineTo(W / 2 + 18, y + m); x.moveTo(W / 2 + 4, y + m - 14); x.lineTo(W / 2 + 18, y + m); x.lineTo(W / 2 + 4, y + m + 14); x.stroke();
-    y += h0;
-    if (k.gain && !k.label) { y += 82; t(k.gain, W / 2, y, F(600, 72, 1), C.yel, 'center'); y += 16; }
-    y += 36;
-  }
-  if (c.cars) {                                   // รถหลายคัน: คันละแถว
-    t('เลเวลรถ ' + c.cars.list.length + ' คัน', PAD, y + 44, F(600, 50, 1), C.text); if (c.cars.sum) t('+' + c.cars.sum + ' เลเวล', W - PAD, y + 44, F(600, 54, 1), C.yel, 'right'); y += 70;
-    const small = c.cars.list.length > 5;          // เกิน 5 คัน: สองคอลัมน์ ให้บิลไม่ยาวเกินไป
-    if (small) {
-      const gap = 14, w = (W - PAD * 2 - gap) / 2, h = 122, half = Math.ceil(c.cars.list.length / 2);
-      c.cars.list.forEach((k, i) => {
-        const l = PAD + (i < half ? 0 : w + gap), q = y + i % half * (h + 12), no = k.named ? i + 1 + '.' : '', R = l + w - 22, mid = q + 79;
-        box(l, q, w, h, 12, C.panel); t(no, l + 20, q + 44, F(500, 32, 1), C.mute); const nx = no ? l + 28 + x.measureText(no).width : l + 20;
-        x.font = F(600, 34); let n = k.named ? k.label : 'คันที่ ' + (i + 1); if (x.measureText(n).width > R - nx) { const g = [...new Intl.Segmenter('th').segment(n)].map(v => v.segment); while (g.length && x.measureText(g.join('') + '…').width > R - nx) g.pop(); n = g.join('') + '…'; }
-        t(n, nx, q + 44, F(600, 34), C.text);
-        t(k.a || '–', l + 20, q + 98, F(600, 50, 1), C.text); const ax = l + 20 + x.measureText(k.a || '–').width + 16;
-        x.strokeStyle = C.yel; x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(ax, mid); x.lineTo(ax + 30, mid); x.moveTo(ax + 20, mid - 10); x.lineTo(ax + 30, mid); x.lineTo(ax + 20, mid + 10); x.stroke();
-        t(k.b || '–', ax + 46, q + 98, F(600, 50, 1), C.yel);
-        if (k.max) t('ตันแล้ว', R, q + 96, F(600, 34), C.yel, 'right'); else if (k.eb) t('EXP ' + k.eb + '%', R, q + 94, F(400, 30, 1), C.mute, 'right');
-      });
-      y += half * (h + 12);
-    }
-    for (const k of small ? [] : c.cars.list) {
-      const R = W - PAD - 34, end = k.b || '–', sub = [k.ea && 'EXP ' + k.ea + '%', !k.max && k.eb && 'EXP ' + k.eb + '%'];
-      box(PAD, y, W - PAD * 2, 150, 14, C.panel);
-      x.font = F(600, 68, 1); const bw = Math.max(x.measureText(end).width, 120), aw = Math.max(x.measureText(k.a || '–').width, 120), bx = R - bw / 2, ax = R - bw - 90 - aw / 2, mx = R - bw - 45;
-      t(k.a || '–', ax, y + 84, F(600, 68, 1), C.text, 'center'); t(end, bx, y + 84, F(600, 68, 1), C.yel, 'center');
-      x.strokeStyle = C.yel; x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(mx - 18, y + 62); x.lineTo(mx + 18, y + 62); x.moveTo(mx + 6, y + 50); x.lineTo(mx + 18, y + 62); x.lineTo(mx + 6, y + 74); x.stroke();
-      if (sub[0]) t(sub[0], ax, y + 126, F(400, 28, 1), C.mute, 'center'); if (k.max) t('ตันแล้ว', bx, y + 128, F(600, 34), C.yel, 'center'); else if (sub[1]) t(sub[1], bx, y + 126, F(400, 28, 1), C.mute, 'center');
-      x.font = F(600, 42); const nl = wrap(x, k.label, ax - aw / 2 - PAD - 64).slice(0, 2), ny = y + (k.gain ? 66 : 88) - (nl.length - 1) * 22;
-      nl.forEach((v, i) => t(v, PAD + 34, ny + i * 44, F(600, 42), C.text)); if (k.gain) t(k.gain, PAD + 34, y + (nl.length > 1 ? 136 : 118), F(500, 34, 1), C.mute);
-      y += 164;
-    }
-    y += 22;
-  }
   const row = (k, v, big) => {
     x.font = F(400, 40); const kl = wrap(x, String(k), 480), vf = big ? F(600, 54, 1) : F(500, 42);
     const kw = Math.max(...kl.map(s => x.measureText(s).width)); x.font = vf; const vl = wrap(x, String(v), W - PAD * 2 - kw - 48);
@@ -1337,11 +1290,171 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
   y += 46; t(CONTACT_FB_URL, PAD, y, F(400, 32), C.url);
   return Math.ceil(y + 46);
 }
+function carsBlock(x, t, box, y, cars) {      // รถหลายคัน: คันละแถว คืนตำแหน่งท้ายสุด
+  t('เลเวลรถ ' + cars.list.length + ' คัน', PAD, y + 44, F(600, 50, 1), C.text); if (cars.sum) t('+' + cars.sum + ' เลเวล', W - PAD, y + 44, F(600, 54, 1), C.yel, 'right'); y += 70;
+  const small = cars.list.length > 5;          // เกิน 5 คัน: สองคอลัมน์ ให้บิลไม่ยาวเกินไป
+  if (small) {
+    const gap = 14, w = (W - PAD * 2 - gap) / 2, h = 122, half = Math.ceil(cars.list.length / 2);
+    cars.list.forEach((k, i) => {
+      const l = PAD + (i < half ? 0 : w + gap), q = y + i % half * (h + 12), no = k.named ? i + 1 + '.' : '', R = l + w - 22, mid = q + 79;
+      box(l, q, w, h, 12, C.panel); t(no, l + 20, q + 44, F(500, 32, 1), C.mute); const nx = no ? l + 28 + x.measureText(no).width : l + 20;
+      x.font = F(600, 34); let n = k.named ? k.label : 'คันที่ ' + (i + 1); if (x.measureText(n).width > R - nx) { const g = [...new Intl.Segmenter('th').segment(n)].map(v => v.segment); while (g.length && x.measureText(g.join('') + '…').width > R - nx) g.pop(); n = g.join('') + '…'; }
+      t(n, nx, q + 44, F(600, 34), C.text);
+      t(k.a || '–', l + 20, q + 98, F(600, 50, 1), C.text); const ax = l + 20 + x.measureText(k.a || '–').width + 16;
+      x.strokeStyle = C.yel; x.lineWidth = 4; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(ax, mid); x.lineTo(ax + 30, mid); x.moveTo(ax + 20, mid - 10); x.lineTo(ax + 30, mid); x.lineTo(ax + 20, mid + 10); x.stroke();
+      t(k.b || '–', ax + 46, q + 98, F(600, 50, 1), C.yel);
+      if (k.max) t('ตันแล้ว', R, q + 96, F(600, 34), C.yel, 'right'); else if (k.eb) t('EXP ' + k.eb + '%', R, q + 94, F(400, 30, 1), C.mute, 'right');
+    });
+    y += half * (h + 12);
+  }
+  for (const k of small ? [] : cars.list) {
+    const R = W - PAD - 34, end = k.b || '–', sub = [k.ea && 'EXP ' + k.ea + '%', !k.max && k.eb && 'EXP ' + k.eb + '%'];
+    box(PAD, y, W - PAD * 2, 150, 14, C.panel);
+    x.font = F(600, 68, 1); const bw = Math.max(x.measureText(end).width, 120), aw = Math.max(x.measureText(k.a || '–').width, 120), bx = R - bw / 2, ax = R - bw - 90 - aw / 2, mx = R - bw - 45;
+    t(k.a || '–', ax, y + 84, F(600, 68, 1), C.text, 'center'); t(end, bx, y + 84, F(600, 68, 1), C.yel, 'center');
+    x.strokeStyle = C.yel; x.lineWidth = 5; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(mx - 18, y + 62); x.lineTo(mx + 18, y + 62); x.moveTo(mx + 6, y + 50); x.lineTo(mx + 18, y + 62); x.lineTo(mx + 6, y + 74); x.stroke();
+    if (sub[0]) t(sub[0], ax, y + 126, F(400, 28, 1), C.mute, 'center'); if (k.max) t('ตันแล้ว', bx, y + 128, F(600, 34), C.yel, 'center'); else if (sub[1]) t(sub[1], bx, y + 126, F(400, 28, 1), C.mute, 'center');
+    x.font = F(600, 42); const nl = wrap(x, k.label, ax - aw / 2 - PAD - 64).slice(0, 2), ny = y + (k.gain ? 66 : 88) - (nl.length - 1) * 22;
+    nl.forEach((v, i) => t(v, PAD + 34, ny + i * 44, F(600, 42), C.text)); if (k.gain) t(k.gain, PAD + 34, y + (nl.length > 1 ? 136 : 118), F(500, 34, 1), C.mute);
+    y += 164;
+  }
+  y += 22;
+  return y;
+}
+// ====== รูปส่งงานแบบฉลองจบงาน: ทอง พลุ ริบบิ้น วาดเองทั้งหมด ======
+const dice = seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;      // สุ่มแบบได้ผลเดิมทุกครั้ง รูปจึงไม่ขยับตอนพิมพ์
+const shades = (x, y0, y1, list) => { const g = x.createLinearGradient(0, y0, 0, y1); list.forEach((c, i) => g.addColorStop(i / (list.length - 1), c)); return g; };
+const GOLD = ['#fff4c8', '#f2c65a', '#b8781c', '#f0c257', '#fff0b4'], GOLD_TXT = ['#fff8dc', '#fbdc86', '#e3a93c', '#f6d071'], SILVER = ['#ffffff', '#f6ece0', '#cdb9a6', '#f3e6d6'];
+function glowText(x, s, px, y, font, size, colors, al = 'center', glow = 'rgba(0,0,0,.75)') {
+  x.save(); x.font = font; x.textAlign = al; x.shadowColor = glow; x.shadowBlur = size * .16; x.shadowOffsetY = size * .05; x.fillStyle = shades(x, y - size * .78, y + size * .12, colors); x.fillText(s, px, y); x.restore();
+}
+const fitFont = (x, s, size, max) => { x.font = F(600, size, 1); while (size > 24 && x.measureText(s).width > max) { size -= 2; x.font = F(600, size, 1); } return size; };
+function spark(x, cx, cy, r, a = 1) {      // ประกายสี่แฉก
+  x.save(); x.globalAlpha = a; x.globalCompositeOperation = 'lighter'; let g = x.createRadialGradient(cx, cy, 0, cx, cy, r); g.addColorStop(0, 'rgba(255,236,170,.8)'); g.addColorStop(1, 'rgba(255,190,70,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  x.fillStyle = '#fff6d8'; x.beginPath(); for (let i = 0; i < 8; i++) { const d = i % 2 ? r * .09 : r, q = i * Math.PI / 4; x.lineTo(cx + Math.cos(q) * d, cy + Math.sin(q) * d); } x.closePath(); x.fill(); x.restore();
+}
+function firework(x, cx, cy, r, seed, a = 1) {
+  const n = dice(seed), rays = 34; x.save(); x.globalCompositeOperation = 'lighter'; x.globalAlpha = a; x.lineCap = 'round';
+  for (let i = 0; i < rays; i++) {
+    const q = i / rays * Math.PI * 2 + n() * .12, d = r * (.62 + n() * .38), bend = d * .07, ex = cx + Math.cos(q) * d, ey = cy + Math.sin(q) * d + bend, g = x.createLinearGradient(cx, cy, ex, ey);
+    g.addColorStop(.12, 'rgba(255,150,40,0)'); g.addColorStop(.6, 'rgba(255,170,60,.55)'); g.addColorStop(1, 'rgba(255,232,160,.95)'); x.strokeStyle = g; x.lineWidth = 2.4; x.beginPath(); x.moveTo(cx, cy); x.quadraticCurveTo(cx + Math.cos(q) * d * .6, cy + Math.sin(q) * d * .6 - bend, ex, ey); x.stroke();
+    x.fillStyle = '#fff0bd'; x.beginPath(); x.arc(ex, ey, 2 + n() * 2, 0, 7); x.fill();
+  }
+  x.restore(); spark(x, cx, cy, r * .3, a);
+}
+function confetti(x, l, top, w, h, count, seed) {
+  const n = dice(seed);
+  for (let i = 0; i < count; i++) {
+    const px = l + n() * w, py = top + n() * h, s = 9 + n() * 13; x.save(); x.translate(px, py); x.rotate(n() * 6.28); x.globalAlpha = .55 + n() * .45; const g = x.createLinearGradient(-s, 0, s, 0); g.addColorStop(0, '#8a5312'); g.addColorStop(.5, '#ffe596'); g.addColorStop(1, '#c78a26'); x.fillStyle = x.strokeStyle = g;
+    if (i % 4 === 0) { x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(-s * 1.6, 0); x.bezierCurveTo(-s, -s * 1.5, -s * .2, s * 1.5, s * .4, 0); x.quadraticCurveTo(s, -s * 1.2, s * 1.6, 0); x.stroke(); }
+    else { x.beginPath(); x.moveTo(-s, -s * .3); x.quadraticCurveTo(0, -s * .8, s, -s * .2); x.lineTo(s * .9, s * .35); x.quadraticCurveTo(0, -s * .15, -s * .9, s * .35); x.closePath(); x.fill(); }
+    x.restore();
+  }
+}
+function laurel(x, cx, cy, r, from, to, n, size) {      // ช่อใบไม้ตามแนวโค้ง
+  x.save(); x.fillStyle = shades(x, cy - r - size, cy + r + size, GOLD); x.strokeStyle = 'rgba(70,30,0,.55)'; x.lineWidth = 1;
+  for (let i = 0; i < n; i++) for (const side of [-1, 1]) {
+    const q = from + (to - from) * i / (n - 1), dir = Math.sign(to - from), s = size * (1 - i / n * .35), px = cx + Math.cos(q) * r, py = cy + Math.sin(q) * r;
+    x.save(); x.translate(px, py); x.rotate(q + dir * Math.PI / 2 + side * .62); x.beginPath(); x.moveTo(0, 0); x.quadraticCurveTo(s * .5, -s * .36, s, 0); x.quadraticCurveTo(s * .5, s * .36, 0, 0); x.fill(); x.stroke(); x.restore();
+  }
+  x.restore();
+}
+function ribbon(x, y, flip) {
+  x.save(); if (flip) { x.translate(W, 0); x.scale(-1, 1); }
+  const strip = (pts, c) => { const g = x.createLinearGradient(20, 0, 250, 0); c.forEach((v, i) => g.addColorStop(i / (c.length - 1), v)); x.fillStyle = g; x.beginPath(); x.moveTo(...pts[0]); x.bezierCurveTo(...pts[1]); x.lineTo(...pts[2]); x.bezierCurveTo(...pts[3]); x.closePath(); x.shadowColor = 'rgba(0,0,0,.55)'; x.shadowBlur = 14; x.shadowOffsetY = 7; x.fill(); };
+  strip([[118, y + 34], [150, y + 62, 176, y + 66, 236, y + 24], [236, y + 74], [176, y + 118, 140, y + 104, 104, y + 74]], ['#6d3d08', '#c68a28', '#ffe9a0', '#b97a1c']);
+  strip([[19, y - 40], [84, y - 66, 112, y - 20, 134, y + 46], [116, y + 88], [92, y + 26, 70, y - 2, 19, y + 16]], ['#c98d2b', '#fff0ae', '#dca23c', '#7b480c']); x.restore();
+}
+function ornament(x, cx, y, w) {       // ลายทองกลางขอบ
+  x.save(); x.strokeStyle = x.fillStyle = shades(x, y - 18, y + 18, GOLD); x.lineWidth = 3; x.lineCap = 'round';
+  for (const d of [-1, 1]) { x.beginPath(); x.moveTo(cx + d * 14, y); x.bezierCurveTo(cx + d * w * .16, y - 24, cx + d * w * .24, y + 22, cx + d * w * .32, y); x.quadraticCurveTo(cx + d * w * .4, y - 12, cx + d * w * .5, y); x.stroke(); x.beginPath(); x.arc(cx + d * w * .17, y + 5, 7, 0, 5); x.stroke(); x.beginPath(); x.arc(cx + d * w * .29, y - 5, 5, 2, 7); x.stroke(); }
+  x.beginPath(); x.moveTo(cx, y - 17); x.lineTo(cx + 11, y); x.lineTo(cx, y + 17); x.lineTo(cx - 11, y); x.closePath(); x.fill(); x.restore();
+}
+function medal(x, cx, cy, r) {
+  x.save(); x.fillStyle = '#a86a16'; for (const d of [-1, 1]) { x.beginPath(); x.moveTo(cx + d * r * .1, cy + r * .5); x.lineTo(cx + d * r * .85, cy + r * 1.55); x.lineTo(cx + d * r * .42, cy + r * 1.45); x.lineTo(cx + d * r * .15, cy + r * 1.7); x.closePath(); x.fill(); }
+  x.fillStyle = shades(x, cy - r, cy + r, GOLD); x.beginPath(); for (let i = 0; i < 32; i++) { const d = i % 2 ? r * .88 : r, q = i * Math.PI / 16; x.lineTo(cx + Math.cos(q) * d, cy + Math.sin(q) * d); } x.closePath(); x.fill();
+  x.strokeStyle = '#8a5210'; x.lineWidth = r * .08; x.beginPath(); x.arc(cx, cy, r * .66, 0, 7); x.stroke(); x.fillStyle = '#fff3c0'; star(x, cx, cy, r * .46); x.restore();
+}
+function star(x, cx, cy, r) { x.beginPath(); for (let i = 0; i < 10; i++) { const d = i % 2 ? r * .42 : r, q = i * Math.PI / 5 - Math.PI / 2; x.lineTo(cx + Math.cos(q) * d, cy + Math.sin(q) * d); } x.closePath(); x.fill(); }
+function goldBox(x, l, y, w, h, r, hot) {      // กรอบทองสองชั้น hot = กล่อง "หลังทำ" มีแสง
+  x.save(); if (hot) { x.shadowColor = '#ff9a1f'; x.shadowBlur = 46; x.fillStyle = '#5a2a08'; for (let i = 0; i < 2; i++) { x.beginPath(); x.roundRect(l, y, w, h, r); x.fill(); } x.shadowBlur = 0; }
+  x.fillStyle = shades(x, y, y + h, hot ? ['#4a2410', '#2e1410', '#4c230a'] : ['#38221f', '#241314', '#2c1816']); x.beginPath(); x.roundRect(l, y, w, h, r); x.fill();
+  x.lineWidth = hot ? 6 : 4.5; x.strokeStyle = shades(x, y, y + h, hot ? ['#fff6cc', '#ffc84e', '#ff9d2a', '#ffd873', '#fff0b4'] : ['#e8c27a', '#a8763a', '#7d5122', '#a8763a', '#e0b466']); if (hot) { x.shadowColor = '#ffb02e'; x.shadowBlur = 18; } x.stroke(); x.shadowBlur = 0;
+  x.lineWidth = 2; x.globalAlpha = .75; const a = 13, c = 24, L = l + a, R = l + w - a, T = y + a, B = y + h - a; x.beginPath();      // เส้นในมุมหยัก
+  x.moveTo(L + c, T); x.lineTo(R - c, T); x.lineTo(R - c, T + c * .45); x.lineTo(R - c * .45, T + c * .45); x.lineTo(R - c * .45, T + c); x.lineTo(R, T + c); x.lineTo(R, B - c); x.lineTo(R - c * .45, B - c); x.lineTo(R - c * .45, B - c * .45); x.lineTo(R - c, B - c * .45); x.lineTo(R - c, B);
+  x.lineTo(L + c, B); x.lineTo(L + c, B - c * .45); x.lineTo(L + c * .45, B - c * .45); x.lineTo(L + c * .45, B - c); x.lineTo(L, B - c); x.lineTo(L, T + c); x.lineTo(L + c * .45, T + c); x.lineTo(L + c * .45, T + c * .45); x.lineTo(L + c, T + c * .45); x.closePath(); x.stroke(); x.restore();
+}
+function shineLine(x, l, y, w, a = 1) { const g = x.createLinearGradient(l, 0, l + w, 0); g.addColorStop(0, 'rgba(255,196,90,0)'); g.addColorStop(.5, `rgba(255,214,120,${a})`); g.addColorStop(1, 'rgba(255,196,90,0)'); x.fillStyle = g; x.fillRect(l, y, w, 2.5); }
+function lockIcon(x, cx, cy, s) { x.save(); x.strokeStyle = x.fillStyle = shades(x, cy - s, cy + s, GOLD); x.lineWidth = s * .22; x.beginPath(); x.arc(cx, cy - s * .2, s * .42, Math.PI, 0); x.lineTo(cx + s * .42, cy + s * .1); x.moveTo(cx - s * .42, cy - s * .2); x.lineTo(cx - s * .42, cy + s * .1); x.stroke(); x.beginPath(); x.roundRect(cx - s * .68, cy, s * 1.36, s, s * .16); x.fill(); x.fillStyle = '#4a2408'; x.beginPath(); x.arc(cx, cy + s * .42, s * .15, 0, 7); x.fill(); x.fillRect(cx - s * .06, cy + s * .42, s * .12, s * .32); x.restore(); }
+
+function paintWin(x, c, H) {           // เหมือน paint: คืนความสูงที่ใช้จริง
+  const t = (s, px, y, font, col, al = 'left') => { x.font = font; x.fillStyle = col; x.textAlign = al; x.fillText(s, px, y); };
+  const L = PAD, R = W - PAD, BW = W - PAD * 2, mid = W / 2; let y, g; x.textBaseline = 'alphabetic';
+  x.fillStyle = shades(x, 0, H, ['#3a0a0c', '#1d090a', '#1a0809', '#2a0a0b', '#520d10']); x.fillRect(0, 0, W, H);
+  // หัว
+  x.save(); x.beginPath(); x.rect(0, 0, W, 560); x.clip(); burst(x, 226, 200, 0, 0, W, 560, 1000, true); g = x.createLinearGradient(0, 260, 0, 560); g.addColorStop(0, 'rgba(29,9,10,0)'); g.addColorStop(1, '#1f090a'); x.fillStyle = g; x.fillRect(0, 260, W, 300); g = x.createLinearGradient(400, 0, 640, 0); g.addColorStop(0, 'rgba(30,5,6,0)'); g.addColorStop(1, 'rgba(30,5,6,.45)'); x.fillStyle = g; x.fillRect(400, 0, W - 400, 560); x.restore();
+  firework(x, 745, 70, 74, 11, .8); firework(x, 962, 96, 108, 23, .85); confetti(x, 420, 30, 620, 80, 13, 5); confetti(x, 30, 290, 130, 70, 5, 9); confetti(x, 930, 225, 110, 90, 5, 31);
+  if (H > 400) { confetti(x, 30, 640, 26, H * .5, 6, 71); confetti(x, W - 56, 640, 26, H * .5, 6, 83); }
+  laurel(x, 226, 194, 172, Math.PI * .56, Math.PI * 1.2, 13, 34); laurel(x, 226, 194, 172, Math.PI * .44, -Math.PI * .2, 13, 34);
+  if (logo.naturalWidth) { x.save(); x.beginPath(); x.arc(226, 194, 146, 0, 7); x.clip(); x.imageSmoothingQuality = 'high'; const k = 146 / 120; x.drawImage(logo, 226 - 126.5 * k, 194 - 128.5 * k, logo.naturalWidth * k, logo.naturalHeight * k); x.restore(); }
+  x.save(); x.shadowColor = '#ffb52e'; x.shadowBlur = 26; x.strokeStyle = shades(x, 46, 342, GOLD); x.lineWidth = 10; x.beginPath(); x.arc(226, 194, 149, 0, 7); x.stroke(); x.restore();
+  const nf = fitFont(x, 'KAMPANSUTLO', 80, R - 424), kw = x.measureText('KAMPAN').width; x.save(); x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 10; t('KAMPAN', 424, 196, F(600, nf, 1), '#ffffff'); t('SUTLO', 424 + kw, 196, F(600, nf, 1), C.name2); t('วิ่งเควส · กด Cash · ขาย M', 428, 254, F(500, 40), '#ffe9e2'); x.restore();
+  // CONGRATULATIONS!
+  y = 432; ribbon(x, y + 34, false); ribbon(x, y + 34, true);
+  x.save(); x.fillStyle = shades(x, y - 132, y - 88, GOLD); x.beginPath(); [[-30, -88], [-38, -120], [-18, -106], [0, -134], [18, -106], [38, -120], [30, -88]].forEach(p => x.lineTo(mid + p[0], y + p[1])); x.closePath(); x.fill(); x.restore(); shineLine(x, mid - 260, y - 90, 520);
+  const cs = fitFont(x, 'CONGRATULATIONS!', 108, 830); x.save(); x.font = F(600, cs, 1); x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = 14; x.strokeStyle = '#4a1c06'; x.shadowColor = 'rgba(255,150,30,.65)'; x.shadowBlur = 30; x.strokeText('CONGRATULATIONS!', mid, y); x.restore(); glowText(x, 'CONGRATULATIONS!', mid, y, F(600, cs, 1), cs, ['#fffbe0', '#ffe08a', '#d8982c', '#f7cf6a']);
+  const ts = fitFont(x, c.title, 78, 520); x.font = F(600, ts, 1); const tw = x.measureText(c.title).width / 2 + 32; glowText(x, c.title, mid, y + 94, F(600, ts, 1), ts, GOLD_TXT);
+  laurel(x, mid - tw + 34, y + 66, 46, Math.PI * .72, Math.PI * 1.3, 6, 21); laurel(x, mid + tw - 34, y + 66, 46, Math.PI * .28, -Math.PI * .3, 6, 21);
+  y += 146; shineLine(x, mid - 250, y, 500); ornament(x, mid, y + 1, 200); x.save(); x.fillStyle = '#ffe9a0'; x.shadowColor = '#ffb52e'; x.shadowBlur = 14; star(x, mid, y, 19); x.restore(); y += 40;
+
+  const label = (name, gain, prize) => {      // แถบชื่อหัวข้อกับจำนวนเลเวลที่ได้
+    g = x.createLinearGradient(16, 0, 420, 0); g.addColorStop(0, 'rgba(226,160,62,.62)'); g.addColorStop(1, 'rgba(226,160,62,0)'); x.fillStyle = g; x.fillRect(16, y, 404, 62); x.save(); x.beginPath(); x.rect(16, y - 2, 420, 68); x.clip(); shineLine(x, -200, y, 560, .8); shineLine(x, -200, y + 60, 560, .8); x.restore();
+    let gw = 0; if (gain) { x.font = F(600, 50, 1); gw = x.measureText(gain).width; glowText(x, gain, R, y + 48, F(600, 50, 1), 50, GOLD_TXT, 'right'); }
+    const s = fitFont(x, name, 48, BW - gw - (prize ? 190 : 40)); t(name, L, y + 47, F(600, s, 1), '#fff8ee'); if (prize) { medal(x, L + x.measureText(name).width + 46, y + 24, 27); if (gain) medal(x, R - gw - 44, y + 24, 27); } y += 80;
+  };
+  (c.compare || []).forEach((k, n) => {
+    label(k.label || 'เลเวล', k.gain, k.badge); const w = 412, h = 252;
+    [[L, 'ก่อนทำ', k.a, k.ea], [R - w, 'หลังทำ', k.b, k.eb]].forEach(([l, head, lv, e], i) => {
+      goldBox(x, l, y, w, h, 18, !!i); const m = l + w / 2, txt = 'เลเวล ' + (lv || '–'), icon = k.badge && +lv, room = w - 56 - (icon ? 116 : 0);
+      if (i) { x.save(); x.globalCompositeOperation = 'lighter'; const q = dice(77 + n * 13); for (let j = 0; j < 26; j++) { const a = q() * 6.28, d = q(), px = m + Math.cos(a) * (w / 2 + d * 26 - 8), py = y + h / 2 + Math.sin(a) * (h / 2 + d * 26 - 8); x.strokeStyle = `rgba(255,${170 + q() * 70 | 0},90,${.35 + q() * .5})`; x.lineWidth = 1.5 + q() * 2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * (6 + q() * 22), py + Math.sin(a) * (6 + q() * 22)); x.stroke(); } x.restore(); if (!k.badge) { firework(x, l + w - 26, y + 34, 60, 41 + n, .6); firework(x, l + 30, y + h - 40, 50, 57 + n, .55); } }
+      t(head, m, y + 58, F(500, 38), '#f3dcc0', 'center'); shineLine(x, l + 50, y + 74, w - 100, .7); shineLine(x, l + 50, y + 182, w - 100, .7);
+      const s = fitFont(x, txt, 78, room), tw = x.measureText(txt).width, x0 = icon ? m - (tw + 116) / 2 : m - tw / 2; if (icon) levelBadge(x, x0 + 49, y + 128, 49, +lv);
+      glowText(x, txt, x0 + (icon ? 116 : 0), y + 128 + s * .36, F(600, s, 1), s, i ? GOLD_TXT : SILVER, 'left');
+      const sub = i && k.max ? 'ตันแล้ว' : e ? 'EXP ' + e + '%' : ''; if (sub) t(sub, m, y + 224, F(600, 38, 1), i && k.max ? '#ffd76a' : '#f3dcc0', 'center');
+    });
+    x.save(); x.shadowColor = '#ffb52e'; x.shadowBlur = 16; x.strokeStyle = '#ffd060'; x.lineWidth = 8; x.lineCap = x.lineJoin = 'round'; const ay = y + h / 2; x.beginPath(); x.moveTo(mid - 22, ay); x.lineTo(mid + 20, ay); x.moveTo(mid + 4, ay - 16); x.lineTo(mid + 21, ay); x.lineTo(mid + 4, ay + 16); x.stroke(); x.restore();
+    y += h + 38;
+  });
+  if (c.cars) y = carsBlock(x, t, (l, q, w, h, r) => { x.fillStyle = 'rgba(58,33,28,.92)'; x.beginPath(); x.roundRect(l, q, w, h, r); x.fill(); x.lineWidth = 2.5; x.strokeStyle = shades(x, q, q + h, ['#e8c27a', '#8a5a26', '#e0b466']); x.stroke(); }, y, c.cars) + 6;
+  if (c.pics && c.pics.length) {
+    label('ผ่านเควสเรียบร้อย', c.pics.length > 1 ? c.pics.length + ' รูป' : '', c.pics.length < 2); y += 4;
+    for (const { img: i, c: [cx, cy, cw, ch] } of c.pics) {
+      const sw = i.naturalWidth * cw, sh = i.naturalHeight * ch, k = Math.min(BW / sw, 1500 / sh), w = sw * k, h = Math.round(sh * k), l = (W - w) / 2;
+      goldBox(x, l - 6, y - 6, w + 12, h + 12, 18, true); x.save(); x.beginPath(); x.roundRect(l, y, w, h, 12); x.clip(); x.imageSmoothingQuality = 'high'; x.drawImage(i, i.naturalWidth * cx, i.naturalHeight * cy, sw, sh, l, y, w, h); x.restore(); y += h + 40;
+    }
+  }
+  // ข้อมูลงาน
+  const rows = (c.rows || []).filter(r => r && r[1]).map(([k, v]) => { x.font = F(400, 38); const kw = x.measureText(k).width; x.font = F(500, 41); return { k, v: wrap(x, String(v), BW - 24 - kw - 40) }; }), ph = rows.reduce((n, r) => n + r.v.length * 52 + 26, 0) + 28, pl = 42, pw = W - 84;
+  y += 14; x.save(); x.fillStyle = 'rgba(70,44,42,.72)'; x.beginPath(); x.roundRect(pl, y, pw, ph, 22); x.fill(); x.clip(); g = x.createLinearGradient(pl, y, pl + pw * .6, y + ph); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(.62, 'rgba(255,255,255,.05)'); g.addColorStop(.63, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(pl, y, pw, ph); x.restore();
+  x.lineWidth = 3; x.strokeStyle = shades(x, y, y + ph, ['#e8c27a', '#7d5122', '#d9a850']); x.beginPath(); x.roundRect(pl, y, pw, ph, 22); x.stroke(); ornament(x, mid, y, 330);
+  let q = y + 14; rows.forEach((r, i) => { if (i) shineLine(x, pl + 24, q, pw - 48, .75); t(r.k, L + 8, q + 52, F(400, 38), '#d9bfae'); r.v.forEach((s, j) => t(s, R - 8, q + 52 + j * 52, F(500, 41), '#fffaf2', 'right')); q += r.v.length * 52 + 26; }); y += ph + 26;
+  if (c.safe) {                        // เตือนเปลี่ยน Password
+    x.fillStyle = 'rgba(20,6,6,.55)'; x.beginPath(); x.roundRect(L, y, BW, 136, 16); x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(232,194,122,.55)'; x.stroke(); lockIcon(x, L + 66, y + 56, 34);
+    const s = fitFont(x, c.safe[0], 38, BW - 150); t(c.safe[0], L + 122, y + 56, F(600, s, 1), '#fff3dc'); t(c.safe[1], L + 122, y + 106, F(500, 38), '#ffcf66'); y += 162;
+  }
+  // แถบขอบคุณ
+  x.save(); x.shadowColor = 'rgba(255,170,50,.7)'; x.shadowBlur = 30; x.fillStyle = shades(x, y, y + 124, ['#fff0ae', '#f0c04c', '#c98a22', '#e9b23e', '#ffe48e']); x.beginPath(); x.roundRect(L, y, BW, 124, 16); x.fill(); x.restore(); x.lineWidth = 3; x.strokeStyle = '#fff3c4'; x.beginPath(); x.roundRect(L + 8, y + 8, BW - 16, 108, 11); x.stroke();
+  const ns = fitFont(x, c.note, 60, BW - 170); x.save(); x.shadowColor = 'rgba(255,244,190,.9)'; x.shadowOffsetY = 2; t(c.note, mid, y + 62 + ns * .34, F(600, ns, 1), '#4a2205', 'center'); x.restore(); spark(x, L + 2, y + 62, 54); spark(x, R - 2, y + 62, 54); spark(x, L + 54, y + 34, 20); spark(x, L + 66, y + 92, 14); spark(x, R - 56, y + 90, 20); spark(x, R - 70, y + 32, 13); ornament(x, mid, y + 128, 300); y += 176;
+  shineLine(x, L, y, BW, .5); y += 54; t('FB: ' + CONTACT_FB, L, y, F(500, 36), '#d9bfae'); t('YT: ' + CONTACT_YT.replace('youtube.com/', ''), R, y, F(500, 36), '#d9bfae', 'right'); y += 46; t(CONTACT_FB_URL, L, y, F(400, 32), '#b99f92'); y += 56;
+  // กรอบทองรอบรูป
+  if (H > 400) { x.save(); x.shadowColor = '#ffb23a'; x.shadowBlur = 22; x.lineWidth = 6; x.strokeStyle = shades(x, 0, H, ['#c08a35', '#ffe9a6', '#a86c20', '#ffe08a', '#a86c20', '#ffe9a6', '#c08a35']); x.beginPath(); x.roundRect(13, 13, W - 26, H - 26, 34); x.stroke(); x.restore(); }
+  return Math.ceil(y);
+}
 function drawCard(card) {
   C = THEMES[card.theme || VIEW_THEME[view] || 'red'];
   const cv = $('shot'), x = cv.getContext('2d');
-  cv.width = W; cv.height = 10; const h = paint(x, card, 10);
-  cv.height = h; paint(x, card, h);
+  const draw = card.win ? paintWin : paint; cv.width = W; cv.height = 10; const h = draw(x, card, 10);
+  cv.height = h; draw(x, card, h);
 }
 
 const banners = {};
