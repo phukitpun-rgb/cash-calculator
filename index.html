@@ -942,6 +942,12 @@ const levelsText = v => (v.person ? levelText(v.person, '👤') : '') + (v.list.
 const questRows = () => taken().map((q, i) => [i ? '' : 'เควส', questName(q)]), questLine = () => flat() ? 'เควส: ' + taken().map(questName).join(', ') + '\n' : '';
 const spotRows = () => flat() ? questRows() : picked().map((t, i) => [i ? '' : 'เก็บเวลที่', t]), spotLine = () => questLine() || (spotText() ? 'เก็บเวลที่: ' + spotText() + '\n' : '');
 const rateText = t => flat() ? 'เหมา ' + baht(t.r) + ' บาท' : baht(t.r) + ' บาท/ชม. (' + bonusText() + ')';
+function askLogin() {                  // ขอรหัสก่อนเริ่ม 15 นาที ถ้าเลยเวลานั้นแล้วให้ขอตอนนี้ เว็บไม่เก็บรหัสของลูกค้า
+  if (!val('jDate') || !val('jStart')) return null;
+  const d = new Date(at(val('jDate'), val('jStart')) - 15 * 60000), late = d <= Date.now(), other = iso(d) !== val('jDate') ? ' (' + d.toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }) + ')' : '';
+  const time = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0') + ' น.' + other;
+  return late ? ['รบกวนส่งไอดีและรหัสผ่านตอนนี้ได้เลยครับ', 'ส่งในแชทส่วนตัวนี้เท่านั้นนะครับ'] : ['รบกวนส่งไอดีและรหัสผ่าน ประมาณ ' + time, 'ก่อนเริ่มงาน 15 นาที ส่งในแชทส่วนตัวนี้เท่านั้นนะครับ'];
+}
 const live = () => /^[-–—\s]*$/.test(val('jYt')) ? '' : val('jYt');      // ใส่ - ไว้ = ไม่ได้สตรีม
 const jobRows = () => [who('jCustomer'), ['งาน', jType], kindText() && ['เก็บเลเวล', kindText()], ...spotRows(), ['วันที่', thaiDate()], timeRange() && ['เวลา', timeRange()], ['ระยะเวลา', hoursText()]];
 
@@ -964,7 +970,7 @@ const mSteps = o => {
       card: { theme: 'amber', title: 'แจ้งชำระเงิน', rows: [who(o.who), ['รายการ', item], ...mBill(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
       text: '💵 ยอดโอน ' + baht(t.net) + ' บาท\n' + whoText(o.who) + 'รายการ: ' + item + (mBillText(t) ? '\n' + mBillText(t).trim() : '') + accountText() + '\n\nโอนแล้วส่งสลิปในแชทได้เลยครับ' }; } },
     { name: 'ยืนยัน', make() { const t = o.deal(), n = val(o.note), ask = val(o.char) ? 'กำลังส่ง M ให้ตัวละครนี้ครับ ขอบคุณครับ' : 'ส่งชื่อตัวละครที่จะรับ M กลับมาในแชทด้วยนะครับ'; return { need: t.net ? '' : none,
-      card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who(o.who), ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], free(t), char(), n && ['กำหนดส่ง', n]], total: ['จำนวนที่จะได้รับ', nice(t.get, 3), 'M'], note: ask },
+      card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who(o.who), ['ยอดที่ได้รับ', baht(t.net) + ' บาท', 'coin'], free(t), char(), n && ['กำหนดส่ง', n]], total: ['จำนวนที่จะได้รับ', nice(t.get, 3), 'M'], note: ask },
       text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText(o.who) + 'ยอด: ' + baht(t.net) + ' บาท\nจำนวนที่จะได้รับ: ' + got(t) + '\n' + charText() + (n ? 'กำหนดส่ง: ' + n + '\n' : '') + '\n' + (val(o.char) ? '' : '📝 ') + ask }; } },
     { name: 'ส่งแล้ว', make() { const t = o.deal(); return { need: t.net ? '' : none,
       card: { theme: 'red', title: 'ส่ง M เรียบร้อย', rows: [who(o.who), char(), ['ยอดที่ชำระ', baht(t.net) + ' บาท'], free(t)], total: ['ส่งแล้ว', nice(t.get, 3), 'M'], note: 'เช็กยอดในเกมได้เลยครับ ขอบคุณที่ใช้บริการครับ' },
@@ -1005,8 +1011,8 @@ const VIEWS = {
       card: { theme: 'amber', title: 'แจ้งชำระเงิน', rows: [who('jCustomer'), ['งาน', jType + ' ' + hoursText()], ...questRows(), t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
       text: '💵 ยอดโอน ' + baht(t.net) + ' บาท\n' + whoText('jCustomer') + 'งาน: ' + jType + ' ' + hoursText() + (flat() ? '\n' + questLine().trim() : '') + (t.item ? '\n' + freeText(t).trim() : '') + accountText() + '\n\nโอนแล้วส่งสลิปในแชทได้เลยครับ' }; } },
     { name: 'ยืนยัน', make() { const t = T.job(); return { need: !t.net ? 'ใส่ชั่วโมงและราคาก่อน' : val('jStart') ? '' : 'ใส่เวลาเริ่มก่อน',
-      card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who('jCustomer'), ['งาน', jType], ...questRows(), ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], ['วันที่', thaiDate()], ['คาดว่าเสร็จ', endTime() && endTime() + ' น.'], freeRow(t)], total: ['เข้าไอดีเวลา', val('jStart') || '--:--', 'น.'], note: 'ตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' },
-      text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText('jCustomer') + questLine() + 'ยอด: ' + baht(t.net) + ' บาท\nวันที่: ' + thaiDate() + '\n⏰ เข้าไอดีเวลา ' + val('jStart') + ' น.\nคาดว่าเสร็จ ' + endTime() + ' น. (' + hoursText() + ')\n' + freeText(t) + '\nตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' }; } },
+      card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who('jCustomer'), ['งาน', jType], ...questRows(), ['ยอดที่ได้รับ', baht(t.net) + ' บาท', 'coin'], ['วันที่', thaiDate()], ['คาดว่าเสร็จ', endTime() && endTime() + ' น.'], freeRow(t)], total: ['เข้าไอดีเวลา', val('jStart') || '--:--', 'น.'], ask: true, safe: askLogin(), note: 'ตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' },
+      text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText('jCustomer') + questLine() + 'ยอด: ' + baht(t.net) + ' บาท\nวันที่: ' + thaiDate() + '\n⏰ เข้าไอดีเวลา ' + val('jStart') + ' น.\nคาดว่าเสร็จ ' + endTime() + ' น. (' + hoursText() + ')\n' + freeText(t) + (askLogin() ? '\n🔒 ' + askLogin().join('\n') + '\n' : '') + '\nตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' }; } },
     { name: 'เริ่มงาน', make() { return { need: !val('jStart') ? 'ใส่เวลาเริ่มก่อน' : val('jYt') ? '' : 'ใส่ลิงก์ YouTube ก่อน ถ้าไม่ได้สตรีมใส่ -', textFirst: true,
       card: { start: true, title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], ...spotRows(), ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', live()]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
       text: '🔴 เริ่มงานแล้วครับ\n' + whoText('jCustomer') + 'งาน: ' + jType + '\n' + spotLine() + 'คาดว่าเสร็จประมาณ ' + endTime() + ' น.' + (live() && '\n\nดูสดได้ที่\n' + live()) }; } },
@@ -1053,6 +1059,11 @@ const THEMES = {
     hot: [[0, '#ffe680'], [.16, '#f59a14'], [.5, '#9a5505'], [1, '#2c1803']], tone: [[0, '#ffb52e'], [.3, '#dd870f'], [.65, '#8a4d05'], [1, '#2a1703']], ray: ['rgba(30,14,0,.32)', 'rgba(255,220,120,.24)', 'rgba(255,225,130,.32)'] }
 };
 // สีรูปตามขั้น: ราคากับส่งแล้วแดง รอโอนหรือรอรับเหลืองส้ม ได้รับแล้วเขียว (card.theme) ส่วนนี้เป็นสีประจำเมนู ใช้กับแบนเนอร์และรูปเรท
+// deep = พื้นทั้งรูป, rays = แสงหลังโลโก้, name = ไล่สีคำว่า SUTLO, out = ขอบหัวข้อ, plate = แถบยอดรวม
+Object.assign(THEMES.red, { deep: ['#5f1012', '#430c0e', '#2c0809', '#26070a', '#470c0f'], rays: '255,96,60', name: ['#ffd6cc', '#ff6a5c', '#c9201f', '#ff8d7a'], out: '#a5161a', plate: ['#c8202a', '#e02833', '#a3131c', '#8a0f17'] });
+Object.assign(THEMES.green, { deep: ['#0f5638', '#0c4229', '#072b1c', '#06231a', '#0c4029'], rays: '110,255,170', name: ['#e4ffe9', '#7fe8a0', '#1f9c55', '#8af0ac'], out: '#0c7040', plate: ['#17804a', '#1f9d5a', '#0e6338', '#0a4f2c'] });
+Object.assign(THEMES.sky, { deep: ['#0f4a70', '#0b3653', '#072437', '#061d2d', '#0b3a59'], rays: '120,215,255', name: ['#e6f8ff', '#7fd4ff', '#1c86c4', '#8fdcff'], out: '#0b5f94', plate: ['#1579b0', '#1b93d2', '#0d5f90', '#0a4a72'] });
+Object.assign(THEMES.amber, { deep: ['#5e3a0c', '#452a09', '#2d1a07', '#251507', '#4a2d0a'], rays: '255,200,90', name: ['#fff3c8', '#ffd05a', '#c98312', '#ffdc80'], out: '#8a4e08', plate: ['#a35c08', '#b96c0e', '#7f4506', '#633504'] });
 const VIEW_THEME = { m: 'green', msell: 'green', mbuy: 'sky' };
 let C = THEMES.red;
 const F = (w, s, n) => `${w} ${s}px ${n ? "Kanit, 'IBM Plex Sans Thai'" : "'IBM Plex Sans Thai', Kanit"}, sans-serif`;
@@ -1131,17 +1142,56 @@ function burst(x, cx, cy, l, top, w, h, reach, hot, th = C) {   // แสงพ�
   }
   x.restore();
 }
-function header(x, t) {              // หัวบิล: แสงแดง ตัวละคร และชื่อ
-  const h = 400, cx = 226, cy = 194, R = 150;
-  x.save(); x.beginPath(); x.rect(0, 0, W, h); x.clip();
-  burst(x, cx, cy, 0, 0, W, h, 900, true); let g;
-  g = x.createLinearGradient(0, h - 170, 0, h); g.addColorStop(0, `rgba(${C.shade},0)`); g.addColorStop(1, C.bg); x.fillStyle = g; x.fillRect(0, h - 170, W, 171);
-  g = x.createLinearGradient(400, 0, 620, 0); g.addColorStop(0, `rgba(${C.shade2},0)`); g.addColorStop(1, `rgba(${C.shade2},.5)`); x.fillStyle = g; x.fillRect(400, 0, W - 400, h);
-  x.restore();
-  goldLogo(x); [[96, 58, 20], [392, 92, 30], [408, 318, 18], [80, 346, 24], [1010, 70, 22]].forEach(q => spark(x, ...q));
-  const f = F(600, 83, 1), l = 416; t('KAMPAN', l + 8, 196, f, '#ffffff'); const kw = x.measureText('KAMPAN').width; t('SUTLO', l + 8 + kw, 196, f, C.name2);
-  t('วิ่งเควส · กด Cash · ขาย M', l + 12, 254, F(500, 41), C.tag);
-  return 470;
+function backdrop(x, H, lite) {         // พื้นสีเต็มรูป แสงหลังโลโก้ และพลุกระดาษทองรอบขอบ
+  x.fillStyle = shades(x, 0, H, C.deep); x.fillRect(0, 0, W, H); if (H < 400) return;
+  x.save(); x.beginPath(); x.rect(0, 0, W, 900); x.clip(); x.globalCompositeOperation = 'lighter'; const g = x.createRadialGradient(226, 194, 100, 226, 194, 700); g.addColorStop(0, `rgba(${C.rays},.3)`); g.addColorStop(.5, `rgba(${C.rays},.09)`); g.addColorStop(1, `rgba(${C.rays},0)`); x.fillStyle = g;
+  for (let i = 0; i < 40; i++) { const a = i * Math.PI / 20 + (i % 3) * .03, q = [.022, .05, .035][i % 3]; x.beginPath(); x.moveTo(226, 194); for (const k of [-q, q]) x.lineTo(226 + Math.cos(a + k) * 900, 194 + Math.sin(a + k) * 900); x.closePath(); x.fill(); }
+  x.restore(); x.save(); for (const l of [0, W]) { const v = x.createLinearGradient(l, 0, l ? W - 260 : 260, 0); v.addColorStop(0, 'rgba(0,0,0,.34)'); v.addColorStop(1, 'rgba(0,0,0,0)'); x.fillStyle = v; x.fillRect(l ? W - 260 : 0, 0, 260, H); } x.restore();
+  const n = dice(47); for (let i = 0; i < H / 34; i++) { const l = n() < .5; x.fillStyle = `rgba(255,${190 + n() * 50 | 0},100,${.2 + n() * .5})`; x.beginPath(); x.arc(l ? 24 + n() * 18 : W - 42 + n() * 18, 380 + n() * (H - 640), 1.3 + n() * 2.6, 0, 7); x.fill(); }
+  const k = lite ? .6 : 1; confetti(x, 440, 34, 570, 60, Math.round(9 * k), 5, 1.3); confetti(x, 860, 300, 170, 70, 4, 31, 1.4); confetti(x, 30, 330, 60, 60, 2, 13, 1.3);
+  for (const [l, sd] of [[16, 71], [W - 46, 83]]) confetti(x, l, 640, 30, H - 940, Math.round(H / 260 * k), sd, 1.5);
+}
+function header(x, t) {              // หัวบิล: ตัวละครในวงทอง และชื่อร้านแบบโลหะ
+  goldLogo(x); [[96, 58, 22], [392, 92, 34], [408, 318, 20], [80, 346, 26]].forEach(q => spark(x, ...q));
+  const f = fitFont(x, 'KAMPANSUTLO', 82, W - PAD - 424), kw = x.measureText('KAMPAN').width; glowText(x, 'KAMPAN', 424, 200, F(600, f, 1), f, SILVER, 'left'); glowText(x, 'SUTLO', 424 + kw, 200, F(600, f, 1), f, C.name, 'left');
+  spark(x, W - PAD - 14, 142, 34); t('วิ่งเควส · กด Cash · ขาย M', 428, 260, F(500, 41), '#fffaf2'); return 470;
+}
+function wing(x, cx, cy, d) {          // ปีกทองกับดาว d = ด้าน
+  x.save(); x.translate(cx, cy); x.scale(d, 1); x.shadowColor = 'rgba(0,0,0,.5)'; x.shadowBlur = 8; x.shadowOffsetY = 4;
+  for (let i = 4; i >= 0; i--) { const a = -.72 + i * .2, len = 122 - i * 15; x.save(); x.rotate(a); const g = x.createLinearGradient(0, 0, len, 0); ['#7d4c10', '#e2ac46', '#fff2b8', '#c8892a'].forEach((c, k) => g.addColorStop(k / 3, c)); x.fillStyle = g; x.beginPath(); x.moveTo(0, -8); x.bezierCurveTo(len * .4, -4, len * .75, -6, len, -20); x.bezierCurveTo(len * .95, 6, len * .6, 20, 0, 13); x.closePath(); x.fill(); x.restore(); }
+  x.shadowColor = '#ffae2e'; x.shadowBlur = 18; x.fillStyle = shades(x, -40, 36, GOLD); star(x, 0, 6, 38); x.shadowColor = 'transparent'; x.fillStyle = 'rgba(255,250,220,.6)'; star(x, 0, 4, 21); x.restore();
+}
+function streamer(x, px, py, d, s = 1) {   // ริบบิ้นม้วน
+  x.save(); x.translate(px, py); x.scale(d * s, s); x.shadowColor = 'rgba(0,0,0,.45)'; x.shadowBlur = 7; x.shadowOffsetY = 4;
+  [[[0, 0], [26, 34], [52, 20], [44, 58], 0], [[44, 58], [36, 92], [84, 60], [96, 84], 1], [[96, 84], [104, 104], [88, 118], [120, 120], 0]].forEach(([a, b, c, e, dark]) => {
+    const g = x.createLinearGradient(a[0], a[1], e[0], e[1]); (dark ? ['#7a480d', '#c08a2c', '#8a5512'] : ['#b57a20', '#fff0b0', '#d59b38']).forEach((v, i) => g.addColorStop(i / 2, v)); x.fillStyle = g; const w = 17;
+    x.beginPath(); x.moveTo(...a); x.bezierCurveTo(...b, ...c, ...e); x.lineTo(e[0], e[1] + w); x.bezierCurveTo(c[0], c[1] + w, b[0], b[1] + w, a[0], a[1] + w); x.closePath(); x.fill();
+  }); x.restore();
+}
+function flourish(x, px, py, s, sx, sy, dark) {      // ลายกนกมุมกรอบ
+  x.save(); x.translate(px, py); x.scale(sx * s / 100, sy * s / 100); const g = x.createLinearGradient(0, 0, 90, 90); (dark ? ['#8a5814', '#a87224', '#8a5814'] : ['#fff0b4', '#dca543', '#a87224']).forEach((c, i) => g.addColorStop(i / 2, c)); x.strokeStyle = x.fillStyle = g; x.lineWidth = 5; x.lineCap = 'round';
+  for (const m of [0, 1]) { x.save(); if (m) x.transform(0, 1, 1, 0, 0, 0); x.beginPath(); x.moveTo(26, 26); x.bezierCurveTo(36, 8, 66, 2, 100, 5); x.moveTo(26, 26); x.bezierCurveTo(46, 46, 68, 34, 60, 21); x.bezierCurveTo(54, 13, 43, 19, 48, 27); x.moveTo(66, 7); x.bezierCurveTo(70, 24, 90, 26, 88, 15); x.stroke(); x.restore(); }
+  x.beginPath(); x.moveTo(3, 3); x.quadraticCurveTo(28, 6, 32, 32); x.quadraticCurveTo(6, 28, 3, 3); x.fill(); x.restore();
+}
+const corners = (x, l, y, w, h, s, dark) => { for (const [a, b] of [[1, 1], [-1, 1], [1, -1], [-1, -1]]) flourish(x, a > 0 ? l : l + w, b > 0 ? y : y + h, s, a, b, dark); };
+function coin(x, cx, cy, r, rot = 0) {
+  x.save(); x.translate(cx, cy); x.rotate(rot); x.scale(1, .86); x.fillStyle = '#7d4a0c'; x.beginPath(); x.arc(r * .1, r * .16, r, 0, 7); x.fill(); x.fillStyle = shades(x, -r, r, ['#fff3b8', '#f5c650', '#c98a22']); x.beginPath(); x.arc(0, 0, r, 0, 7); x.fill();
+  x.strokeStyle = '#a86a16'; x.lineWidth = r * .1; x.beginPath(); x.arc(0, 0, r * .74, 0, 7); x.stroke(); x.fillStyle = '#8f5710'; x.font = F(600, r * 1.05, 1); x.textAlign = 'center'; x.fillText('฿', 0, r * .37); x.restore();
+}
+function headline(x, s, y, lite) {     // หัวข้อทองหนามีขอบสี ข้างๆ เป็นปีก ช่อใบไม้ หรือดาวตามสีของขั้น
+  const f = fitFont(x, s, lite ? 98 : 112, lite ? W - PAD * 2 - 10 : 620), half = x.measureText(s).width / 2, mid = W / 2, room = W / 2 - 30 - half;
+  if (!lite) {
+    streamer(x, 26, y - 62, 1, .86); streamer(x, W - 26, y - 72, -1, .86);
+    for (const d of [-1, 1]) if (C === THEMES.red) { const c = mid + d * (half + 22); laurel(x, c, y - 34, 62, d > 0 ? Math.PI * .42 : Math.PI * .58, d > 0 ? -Math.PI * .4 : Math.PI * 1.4, 9, 27); } else if (room > 150) wing(x, mid + d * (half + 52), y - 36, d);
+  }
+  x.save(); x.font = F(600, f, 1); x.textAlign = 'center'; x.lineJoin = 'round'; x.shadowColor = 'rgba(0,0,0,.6)'; x.shadowBlur = 20; x.shadowOffsetY = 8; x.lineWidth = f * .2; x.strokeStyle = C.out; x.strokeText(s, mid, y); x.shadowColor = 'transparent'; x.lineWidth = f * .085; x.strokeStyle = '#6b3508'; x.strokeText(s, mid, y); x.restore();
+  glowText(x, s, mid, y, F(600, f, 1), f, ['#fffbe2', '#ffe9a6', '#dc9f36', '#ffe193'], 'center', 'rgba(90,40,0,.5)'); spark(x, mid + half - 14, y - f * .72, 32); spark(x, mid - half - 6, y + 8, 18);
+}
+function plate(x, l, y, w, h) {        // แถบยอดรวม: ป้ายมุมตัดขอบทองสองชั้น
+  const path = (a, c) => { const L = l + a, R = l + w - a, T = y + a, B = y + h - a; x.beginPath(); [[L + c, T], [R - c, T], [R - c * .5, T + c * .5], [R, T + c * .9], [R, B - c * .9], [R - c * .5, B - c * .5], [R - c, B], [L + c, B], [L + c * .5, B - c * .5], [L, B - c * .9], [L, T + c * .9], [L + c * .5, T + c * .5]].forEach(q => x.lineTo(...q)); x.closePath(); };
+  x.save(); x.shadowColor = 'rgba(255,180,60,.6)'; x.shadowBlur = 26; path(0, 34); x.fillStyle = shades(x, y, y + h, C.plate); x.fill(); x.restore();
+  x.save(); path(0, 34); x.clip(); x.globalCompositeOperation = 'lighter'; const cx = l + w - 230, cy = y + h * .62, g = x.createRadialGradient(cx, cy, 20, cx, cy, 380); g.addColorStop(0, `rgba(${C.rays},.15)`); g.addColorStop(1, `rgba(${C.rays},0)`); x.fillStyle = g; x.fillRect(l, y, w, h); for (let i = 0; i < 22; i++) { const a = i * Math.PI / 11; x.beginPath(); x.moveTo(cx, cy); for (const k of [-.06, .06]) x.lineTo(cx + Math.cos(a + k) * 420, cy + Math.sin(a + k) * 420); x.closePath(); x.fill(); } x.globalCompositeOperation = 'source-over'; x.fillStyle = 'rgba(255,255,255,.09)'; x.fillRect(l, y, w, h * .48); x.restore();
+  x.lineWidth = 6; x.strokeStyle = shades(x, y, y + h, GOLD); path(0, 34); x.stroke(); x.lineWidth = 2; x.strokeStyle = 'rgba(255,232,160,.7)'; path(12, 28); x.stroke(); spark(x, l + 96, y, 36); spark(x, l + w - 180, y + h, 26); spark(x, l, y + h / 2, 32); spark(x, l + w, y + h / 2, 38);
 }
 function spin(x, cx, cy, r, from, to, col) {       // เส้นโค้งมีหัวลูกศร บอกทิศที่หมุน
   const d = Math.sign(to - from), ex = cx + Math.cos(to) * r, ey = cy + Math.sin(to) * r, a = to + d * Math.PI / 2;
@@ -1154,12 +1204,9 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
   const line = (l, top, w, h, r, lw = 3) => { x.lineWidth = lw; x.strokeStyle = shades(x, top, top + h, ['#e8c27a', '#94682c', '#d9a850']); x.beginPath(); x.roundRect(l, top, w, h, r); x.stroke(); };
   const panel = (l, top, w, h, r) => { box(l, top, w, h, r, C.panel); line(l, top, w, h, r); };
   const rule = y => { x.fillStyle = 'rgba(232,194,122,.38)'; x.fillRect(PAD, y, W - PAD * 2, 2); };
-  let y; x.textBaseline = 'alphabetic'; x.fillStyle = C.bg; x.fillRect(0, 0, W, H);
-  if (H > 400) { const g = x.createRadialGradient(W / 2, H + 120, 0, W / 2, H + 120, 760); g.addColorStop(0, `rgba(${C.foot},.42)`); g.addColorStop(1, `rgba(${C.foot},0)`); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-  y = header(x, t);
-  y += 14; const ts = fitFont(x, c.title, 92, W - PAD * 2 - 20); glowText(x, c.title, W / 2, y, F(600, ts, 1), ts, ['#fffbe0', '#ffe08a', '#e0a63a', '#f7cf6a']); y += 52; shineLine(x, W / 2 - 330, y, 660); ornament(x, W / 2, y + 1, 220); y += 44;
-
-  if (c.sub) { y += 26; t(c.sub, W / 2, y, F(500, 46), C.text, 'center'); y += 44; }
+  const lite = !!(c.schedule || c.quests || c.slots); let y; x.textBaseline = 'alphabetic'; backdrop(x, H, lite);
+  y = header(x, t) + 26; headline(x, c.title, y, lite); y += 62;
+  if (c.sub) { y += 16; t(c.sub, W / 2, y, F(500, 46), C.text, 'center'); y += 44; }
 
   if (c.promo) {                                  // คูปอง: ซ้ายส่วนลดตัวใหญ่ ขวาชื่อโปรกับของแถม
     const p = c.promo, terms = p.lab ? p.terms : promoTerms(p), L = PAD, BW = W - PAD * 2, SW = 330, tx = L + SW + 44, tw = BW - SW - 80;
@@ -1169,7 +1216,7 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     x.save(); x.beginPath(); x.roundRect(L, y, BW, h, 20); x.clip();
     const g = x.createLinearGradient(L, y, L + BW, y + h); g.addColorStop(0, '#ffd982'); g.addColorStop(1, '#ffb43e'); x.fillStyle = g; x.fillRect(L, y, BW, h);
     burst(x, L + SW / 2, y + h / 2, L, y, SW, h, 420); x.restore();
-    x.fillStyle = C.bg; for (const cy of [y, y + h]) { x.beginPath(); x.arc(L + SW, cy, 20, 0, Math.PI * 2); x.fill(); }
+    x.fillStyle = C.deep[1]; for (const cy of [y, y + h]) { x.beginPath(); x.arc(L + SW, cy, 20, 0, Math.PI * 2); x.fill(); }
     x.save(); x.strokeStyle = 'rgba(70,16,8,.55)'; x.lineWidth = 4; x.setLineDash([12, 11]); x.beginPath(); x.moveTo(L + SW, y + 32); x.lineTo(L + SW, y + h - 30); x.stroke(); x.restore();
     const mx = L + SW / 2, my = y + h / 2, pc = pUnit === '%', lab = p.lab || (p.off && ['ลด', '', pc ? 'ทุกช่วงเวลา' : 'บาทต่อชั่วโมง']), big = p.lab ? p.lab[1] : p.off ? nice(p.off) + (pc ? '%' : '') : 'ฟรี';
     let fs = lab ? 124 : 132; x.font = F(600, fs, 1); while (fs > 60 && x.measureText(big).width > SW - 56) { fs -= 4; x.font = F(600, fs, 1); }
@@ -1237,22 +1284,23 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     c.prep.forEach(([k, name], i) => { const l = PAD + i * (w + gap); panel(l, y, w, 268, 12); itemCard(x, l + w / 2, y + 106, k); t(name, l + w / 2, y + 242, F(600, 44), C.text, 'center'); });
     y += 268;
   }
-  const glass = 'rgba(' + C.panel.match(/\w\w/g).map(v => parseInt(v, 16)).join() + ',.88)', list = (c.rows || []).filter(r => r && r[1]); if (list.length) y = goldRows(x, t, list, y, 0, 0, glass) - 26;
+  const glass = 'rgba(' + C.panel.match(/\w\w/g).map(v => parseInt(v, 16)).join() + ',.7)', list = (c.rows || []).filter(r => r && r[1]); if (list.length) y = goldRows(x, t, list, y, 0, 0, glass) - 26;
   if (c.total) {
-    y += 34; x.save(); x.beginPath(); x.roundRect(PAD, y, W - PAD * 2, 158, 16); x.clip(); x.fillStyle = C.bar; x.fillRect(PAD, y, W, 158); x.globalAlpha = .5; burst(x, W - PAD - 40, y + 200, PAD, y, W - PAD * 2, 158, 1000); x.restore();
-    x.save(); x.shadowColor = 'rgba(255,180,60,.65)'; x.shadowBlur = 22; x.lineWidth = 6; x.strokeStyle = shades(x, y, y + 158, GOLD); x.beginPath(); x.roundRect(PAD, y, W - PAD * 2, 158, 16); x.stroke(); x.restore(); spark(x, PAD + 90, y, 34); spark(x, W - PAD, y + 80, 30);
-    const unit = c.total[2] || 'บาท', d = '#ffffff', base = y + 108;
-    t(c.total[0], PAD + 36, y + 96, F(600, 44), d);
-    x.font = F(600, 50, 1); const uw = x.measureText(unit).width; t(unit, W - PAD - 36, base, F(600, 50, 1), d, 'right'); t(c.total[1], W - PAD - 36 - uw - 18, base, F(600, 104, 1), d, 'right');
+    y += 34; plate(x, PAD - 8, y, W - PAD * 2 + 16, 158); const unit = c.total[2] || 'บาท', R = W - PAD - 40, base = y + 116;
+    x.font = F(600, 50, 1); const uw = x.measureText(unit).width; x.font = F(600, 44); const lw = x.measureText(c.total[0]).width, money = unit === 'บาท', s = fitFont(x, c.total[1], 112, W - PAD * 2 - lw - uw - (money ? 220 : 130)), nw = x.measureText(c.total[1]).width;
+    t(c.total[0], PAD + 40, y + 96, F(600, 44), '#ffffff'); x.save(); x.lineJoin = 'round'; x.lineWidth = 9; x.strokeStyle = C.plate[3]; x.textAlign = 'right'; x.font = F(600, 50, 1); x.strokeText(unit, R, base); x.font = F(600, s, 1); x.strokeText(c.total[1], R - uw - 16, base); x.restore();
+    glowText(x, unit, R, base, F(600, 50, 1), 50, GOLD_TXT, 'right', 'rgba(40,10,0,.8)'); glowText(x, c.total[1], R - uw - 16, base, F(600, s, 1), s, ['#ffffff', '#fff3c4', '#ffd976', '#fff0b8'], 'right', 'rgba(50,14,0,.85)');
+    if (money) { coin(x, R - uw - nw - 56, y + 108, 24, -.4); coin(x, R - 18, y + 42, 21, .35); spark(x, R - uw - nw - 40, y + 46, 18); }
     y += 158;
   }
   if (c.pay && hasAccount()) {
     y += 26; if (accountRows().length) y = goldRows(x, t, accountRows(), y, 0, 0, glass) - 26;
     if (qrImg) { const k = Math.min(480 / qrImg.naturalWidth, 640 / qrImg.naturalHeight), w = qrImg.naturalWidth * k, h = qrImg.naturalHeight * k; y += 14; box((W - w) / 2 - 24, y, w + 48, h + 48, 12, '#fff'); x.drawImage(qrImg, (W - w) / 2, y + 24, w, h); y += h + 48; }
   }
+  if (c.safe) y = safeBox(x, t, c.safe, y + 30) - 26;
   if (c.note) {                                   // ข้อความปิดท้าย: แถบเหลืองตัวเข้ม
     const n = noteLines(x, c.note, W - PAD * 2 - 56), lh = Math.round(n.fs * 1.3), h = n.lines.length * lh + 48, bw = W - PAD * 2;
-    y += 32; x.save(); x.shadowColor = 'rgba(255,170,50,.55)'; x.shadowBlur = 24; box(PAD, y, bw, h, 16, shades(x, y, y + h, ['#fff0ae', '#f3c85a', '#dba53a', '#f0c255', '#ffe48e'])); x.restore(); x.lineWidth = 2.5; x.strokeStyle = '#fff3c4'; x.beginPath(); x.roundRect(PAD + 7, y + 7, bw - 14, h - 14, 11); x.stroke(); spark(x, PAD, y + h / 2, 38); spark(x, PAD + bw, y + h / 2, 38);
+    y += 32; x.save(); x.shadowColor = 'rgba(255,170,50,.55)'; x.shadowBlur = 24; box(PAD, y, bw, h, 16, shades(x, y, y + h, ['#fff0ae', '#f3c85a', '#dba53a', '#f0c255', '#ffe48e'])); x.restore(); x.lineWidth = 2.5; x.strokeStyle = '#fff3c4'; x.beginPath(); x.roundRect(PAD + 7, y + 7, bw - 14, h - 14, 11); x.stroke(); if (n.lines.length > 1) corners(x, PAD + 14, y + 14, bw - 28, h - 28, 52, true); spark(x, PAD, y + h / 2, 40); spark(x, PAD + bw, y + h / 2, 40); spark(x, PAD + 190, y, 26); spark(x, W - PAD - 150, y + h, 30);
     n.lines.forEach((s, i) => t(s, W / 2, y + 24 + i * lh + lh * .76, F(600, n.fs), '#2a1603', 'center')); y += h;
   }
   y += 52; rule(y); y += 50;
@@ -1294,7 +1342,7 @@ function carsBlock(x, t, box, y, cars) {      // รถหลายคัน: �
 // ====== รูปส่งงานแบบฉลองจบงาน: ทอง พลุ ริบบิ้น วาดเองทั้งหมด ======
 const dice = seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;      // สุ่มแบบได้ผลเดิมทุกครั้ง รูปจึงไม่ขยับตอนพิมพ์
 const shades = (x, y0, y1, list) => { const g = x.createLinearGradient(0, y0, 0, y1); list.forEach((c, i) => g.addColorStop(i / (list.length - 1), c)); return g; };
-const GOLD = ['#fff4c8', '#f2c65a', '#b8781c', '#f0c257', '#fff0b4'], GOLD_TXT = ['#fff8dc', '#fbdc86', '#e3a93c', '#f6d071'], SILVER = ['#ffffff', '#f6ece0', '#cdb9a6', '#f3e6d6'];
+const GOLD = ['#fff4c8', '#f2c65a', '#b8781c', '#f0c257', '#fff0b4'], GOLD_TXT = ['#fff8dc', '#fbdc86', '#e3a93c', '#f6d071'], SILVER = ['#ffffff', '#f4f1ee', '#c2bab4', '#f1ece8'];
 function glowText(x, s, px, y, font, size, colors, al = 'center', glow = 'rgba(0,0,0,.75)') {
   x.save(); x.font = font; x.textAlign = al; x.shadowColor = glow; x.shadowBlur = size * .16; x.shadowOffsetY = size * .05; x.fillStyle = shades(x, y - size * .78, y + size * .12, colors); x.fillText(s, px, y); x.restore();
 }
@@ -1312,10 +1360,10 @@ function firework(x, cx, cy, r, seed, a = 1) {
   }
   x.restore(); spark(x, cx, cy, r * .3, a);
 }
-function confetti(x, l, top, w, h, count, seed) {
+function confetti(x, l, top, w, h, count, seed, big = 1) {
   const n = dice(seed);
   for (let i = 0; i < count; i++) {
-    const px = l + n() * w, py = top + n() * h, s = 9 + n() * 13; x.save(); x.translate(px, py); x.rotate(n() * 6.28); x.globalAlpha = .55 + n() * .45; const g = x.createLinearGradient(-s, 0, s, 0); g.addColorStop(0, '#8a5312'); g.addColorStop(.5, '#ffe596'); g.addColorStop(1, '#c78a26'); x.fillStyle = x.strokeStyle = g;
+    const px = l + n() * w, py = top + n() * h, s = (9 + n() * 13) * big; x.save(); x.translate(px, py); x.rotate(n() * 6.28); x.globalAlpha = .55 + n() * .45; const g = x.createLinearGradient(-s, 0, s, 0); g.addColorStop(0, '#8a5312'); g.addColorStop(.5, '#ffe596'); g.addColorStop(1, '#c78a26'); x.fillStyle = x.strokeStyle = g;
     if (i % 4 === 0) { x.lineWidth = 5; x.lineCap = 'round'; x.beginPath(); x.moveTo(-s * 1.6, 0); x.bezierCurveTo(-s, -s * 1.5, -s * .2, s * 1.5, s * .4, 0); x.quadraticCurveTo(s, -s * 1.2, s * 1.6, 0); x.stroke(); }
     else { x.beginPath(); x.moveTo(-s, -s * .3); x.quadraticCurveTo(0, -s * .8, s, -s * .2); x.lineTo(s * .9, s * .35); x.quadraticCurveTo(0, -s * .15, -s * .9, s * .35); x.closePath(); x.fill(); }
     x.restore();
@@ -1365,10 +1413,15 @@ function goldLogo(x) {                 // โลโก้ในวงทอง�
 }
 function goldRows(x, t, list, y, top = 0, tail = 0, fill = '') {      // แผงข้อมูลงาน top/tail = เผื่อที่ให้กล่องที่ทับหัวท้าย
   const L = PAD, R = W - PAD, BW = W - PAD * 2; let g;
-  const rows = (list || []).filter(r => r && r[1]).map(([k, v, big]) => { x.font = F(400, 38); const kl = wrap(x, String(k), 480), kw = Math.max(...kl.map(a => x.measureText(a).width)), f = big ? F(600, 56, 1) : F(500, 41); x.font = f; const vl = wrap(x, String(v), BW - 24 - kw - 40); return { k: kl, v: vl, f, h: Math.max(kl.length, vl.length) * 52 + 26 }; }), ph = rows.reduce((n, r) => n + r.h, 0) + 28 + top + tail, pl = 42, pw = W - 84;
+  const rows = (list || []).filter(r => r && r[1]).map(([k, v, big]) => { x.font = F(400, 38); const kl = wrap(x, String(k), 480), kw = Math.max(...kl.map(a => x.measureText(a).width)), coin = big === 'coin', f = coin ? F(600, 44, 1) : big ? F(600, 56, 1) : F(500, 41); x.font = f; const vl = wrap(x, String(v), BW - 24 - kw - 40); return { k: kl, v: vl, f, coin, h: Math.max(kl.length, vl.length) * 52 + 26 }; }), ph = rows.reduce((n, r) => n + r.h, 0) + 28 + top + tail, pl = 42, pw = W - 84;
   y += 14; x.save(); x.fillStyle = fill || 'rgba(70,44,42,.72)'; x.beginPath(); x.roundRect(pl, y, pw, ph, 22); x.fill(); x.clip(); g = x.createLinearGradient(pl, y, pl + pw * .6, y + ph); g.addColorStop(0, 'rgba(255,255,255,.13)'); g.addColorStop(.62, 'rgba(255,255,255,.05)'); g.addColorStop(.63, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(pl, y, pw, ph); x.restore();
-  x.lineWidth = 3; x.strokeStyle = shades(x, y, y + ph, ['#e8c27a', '#7d5122', '#d9a850']); x.beginPath(); x.roundRect(pl, y, pw, ph, 22); x.stroke(); if (!top && !fill) ornament(x, W / 2, y, 330);
-  let q = y + 14 + top; rows.forEach((r, i) => { if (i) shineLine(x, pl + 24, q, pw - 48, .75); r.k.forEach((s, j) => t(s, L + 8, q + 52 + j * 52, F(400, 38), C.mute)); r.v.forEach((s, j) => t(s, R - 8, q + 52 + j * 52, r.f, '#fffaf2', 'right')); q += r.h; }); return y + ph + 26;
+  x.lineWidth = 3; x.strokeStyle = shades(x, y, y + ph, ['#e8c27a', '#7d5122', '#d9a850']); x.beginPath(); x.roundRect(pl, y, pw, ph, 22); x.stroke(); if (!top && !fill) ornament(x, W / 2, y, 330); if (fill) { if (rows.length > 1) corners(x, pl + 5, y + 5, pw - 10, ph - 10, 58); shineLine(x, W / 2 - 260, y - 1, 520); shineLine(x, W / 2 - 260, y + ph - 1, 520); spark(x, W / 2, y + ph, 24, .8); }
+  let q = y + 14 + top; rows.forEach((r, i) => { if (i) shineLine(x, pl + 24, q, pw - 48, .75); r.k.forEach((s, j) => t(s, L + 8, q + 52 + j * 52, F(400, 38), C.mute)); r.v.forEach((s, j) => t(s, R - 8, q + 52 + j * 52, r.f, r.coin ? '#ffd978' : '#fffaf2', 'right')); if (r.coin) { const cx = R - 8 - x.measureText(r.v[0]).width - 40; coin(x, cx, q + 38, 21, -.3); spark(x, cx - 26, q + 22, 13); } q += r.h; }); return y + ph + 26;
+}
+function safeBox(x, t, say, y) {        // กล่องกุญแจ: เรื่องรหัสผ่าน
+  const L = PAD, BW = W - PAD * 2;
+  x.fillStyle = 'rgba(0,0,0,.4)'; x.beginPath(); x.roundRect(L, y, BW, 136, 16); x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(232,194,122,.55)'; x.stroke(); lockIcon(x, L + 66, y + 56, 34);
+  const s = fitFont(x, say[0], 38, BW - 150); t(say[0], L + 122, y + 56, F(600, s, 1), '#fff3dc'); let z = 38; x.font = F(500, z); while (z > 24 && x.measureText(say[1]).width > BW - 150) x.font = F(500, --z); t(say[1], L + 122, y + 106, F(500, z), '#ffcf66'); return y + 162;
 }
 function goldFoot(x, t, y) {
   const L = PAD, R = W - PAD, BW = W - PAD * 2;
@@ -1486,10 +1539,7 @@ function paintWin(x, c, H) {           // เหมือน paint: คืนค
     }
   }
   y = goldRows(x, t, c.rows, y);
-  if (c.safe) {                        // เตือนเปลี่ยน Password
-    x.fillStyle = 'rgba(20,6,6,.55)'; x.beginPath(); x.roundRect(L, y, BW, 136, 16); x.fill(); x.lineWidth = 2; x.strokeStyle = 'rgba(232,194,122,.55)'; x.stroke(); lockIcon(x, L + 66, y + 56, 34);
-    const s = fitFont(x, c.safe[0], 38, BW - 150); t(c.safe[0], L + 122, y + 56, F(600, s, 1), '#fff3dc'); t(c.safe[1], L + 122, y + 106, F(500, 38), '#ffcf66'); y += 162;
-  }
+  if (c.safe) y = safeBox(x, t, c.safe, y);
   // แถบขอบคุณ
   x.save(); x.shadowColor = 'rgba(255,170,50,.7)'; x.shadowBlur = 30; x.fillStyle = shades(x, y, y + 124, ['#fff0ae', '#f0c04c', '#c98a22', '#e9b23e', '#ffe48e']); x.beginPath(); x.roundRect(L, y, BW, 124, 16); x.fill(); x.restore(); x.lineWidth = 3; x.strokeStyle = '#fff3c4'; x.beginPath(); x.roundRect(L + 8, y + 8, BW - 16, 108, 11); x.stroke();
   const ns = fitFont(x, c.note, 60, BW - 170); x.save(); x.shadowColor = 'rgba(255,244,190,.9)'; x.shadowOffsetY = 2; t(c.note, mid, y + 62 + ns * .34, F(600, ns, 1), '#4a2205', 'center'); x.restore(); spark(x, L + 2, y + 62, 54); spark(x, R - 2, y + 62, 54); spark(x, L + 54, y + 34, 20); spark(x, L + 66, y + 92, 14); spark(x, R - 56, y + 90, 20); spark(x, R - 70, y + 32, 13); ornament(x, mid, y + 128, 300); y += 176;
@@ -1737,6 +1787,8 @@ function renderOut() {
   ['bMain', 'bAlt', 'bSave'].forEach(b => $(b).disabled = !!now.need);
   renderPaid();
 }
+const freshAsk = () => { if (now.card.ask && !document.hidden && String(askLogin()) !== String(now.card.safe)) renderOut(); };      // เปิดหน้าค้างไว้จนเลยเวลา ต้องเปลี่ยนเป็นขอตอนนี้
+setInterval(freshAsk, 15000); document.addEventListener('visibilitychange', freshAsk);
 function setMode(m) { mode = m; renderOut(); }
 function show(v) {
   view = VIEWS[v] ? v : 'cash';
