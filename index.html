@@ -566,6 +566,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
         </div>
         <div class="f"><div class="labrow"><div class="lab">ประเภทงาน</div><button class="link" id="typesEdit">แก้ไข</button></div><div class="opts" id="jTypes"></div></div>
         <div class="f"><div class="lab">เก็บเลเวล</div><div class="opts" id="jKinds"><button data-k="both">คน (ได้รถด้วย)</button><button data-k="car">รถ</button><button data-k="">ไม่ระบุ</button></div></div>
+        <div class="f"><div class="lab">เก็บเวลที่ตัวละคร (แตะซ้ำเพื่อยกเลิก)</div><input type="hidden" id="jSpot"><div class="opts" id="jSpots"></div></div>
         <div class="f"><div class="lab" id="dayLab">วันที่รับงาน</div><div class="days" id="days" role="group" aria-labelledby="dayLab"></div></div>
         <div class="two">
           <div class="f"><label for="jDate">เลือกวันอื่น</label><div class="in"><input type="date" id="jDate"></div></div>
@@ -714,6 +715,8 @@ const CASH_TO_BAHT = 50 / 5000;
 // ค่าเชื่อมที่เก็บข้อมูลออนไลน์ (Firebase) ไม่ใช่รหัสลับ สิทธิ์อ่านเขียนคุมด้วยการล็อกอินและกฎใน Firestore; null = ปิดซิงค์
 const FIREBASE = { apiKey: 'AIzaSyD0dkebIJazCx9bLjuxg_6sR6rQ3ehOsTo', authDomain: 'cash-calculator-1aecb.firebaseapp.com', projectId: 'cash-calculator-1aecb', appId: '1:574234333629:web:9b8eb3af1e7be68a8902d4' };
 const JOB_TYPES = ['วิ่งเควส RCX', 'ฟาร์มเลเวลรถ', 'ฟาร์มเลเวลคน', 'เหวี่ยง / ปั่นเควส'];
+// ตัวละครที่ไปเก็บเวล: ชื่อ, เลเวลเริ่ม, เลเวลสุดท้าย
+const SPOTS = [['ซองอิ', 20, 30], ['มโยซอน', 30, 35], ['แจวูใจร้าน', 35, 40], ['Siter Miran', 40, 45]];
 const PREP = [['char', 'X2 คน'], ['car', 'X2 รถ'], ['up', '+10%'], ['cow', 'ใบแกงวัว']];   // ของที่ลูกค้าต้องเตรียม: [รูป, ชื่อ]
 const PREP_TIP = 'แนะนำให้ปลดสกิลคนขับ เพื่อให้ง่ายต่อการเก็บเวล';
 const PRICES = { 0: 50, 125: 60, 150: 70, 200: 80, 250: 80 };          // โบนัส % : บาทต่อชั่วโมง (0 = ไม่มีโบนัส)
@@ -758,6 +761,8 @@ let books = [], sales = [], curBk = null;       // คิวที่จอง�
 const guessKind = n => /คน/.test(n) ? 'both' : /รถ/.test(n) ? 'car' : '';
 let jKind = '';
 const CAP = { char: 35, car: 150 };          // เลเวลตัน
+const spot = () => SPOTS.find(x => x[0] === val('jSpot')), spotText = () => spot() ? spot()[0] + ' (LV.' + spot()[1] + '-' + spot()[2] + ')' : val('jSpot');
+const charCap = () => spot() && spot()[2] > CAP.char ? SPOTS[SPOTS.length - 1][2] : CAP.char;      // เลือกตัวละครที่เกินเลเวล 35 ใส่เลเวลได้ถึง 45
 const newCar = () => ({ name: '', a: '', ea: '', b: '', eb: '' });
 let cars = [newCar()];                      // รถที่เก็บในงานนี้ ตันแล้วเปลี่ยนคันได้
 const readCars = v => { try { const c = JSON.parse(v); if (Array.isArray(c) && c.length) return c.map(x => ({ ...newCar(), ...x })); } catch (e) {} return [newCar()]; };
@@ -862,7 +867,7 @@ function level(label, a, ea, b, eb, cap) {
 }
 function levels() {                  // ผลเลเวลที่ต้องส่ง: เก็บคนมีคนกับรถ เก็บรถมีเฉพาะรถ รถมีได้หลายคัน
   const j = ['jLvBefore', 'jExpBefore', 'jLvAfter', 'jExpAfter'].map(val), many = cars.length > 1;
-  const person = jKind === 'car' ? null : level(jKind ? 'เลเวลคน' : '', ...j, jKind && CAP.char);
+  const person = jKind === 'car' ? null : level(jKind ? 'เลเวลคน' : '', ...j, jKind && charCap());
   const list = jKind ? cars.map((c, i) => ({ named: !!c.name.trim(), ...level(many ? c.name.trim() || 'คันที่ ' + (i + 1) : 'เลเวลรถ' + (c.name.trim() ? ' ' + c.name.trim() : ''), c.a, c.ea, c.b, c.eb, CAP.car) })) : [];
   return { person, list, many, sum: list.reduce((n, k) => n + Math.max(0, k.up || 0), 0), err: (person && person.err) || (list.find(k => k.err) || {}).err || '' };
 }
@@ -870,7 +875,8 @@ const lvExp = (lv, e) => 'เลเวล ' + lv + (e ? ' (EXP ' + e + '%)' : ''
 const levelText = (k, icon) => (k.label ? icon + ' ' + k.label + '\n' : '') + '• ก่อนทำ (BEFORE): ' + lvExp(k.a, k.ea) + '\n• หลังทำ (AFTER): ' + (k.max ? 'เลเวล ' + k.b + ' ตันแล้ว' : lvExp(k.b, k.eb)) + '\n' + (k.gain ? '• ความคืบหน้า: ' + k.gain + '!\n' : '');
 const carLine = (k, i) => (i ? '' : '🚗 เลเวลรถ (ก่อนทำ → หลังทำ)\n') + (i + 1) + '. ' + (k.named ? k.label + ': ' : '') + lvExp(k.a, k.ea) + ' → ' + (k.max ? k.b + ' ตันแล้ว' : k.b + (k.eb ? ' (EXP ' + k.eb + '%)' : '')) + '\n';
 const levelsText = v => (v.person ? levelText(v.person, '👤') : '') + (v.list.length > 5 ? v.list.map(carLine).join('') : v.list.map(k => levelText(k, '🚗')).join('')) + (v.many && v.sum ? 'รวมเลเวลรถ ' + v.list.length + ' คัน: +' + v.sum + ' เลเวล\n' : '');
-const jobRows = () => [who('jCustomer'), ['งาน', jType], kindText() && ['เก็บเลเวล', kindText()], ['วันที่', thaiDate()], timeRange() && ['เวลา', timeRange()], ['ระยะเวลา', hoursText()]];
+const spotRow = () => spotText() && ['เก็บเวลที่', spotText()], spotLine = () => spotText() ? 'เก็บเวลที่: ' + spotText() + '\n' : '';
+const jobRows = () => [who('jCustomer'), ['งาน', jType], kindText() && ['เก็บเลเวล', kindText()], spotRow(), ['วันที่', thaiDate()], timeRange() && ['เวลา', timeRange()], ['ระยะเวลา', hoursText()]];
 
 const promoText = () => { const p = promo(); return p ? '🎁 ' + p.name + '\n' + promoLines(p).join('\n') + '\n' + (promoTerms(p) ? promoTerms(p) + '\n' : '') + '\n' : ''; };
 const priceText = n => { const p = promo(); return p && p.off ? baht(cut(n, p)) + ' บาท (จาก ' + n + ')' : n + ' บาท'; };
@@ -921,7 +927,7 @@ const VIEWS = {
       text: val('jDate') ? queueText() : '' }) },
     { name: 'ราคา', make() { const t = T.job(); return { need: t.net ? '' : 'ใส่ชั่วโมงและราคาก่อน',
       card: { title: 'สรุปค่าบริการ', rows: [...jobRows(), ['ราคา', baht(t.r) + ' บาท/ชม. (' + bonusText() + ')'], t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['รวมค่าบริการ', baht(t.net)], note: 'ถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' },
-      text: '📋 สรุปค่าบริการ\n' + LINE + '\n' + whoText('jCustomer') + 'งาน: ' + jType + '\n' + (kindText() ? 'เก็บเลเวล: ' + kindText() + '\n' : '') + 'วันที่: ' + thaiDate() + '\n' + (timeRange() ? 'เวลา: ' + timeRange() + '\n' : '') + 'ระยะเวลา: ' + hoursText() + '\nราคา: ' + baht(t.r) + ' บาท/ชม. (' + bonusText() + ')\n' + (t.offName ? t.offName + ': -' + baht(t.off) + ' บาท\n' : '') + freeText(t) + LINE + '\n💵 รวม ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
+      text: '📋 สรุปค่าบริการ\n' + LINE + '\n' + whoText('jCustomer') + 'งาน: ' + jType + '\n' + (kindText() ? 'เก็บเลเวล: ' + kindText() + '\n' : '') + spotLine() + 'วันที่: ' + thaiDate() + '\n' + (timeRange() ? 'เวลา: ' + timeRange() + '\n' : '') + 'ระยะเวลา: ' + hoursText() + '\nราคา: ' + baht(t.r) + ' บาท/ชม. (' + bonusText() + ')\n' + (t.offName ? t.offName + ': -' + baht(t.off) + ' บาท\n' : '') + freeText(t) + LINE + '\n💵 รวม ' + baht(t.net) + ' บาท\n\nถ้าตกลงตามนี้ แจ้งยืนยันได้เลยครับ' }; } },
     { name: 'โอนเงิน', make() { const t = T.job(); return { need: t.net ? needAcc() : 'ใส่ชั่วโมงและราคาก่อน',
       card: { theme: 'amber', title: 'แจ้งชำระเงิน', rows: [who('jCustomer'), ['งาน', jType + ' ' + hoursText()], t.offName && [t.offName, '-' + baht(t.off) + ' บาท'], freeRow(t)], total: ['ยอดโอน', baht(t.net)], pay: true, note: 'โอนแล้วส่งสลิปในแชทได้เลยครับ' },
       text: '💵 ยอดโอน ' + baht(t.net) + ' บาท\n' + whoText('jCustomer') + 'งาน: ' + jType + ' ' + hoursText() + (t.item ? '\n' + freeText(t).trim() : '') + accountText() + '\n\nโอนแล้วส่งสลิปในแชทได้เลยครับ' }; } },
@@ -929,13 +935,13 @@ const VIEWS = {
       card: { theme: 'green', title: 'ได้รับเงินแล้ว', rows: [who('jCustomer'), ['งาน', jType], ['ยอดที่ได้รับ', baht(t.net) + ' บาท'], ['วันที่', thaiDate()], ['คาดว่าเสร็จ', endTime() && endTime() + ' น.'], freeRow(t)], total: ['เข้าไอดีเวลา', val('jStart') || '--:--', 'น.'], note: 'ตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' },
       text: '✅ ได้รับเงินแล้ว ขอบคุณครับ\n' + LINE + '\n' + whoText('jCustomer') + 'ยอด: ' + baht(t.net) + ' บาท\nวันที่: ' + thaiDate() + '\n⏰ เข้าไอดีเวลา ' + val('jStart') + ' น.\nคาดว่าเสร็จ ' + endTime() + ' น. (' + hoursText() + ')\n' + freeText(t) + '\nตอนเริ่มงานจะส่งลิงก์สตรีม YouTube ให้ครับ' }; } },
     { name: 'เริ่มงาน', make() { return { need: !val('jStart') ? 'ใส่เวลาเริ่มก่อน' : val('jYt') ? '' : 'ใส่ลิงก์ YouTube ก่อน', textFirst: true,
-      card: { theme: 'amber', title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
-      text: '🔴 เริ่มงานแล้วครับ\n' + whoText('jCustomer') + 'งาน: ' + jType + '\nคาดว่าเสร็จประมาณ ' + endTime() + ' น.\n\nดูสดได้ที่\n' + val('jYt') }; } },
+      card: { theme: 'amber', title: 'เริ่มงานแล้ว', working: timeRange() || hoursText(), rows: [who('jCustomer'), ['งาน', jType], spotRow(), ['เริ่ม', val('jStart') && val('jStart') + ' น.'], ['ดูสด', val('jYt')]], total: ['คาดว่าเสร็จ', endTime() || '--:--', 'น.'] },
+      text: '🔴 เริ่มงานแล้วครับ\n' + whoText('jCustomer') + 'งาน: ' + jType + '\n' + spotLine() + 'คาดว่าเสร็จประมาณ ' + endTime() + ' น.\n\nดูสดได้ที่\n' + val('jYt') }; } },
     { name: 'ส่งงาน', make() {
       const lv = levels(), no = val('jNo');
       return { need: lv.err,
-        card: { title: 'ส่งงานเรียบร้อย', compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()]], note: 'ขอบคุณที่ใช้บริการครับ' },
-        text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + levelsText(lv) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + 'ขอบคุณที่ใช้บริการครับ 🙏\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
+        card: { title: 'ส่งงานเรียบร้อย', compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], spotRow(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()]], note: 'ขอบคุณที่ใช้บริการครับ' },
+        text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + spotLine() + levelsText(lv) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + 'ขอบคุณที่ใช้บริการครับ 🙏\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
     } }
   ],
   msell: [
@@ -1425,7 +1431,8 @@ function renderJob() {
   $('jTypes').innerHTML = cleanTypes().map(t => `<button data-t="${esc(t)}" aria-pressed="${t === jType}">${esc(t)}</button>`).join('') + '<button class="plus" data-add>+ เพิ่ม</button>';
   $('jKinds').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.k === jKind));
   $('lvChar').hidden = jKind === 'car'; $('lvCar').hidden = !jKind; $('lvChar').firstElementChild.hidden = !jKind;
-  const full = jKind === 'both' && num('jLvBefore') >= CAP.char; $('lvHint').hidden = !full; $('lvHint').textContent = full ? 'เลเวลคนตันที่ ' + CAP.char + ' แล้ว ถ้าเก็บต่อเฉพาะรถ ให้เลือกเก็บเลเวล "รถ"' : '';
+  $('jSpots').innerHTML = SPOTS.map(([n, a, z]) => `<button data-s="${esc(n)}" aria-pressed="${n === val('jSpot')}">${esc(n)} (LV.${a}-${z})</button>`).join('');
+  const full = jKind === 'both' && num('jLvBefore') >= charCap(); $('lvHint').hidden = !full; $('lvHint').textContent = full ? 'เลเวลคนตันที่ ' + charCap() + ' แล้ว ถ้าเก็บต่อเฉพาะรถ ให้เลือกเก็บเลเวล "รถ"' : '';
   $('slotLab').textContent = 'ช่วงโบนัส EXP ' + wk.name;
   $('slots').innerHTML = SLOTS.map((s, i) => `<button data-i="${i}" aria-pressed="${st === s[0]}"><b${wk.rows[0][i + 1] >= 200 ? ' class="hi"' : ''}>${wk.rows[0][i + 1]}%</b>${s[0]}–${s[1]}${slotState(s)}</button>`).join('');
   $('jBonuses').innerHTML = Object.keys(PRICES).map(Number).map(b => `<button data-b="${b}" aria-pressed="${b === jBonus}">${b ? b + '%' : 'ไม่มีโบนัส'}</button>`).join('');
@@ -1502,7 +1509,7 @@ function saveShop() { store.set('shopCatalog', catalog); store.set('shopCart', c
 
 
 // ====== งาน ======
-const JOB_IDS = ['jCustomer','jNo','jHours','jRate','jDate','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'];
+const JOB_IDS = ['jSpot','jCustomer','jNo','jHours','jRate','jDate','jStart','jLvBefore','jExpBefore','jLvAfter','jExpAfter','jYt'];
 const PROMO_IDS = ['pName','pItem','pOff','pMin','pEnd'];
 const SALE_IDS = ['sCustomer','sAmount','sChar','sNote'];
 const BUY_IDS = ['bSeller','bAmount','bRate','bGame','bPayTo'];
@@ -1618,7 +1625,7 @@ const ENTRY = { cash: 0, m: 0, shop: 0, job: 2, msell: 1, mbuy: 1 };       // �
 const AT = {
   cash: { rates: '0' }, shop: { rates: '0' },
   m: { mCustomer: '0', mAmount: '0', mSum: '0', rates: '0', mChar: '23', mNote: '2' },
-  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '2', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
+  job: { promo: '0', days: '12', jDate: '12', jCustomer: '2', jNo: '2', jTypes: '2', jKinds: '2', jSpots: '2', jStart: '2', slots: '2', jBonuses: '2', jHours: '2', jRate: '2', jobSum: '2', jLive: '5', jResult: '6' },
   msell: { mPromo: '0', rates: '01', sCustomer: '1', sAmount: '1', msellSum: '1', sChar: '34', sNote: '3' },
   mbuy: { bRate: '01', bSeller: '1', bAmount: '1', bGame: '2', bPayTo: '3' }
 };
@@ -1637,7 +1644,7 @@ function layout() {
   }
   const past = at > ENTRY[view], x = saleNow(); $('brief').hidden = !past; if (!past) return;
   if ($('brief').parentNode !== sec) sec.prepend($('brief'));
-  $('briefRows').innerHTML = sumHTML([[view === 'mbuy' ? 'ผู้ขาย' : 'ลูกค้า', esc(x.who || '-')], ['รายการ', esc((view === 'job' && val('jNo') ? 'งานที่ ' + val('jNo') + ' ' : '') + (x.what || '-'))], view === 'job' && ['เวลา', esc(thaiDate() + ' ' + timeRange())], [view === 'mbuy' ? 'เราจ่าย' : 'ยอด', baht(x.amount) + ' บาท']]);
+  $('briefRows').innerHTML = sumHTML([[view === 'mbuy' ? 'ผู้ขาย' : 'ลูกค้า', esc(x.who || '-')], ['รายการ', esc((view === 'job' && val('jNo') ? 'งานที่ ' + val('jNo') + ' ' : '') + (x.what || '-'))], view === 'job' && spotText() && ['เก็บเวลที่', esc(spotText())], view === 'job' && ['เวลา', esc(thaiDate() + ' ' + timeRange())], [view === 'mbuy' ? 'เราจ่าย' : 'ยอด', baht(x.amount) + ' บาท']]);
   $('briefEdit').textContent = details ? 'ซ่อนข้อมูลงาน' : 'แก้ข้อมูลงาน'; $('briefEdit').setAttribute('aria-expanded', details);
 }
 function drawJobs() {
@@ -1708,6 +1715,7 @@ $('carMany').onclick = () => showBulk($('carBulk').hidden);
 $('carPut').onclick = putCars;
 $('carText').oninput = () => { $('carBad').textContent = ''; };
 $('jKinds').onclick = e => { if ('k' in e.target.dataset) { jKind = e.target.dataset.k; save(); render(); } };
+$('jSpots').onclick = e => { const n = e.target.dataset.s; if (n) { $('jSpot').value = n === val('jSpot') ? '' : n; save(); render(); } };
 $('jBonuses').onclick = e => { if (e.target.dataset.b) { setBonus(+e.target.dataset.b); save(); render(); } };
 $('bkEdit').onclick = () => saveBook();
 $('days').onclick = e => { const b = e.target.closest('button'); if (b) { $('jDate').value = b.dataset.d; syncSlot(); save(); render(); } };
@@ -1797,7 +1805,7 @@ $('incList').onclick = e => {
 // ในเครื่องเปลี่ยน = ส่งขึ้นพร้อมเขียนประวัติ, ออนไลน์เปลี่ยน = รับลงมา ฟอร์มที่พิมพ์ค้างอยู่ไม่ซิงค์
 const FB_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const SETTINGS = { calcSettings: 'เรทและส่วนลด', jobTypes: 'ประเภทงาน', shopCatalog: 'รายการสินค้า', jobPromo: 'โปรวิ่งเควส', mPromo: 'โปรขาย M', accountData: 'บัญชีรับเงิน', accountQR: 'รูป QR', buyDraft: 'ราคาและไอดีรับซื้อ M' };
-const FIELDS = { jCustomer: 'ลูกค้า', jNo: 'งานที่', jType: 'ประเภท', jDate: 'วันที่', jStart: 'เวลา', jHours: 'ชั่วโมง', jRate: 'ราคา/ชม.', jBonus: 'โบนัส', jLvBefore: 'เลเวลก่อน', jExpBefore: 'EXP ก่อน', jLvAfter: 'เลเวลหลัง', jExpAfter: 'EXP หลัง', jYt: 'ลิงก์สตรีม', amount: 'ยอด', rate: 'เรท M', discount: 'ส่วนลด' };
+const FIELDS = { jCustomer: 'ลูกค้า', jNo: 'งานที่', jType: 'ประเภท', jSpot: 'เก็บเวลที่', jDate: 'วันที่', jStart: 'เวลา', jHours: 'ชั่วโมง', jRate: 'ราคา/ชม.', jBonus: 'โบนัส', jLvBefore: 'เลเวลก่อน', jExpBefore: 'EXP ก่อน', jLvAfter: 'เลเวลหลัง', jExpAfter: 'EXP หลัง', jYt: 'ลิงก์สตรีม', amount: 'ยอด', rate: 'เรท M', discount: 'ส่วนลด' };
 const device = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'มือถือ' : 'คอม';
 // ผู้ช่วยใช้ข้อมูลชุดเดียวกับเจ้าของ shop = uid ของเจ้าของ, member = null ถ้าเป็นเจ้าของเอง สิทธิ์จริงบังคับที่กฎใน Firestore
 let shop = '', stopRole = null, jobsOn = true, fast = false;
