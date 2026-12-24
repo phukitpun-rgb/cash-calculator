@@ -407,7 +407,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
   .steps i{width:31px;height:31px}.steps button+button::before{top:14px}
   .acts .btn{font-size:15.5px;gap:8px}.acts .main{font-size:18px}
 }
-@media (min-width:961px){.stage{height:calc(100vh - 512px)}}
+@media (min-width:961px){.stage{height:calc(100vh - 582px)}}
 .lvh{font:600 18px/1.4 var(--num);color:var(--text);margin-bottom:10px}
 .car{border-radius:14px;background:rgba(120,150,210,.08);padding:12px 14px 0;margin-bottom:12px}
 .carname{display:flex;align-items:center;gap:10px;margin-bottom:10px}.carname label{margin:0;color:var(--text);white-space:nowrap}.carname .in{flex:1;min-width:0}.car .f{margin-bottom:12px;min-width:0}
@@ -422,6 +422,17 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 .days button[aria-pressed=true]{background:linear-gradient(180deg,var(--acc-hi),var(--acc-lo));box-shadow:0 3px 0 var(--acc-lip),inset 0 1px 0 rgba(255,255,255,.3);color:#fff}
 .days button[aria-pressed=true] :is(b,small){color:#fff}
 @media (max-width:380px){.days{column-gap:4px}.days button,.days small{font-size:11.5px}.days button{padding-inline:0}}
+.tools{display:flex;gap:10px}.tools .acct{white-space:nowrap}
+#syncBtn i{width:9px;height:9px;border-radius:50%;background:var(--faint);flex:none}#syncBtn[data-s=ok] i{background:#3ddc84}#syncBtn[data-s=busy] i{background:var(--gold)}#syncBtn[data-s=err] i{background:var(--red)}
+#gotPaid{width:100%;margin-top:14px;min-height:56px;font-size:var(--s16)}#gotPaid.done{background:none;box-shadow:inset 0 0 0 1.5px #3ddc84;color:#3ddc84}
+.month{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}.month b{font:600 19px var(--num)}.month .sq{width:44px;height:44px}
+.earn{text-align:center;padding:18px 12px;border-radius:16px;background:var(--acc-soft);margin-bottom:16px}.earn b{display:block;font:600 44px/1.15 var(--num);color:var(--gold)}.earn span{font-size:var(--s15);color:var(--muted)}
+.rowlist h3{font-size:var(--s15);font-weight:500;color:var(--muted);margin:18px 0 8px}.rowlist .bk{min-height:58px}.rowlist .bk>span{flex:1;min-width:0;overflow-wrap:anywhere;padding:8px 0;font-weight:500}.rowlist small{display:block;font-size:14px;font-weight:400;color:var(--muted)}.rowlist .bk>b{font:500 17px var(--num);white-space:nowrap}.rowlist .out-amt{color:var(--red)}.rowlist .btn{min-height:42px;padding:0 12px;font-size:15px;flex:none}
+#syncPanel .btn{width:100%;margin-bottom:12px}
+@media (max-width:960px){.tools{gap:8px}#syncBtn .txt{display:none}.tools .acct{padding:0 12px;gap:8px}}
+@media (max-width:480px){.tools .wide{display:none}#syncBtn{position:relative}#syncBtn i{position:absolute;top:8px;right:7px}}
+@media (max-width:480px){.nav button{font-size:13px;min-width:0}}
+@media (max-width:380px){.nav button{font-size:11.5px!important}.nav{padding-inline:3px!important;gap:1px!important}.brand span:last-child{font-size:15px}}
 </style>
 </head>
 <body>
@@ -435,11 +446,15 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
       <button data-v="job" class="gap"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 21V4m0 1h12l-3 4 3 4H6"/></svg>วิ่งเควส</button>
       <button data-v="msell"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 12V4h8l8 8-8 8z"/><circle cx="8.5" cy="8.5" r="1.2"/></svg>ขาย M</button>
       <button data-v="mbuy"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 3v11m-4-4 4 4 4-4M4 15v5h16v-5"/></svg>รับซื้อ M</button>
+      <button id="incomeBtn" type="button"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 20h16M7 16v-5m5 5V5m5 11V9"/></svg>รายได้</button>
     </nav>
+    <div class="tools">
+    <button class="acct" id="syncBtn" hidden><i></i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8z"/></svg><span class="txt" id="syncTxt">ซิงค์</span></button>
     <button class="acct" onclick="openAccount()">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10l8-6 8 6M5 20h14M7 10v7m5-7v7m5-7v7"/></svg>
-      <span class="txt">บัญชีรับเงิน<small id="accState"></small></span>
+      <span class="txt">บัญชี<span class="wide">รับเงิน</span><small id="accState"></small></span>
     </button>
+    </div>
   </aside>
 
   <main class="work">
@@ -597,13 +612,14 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
         <button class="btn" id="bAlt"></button>
         <button class="btn" id="bSave" data-ic="save" onclick="saveImage()">บันทึกรูป</button>
       </div>
+      <button class="btn" id="gotPaid"></button>
     </div></section>
   </main>
 </div>
 
 <dialog id="accountPanel" aria-labelledby="accTitle">
   <h2 id="accTitle">บัญชีรับเงิน</h2>
-  <p>บันทึกในเบราว์เซอร์นี้เท่านั้น และจะไปอยู่ในรูปกับข้อความชำระเงินให้เอง</p>
+  <p>เห็นเฉพาะคุณ และจะไปอยู่ในรูปกับข้อความชำระเงินให้เอง</p>
   <div class="f"><label for="accBank">ธนาคาร</label><div class="in"><input id="accBank" placeholder="เช่น กสิกรไทย"></div></div>
   <div class="f"><label for="accNumber">เลขบัญชี</label><div class="in"><input id="accNumber" inputmode="numeric"></div></div>
   <div class="f"><label for="accName">ชื่อบัญชี</label><div class="in"><input id="accName"></div></div>
@@ -623,6 +639,23 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
   <button class="btn" id="typeAdd" style="width:100%;margin:4px 0 20px">+ เพิ่มประเภทงาน</button>
   <button class="btn main" style="width:100%" onclick="$('typesPanel').close()">เสร็จแล้ว</button>
 </dialog>
+<dialog id="incomePanel" aria-labelledby="incTitle">
+  <h2 id="incTitle">รายได้</h2>
+  <p>นับเฉพาะรายการที่กดว่ารับเงินแล้ว ตามวันที่ได้รับเงิน</p>
+  <div class="month"><button class="sq" id="incPrev" aria-label="เดือนก่อน">‹</button><b id="incMonth"></b><button class="sq" id="incNext" aria-label="เดือนถัดไป">›</button></div>
+  <div class="earn"><span id="incLab"></span><b id="incTotal"></b><span id="incSub"></span></div>
+  <div class="sum" id="incSum"></div>
+  <div class="rowlist" id="incList"></div>
+  <button class="btn main" style="width:100%;margin-top:18px" onclick="$('incomePanel').close()">ปิด</button>
+</dialog>
+<dialog id="syncPanel" aria-labelledby="syncTitle">
+  <h2 id="syncTitle">ซิงค์ข้อมูล</h2>
+  <p id="syncInfo"></p>
+  <button class="btn main" id="syncIn">เข้าสู่ระบบด้วย Google</button>
+  <div class="rowlist" id="logList"></div>
+  <button class="btn" id="syncOut" style="margin-top:18px">ออกจากระบบในเครื่องนี้</button>
+  <button class="btn main" onclick="$('syncPanel').close()" id="syncClose">ปิด</button>
+</dialog>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -631,6 +664,8 @@ const CONTACT_FB = 'KampanSutlo';
 const CONTACT_FB_URL = 'facebook.com/MAKKRA999';
 const CONTACT_YT = 'youtube.com/@kumpunX999';
 const CASH_TO_BAHT = 50 / 5000;
+// ค่าเชื่อมที่เก็บข้อมูลออนไลน์ (Firebase) ไม่ใช่รหัสลับ สิทธิ์อ่านเขียนคุมด้วยการล็อกอินและกฎใน Firestore; null = ปิดซิงค์
+const FIREBASE = null;
 const JOB_TYPES = ['วิ่งเควส RCX', 'ฟาร์มเลเวลรถ', 'ฟาร์มเลเวลคน', 'เหวี่ยง / ปั่นเควส'];
 const PREP = [['char', 'X2 คน'], ['car', 'X2 รถ'], ['up', '+10%'], ['cow', 'ใบแกงวัว']];   // ของที่ลูกค้าต้องเตรียม: [รูป, ชื่อ]
 const PREP_TIP = 'แนะนำให้ปลดสกิลคนขับ เพื่อให้ง่ายต่อการเก็บเวล';
@@ -654,8 +689,8 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   json(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
-  set(k, v) { try { localStorage.setItem(k, typeof v === 'string' ? v : JSON.stringify(v)); return true; } catch (e) { return false; } },
-  del(k) { try { localStorage.removeItem(k); } catch (e) {} }
+  set(k, v) { try { const t = typeof v === 'string' ? v : JSON.stringify(v), diff = t !== localStorage.getItem(k); localStorage.setItem(k, t); if (diff) syncSoon(k); return true; } catch (e) { return false; } },
+  del(k) { try { localStorage.removeItem(k); syncSoon(k); } catch (e) {} }
 };
 const LINE = '─────────────';
 function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 2200); }
@@ -667,7 +702,7 @@ let view = 'cash', mode = 'img';
 const step = { cash: 0, m: 0, shop: 0, job: 0, msell: 0, mbuy: 0 };
 let catalog = [], cart = {}, qrImg = null;
 const logo = new Image();
-let books = [], curBk = null;       // คิวที่จองไว้ และคิวที่เปิดอยู่ในฟอร์ม
+let books = [], sales = [], curBk = null;       // คิวที่จองไว้ และคิวที่เปิดอยู่ในฟอร์ม
 // เลเวลที่เก็บ: both คือจ้างเก็บคนแล้วได้รถด้วย, car คือรถอย่างเดียว, '' คือไม่ระบุ (เดาจากชื่องานเมื่อเลือก)
 const guessKind = n => /คน/.test(n) ? 'both' : /รถ/.test(n) ? 'car' : '';
 let jKind = '';
@@ -755,7 +790,7 @@ async function pickQR(file) {
     const i = await loadImg(url), k = Math.min(1, 1000 / Math.max(i.naturalWidth, i.naturalHeight)), c = document.createElement('canvas');
     c.width = Math.round(i.naturalWidth * k); c.height = Math.round(i.naturalHeight * k);
     const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(i, 0, 0, c.width, c.height);
-    const data = c.toDataURL('image/png');
+    let data = c.toDataURL('image/png'); if (data.length > 7e5) data = c.toDataURL('image/jpeg', .9);
     qrImg = await loadImg(data);
     toast(store.set('accountQR', data) ? 'บันทึกรูป QR แล้ว' : 'ใช้รูปได้ แต่เบราว์เซอร์นี้บันทึกไว้ไม่ได้');
   } catch (e) { toast('เปิดรูปนี้ไม่ได้ ลองใช้ไฟล์ JPG หรือ PNG'); }
@@ -1231,6 +1266,8 @@ function slotState(s) {
   const left = freeIn(s).reduce((n, g) => n + g[1] - g[0], 0);
   return !left ? '<small class="full">เต็ม</small>' : left < z - a ? `<small class="part">เหลือ ${nice(left / HOUR)} ชม.</small>` : '<small>ว่าง</small>';
 }
+// เลขคิวไม่ซ้ำกันแม้จองจากคนละเครื่อง
+const newId = () => Date.now() * 1000 + Math.floor(Math.random() * 1000);
 const saveBooks = () => store.set('jobBookings', books);
 function renderBooks() {
   const f = formNow(), hit = clash(f), cur = books.find(b => b.id === curBk), day = val('jDate');
@@ -1273,7 +1310,8 @@ function saveBook(asNew) {
   const hit = clash(f, asNew ? null : curBk);
   if (hit.length && !confirm('เวลานี้ชนกับคิวของ ' + hit.map(b => b.jCustomer + ' ' + range(b)).join(', ') + '\nจองซ้อนเลยไหม?')) return;
   const i = asNew ? -1 : books.findIndex(b => b.id === curBk);
-  if (i >= 0) books[i] = { ...f, id: curBk }; else { curBk = books.reduce((a, b) => Math.max(a, b.id), 0) + 1; books.push({ ...f, id: curBk }); }
+  const net = T.job().net;            // ราคาหลังหักโปร ณ ตอนจอง ใช้เป็นยอดตั้งต้นตอนรับเงิน
+  if (i >= 0) books[i] = { ...f, id: curBk, net }; else { curBk = newId(); books.push({ ...f, id: curBk, net }); }
   const ok = saveBooks(); save(); render();
   toast(ok ? (i >= 0 ? 'บันทึกแล้ว ' : 'จองแล้ว ') + f.jCustomer + ' ' + dayText(f.jDate).split('ที่ ')[0] + ' ' + range(f) : 'เบราว์เซอร์นี้บันทึกคิวไว้ไม่ได้');
 }
@@ -1367,6 +1405,7 @@ function renderOut() {
   $('bMain').dataset.ic = img ? 'img' : 'txt'; $('bAlt').dataset.ic = img ? 'txt' : 'img';
   $('bMain').onclick = img ? copyImage : copyMsg; $('bAlt').onclick = img ? copyMsg : copyImage;
   ['bMain', 'bAlt', 'bSave'].forEach(b => $(b).disabled = !!now.need);
+  renderPaid();
 }
 function setMode(m) { mode = m; renderOut(); }
 function show(v) {
@@ -1443,7 +1482,7 @@ function newBuy() { if (!confirm('ล้างข้อมูลรายกา�
 function newSale() { if (!confirm('ล้างข้อมูลลูกค้าคนนี้?')) return; SALE_IDS.forEach(i => $(i).value = ''); step.msell = 0; save(); render(); $('sCustomer').focus(); }
 
 // ====== เหตุการณ์ ======
-$('nav').onclick = e => { const b = e.target.closest('button'); if (b) show(b.dataset.v); };
+$('nav').onclick = e => { const b = e.target.closest('button'); if (b && b.id === 'incomeBtn') openIncome(); else if (b) show(b.dataset.v); };
 $('steps').onclick = e => { const b = e.target.closest('button'); if (!b) return; step[view] = +b.dataset.i; mode = VIEWS[view][step[view]].make().textFirst ? 'txt' : 'img'; render(); $('steps').children[step[view]].focus({ preventScroll: true }); };
 document.querySelector('.form').addEventListener('click', e => { const b = e.target.closest('[data-fill] button'); if (b) { $(b.parentNode.dataset.fill).value = b.dataset.n; save(); render(); } });
 document.querySelector('.form').addEventListener('input', e => { if (e.target.closest('#addForm')) return; if (e.target.id === 'jDate') syncSlot(); save(); render(); });
@@ -1490,6 +1529,267 @@ $('addForm').onsubmit = e => {
 $('accQRFile').onchange = e => { pickQR(e.target.files[0]); e.target.value = ''; };
 $('accountPanel').onclick = e => { if (e.target === $('accountPanel')) $('accountPanel').close(); };
 
+// ====== รายได้: หนึ่งรายการต่อหนึ่งครั้งที่รับหรือจ่ายเงินจริง ======
+const KINDS = { job: 'วิ่งเควส', cash: 'กด Cash', m: 'แปลง M', msell: 'ขาย M', shop: 'สินค้า', mbuy: 'รับซื้อ M' };
+const saveSales = () => store.set('sales', sales);
+function loadBooks() { const bk = store.json('jobBookings'); books = Array.isArray(bk) ? bk.filter(b => b && b.id && ready(b)).map(b => ({ ...b, jKind: b.jKind ?? guessKind(b.jType), cars: JSON.stringify(readCars(b.cars)) })) : []; }
+function loadSales() { const v = store.json('sales'); sales = Array.isArray(v) ? v.filter(x => x && x.id && x.date && KINDS[x.kind]) : []; }
+async function loadQR() { const q = store.get('accountQR'); try { qrImg = q ? await loadImg(q) : null; } catch (e) { qrImg = null; } refreshAccount(); }
+const bookNet = b => b.net ?? num0(b.jHours) * num0(b.jRate);
+const num0 = v => Math.max(0, parseFloat(v) || 0);
+const jobWhat = b => b.jType + ' ' + nice(num0(b.jHours)) + ' ชม.';
+function saleNow() {                 // รายการของฟอร์มที่เปิดอยู่
+  const t = T[view](), m = t.m && nice(t.m, 3) + ' M';
+  return { kind: view, amount: Math.round(t.net * 100) / 100, who: val({ cash: 'cCustomer', m: 'mCustomer', shop: 'oCustomer', job: 'jCustomer', msell: 'sCustomer', mbuy: 'bSeller' }[view]),
+    what: { cash: () => fmt(t.c, 0) + ' Cash', shop: () => t.list.map(i => i.name + ' x' + i.qty).join(', '), job: () => jobWhat(formNow()) }[view]?.() || m || '' };
+}
+const saleOfBook = id => id != null && sales.find(s => s.bookId === id);
+const twin = s => sales.find(x => x.date === iso(new Date()) && !x.bookId && ['kind', 'who', 'what'].every(k => x[k] === s[k]));
+function renderPaid() {
+  const cur = view === 'job' && books.find(x => x.id === curBk), link = cur && !isOther(cur, formNow()) ? curBk : null;   // แก้เป็นลูกค้าหรือเวลาอื่นแล้ว ไม่ผูกกับคิวเดิม
+  const s = saleNow(), b = $('gotPaid'), done = saleOfBook(link) || twin(s), pay = view === 'mbuy';
+  b.hidden = !done && step[view] < ({ job: 3, msell: 1, mbuy: 1 }[view] || 0);      // ยังอยู่ขั้นแจ้งราคา
+  b.className = 'btn' + (done ? ' done' : ''); b.disabled = !done && !s.amount;
+  b.textContent = done ? '✓ บันทึกแล้ว ' + baht(done.amount) + ' บาท ดูรายได้' : pay ? 'จ่ายเงินแล้ว บันทึกเป็นรายจ่าย' : 'รับเงินแล้ว บันทึกเป็นรายได้';
+  b.onclick = done ? () => openIncome(done.date) : () => addSale(s, link);
+}
+function addSale(s, bookId) {
+  const v = prompt((s.kind === 'mbuy' ? 'ยอดที่จ่ายจริง' : 'ยอดที่ได้รับจริง') + ' (บาท)', s.amount); if (v === null) return;
+  const amount = parseFloat(v.replace(/,/g, '')); if (!(amount > 0)) return toast('ใส่ยอดเป็นตัวเลขมากกว่า 0');
+  sales.push({ ...s, amount, id: newId(), date: iso(new Date()), ...(bookId != null && { bookId }) });
+  toast(saveSales() ? 'บันทึกแล้ว ' + baht(amount) + ' บาท' : 'เบราว์เซอร์นี้บันทึกไว้ไม่ได้'); render(); if ($('incomePanel').open) renderIncome();
+}
+let incM = '';                       // เดือนที่ดูอยู่ 'ปปปป-ดด'
+const shiftM = (m, n) => { const [y, k] = m.split('-').map(Number); return iso(new Date(y, k - 1 + n, 1)).slice(0, 7); };
+const monthName = m => { const [y, k] = m.split('-').map(Number); return new Date(y, k - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }); };
+const total = (m, f) => sales.filter(s => s.date.startsWith(m) && f(s)).reduce((n, s) => n + s.amount, 0);
+const isIn = s => s.kind !== 'mbuy';
+function openIncome(date) { incM = (date || iso(new Date())).slice(0, 7); renderIncome(); $('incomePanel').showModal(); document.activeElement.blur(); $('incomePanel').scrollTop = 0; }
+function renderIncome() {
+  const cur = iso(new Date()).slice(0, 7), list = sales.filter(s => s.date.startsWith(incM)), got = total(incM, isIn), paid = total(incM, s => !isIn(s)), prev = total(shiftM(incM, -1), isIn), n = list.filter(isIn).length;
+  $('incMonth').textContent = monthName(incM); $('incNext').disabled = incM >= cur;
+  $('incLab').textContent = incM === cur ? 'รายได้เดือนนี้' : 'รายได้ทั้งเดือน'; $('incTotal').textContent = baht(got) + ' บาท';
+  $('incSub').textContent = (n ? n + ' รายการ' : 'ยังไม่มีรายการ') + (prev ? ' · เดือนก่อนหน้า ' + baht(prev) + ' บาท' : '');
+  const rows = Object.keys(KINDS).filter(k => k !== 'mbuy').map(k => [KINDS[k], total(incM, s => s.kind === k)]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).map(r => [r[0], baht(r[1]) + ' บาท']);
+  if (paid) rows.push(['จ่ายรับซื้อ M', '-' + baht(paid) + ' บาท'], ['เหลือหลังหักรับซื้อ M', baht(got - paid) + ' บาท']);
+  $('incSum').innerHTML = sumHTML(rows); $('incSum').hidden = !rows.length;
+  const wait = byTime().filter(b => span(b)[1] <= Date.now() && b.jDate.startsWith(incM) && !saleOfBook(b.id));
+  let day = '';
+  $('incList').innerHTML = (wait.length ? '<h3>คิวที่ถึงเวลาจบแล้ว ยังไม่ได้บันทึกรับเงิน</h3>' + wait.map(b => `<div class="bk"><span>${esc(b.jCustomer)}<small>${thaiIso(b.jDate)} ${esc(jobWhat(b))} ${baht(bookNet(b))} บาท</small></span><button class="btn" data-pay="${b.id}">รับเงินแล้ว</button></div>`).join('') : '') +
+    [...list].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).map(s => { const h = s.date === day ? '' : `<h3>${thaiIso(s.date)}</h3>`; day = s.date;
+      return h + `<div class="bk"><span>${esc(s.who || KINDS[s.kind])}<small>${esc(KINDS[s.kind] + (s.what ? ' · ' + s.what : ''))}</small></span><b${isIn(s) ? '' : ' class="out-amt"'}>${isIn(s) ? '' : '-'}${baht(s.amount)}</b><button class="sq x" data-del="${s.id}" aria-label="ลบรายการของ ${esc(s.who)}">✕</button></div>`; }).join('');
+}
+$('incPrev').onclick = () => { incM = shiftM(incM, -1); renderIncome(); };
+$('incNext').onclick = () => { incM = shiftM(incM, 1); renderIncome(); };
+$('incList').onclick = e => {
+  const d = e.target.dataset;
+  if (d.pay) { const b = books.find(x => x.id === +d.pay); if (b) addSale({ kind: 'job', amount: bookNet(b), who: b.jCustomer, what: jobWhat(b) }, b.id); }
+  if (d.del) { const s = sales.find(x => x.id === +d.del); if (!s || !confirm('ลบรายการ ' + (s.who || KINDS[s.kind]) + ' ' + baht(s.amount) + ' บาท?')) return; sales = sales.filter(x => x !== s); saveSales(); render(); renderIncome(); }
+};
+
+// ====== ซิงค์ข้ามเครื่องและประวัติ ======
+// ข้อมูลหลักยังอยู่ในเบราว์เซอร์ ใช้ได้แม้ออฟไลน์ แล้วเทียบสามทาง: ในเครื่อง, ออนไลน์, และค่าที่ตรงกันครั้งล่าสุด (syncMeta.base)
+// ในเครื่องเปลี่ยน = ส่งขึ้นพร้อมเขียนประวัติ, ออนไลน์เปลี่ยน = รับลงมา ฟอร์มที่พิมพ์ค้างอยู่ไม่ซิงค์
+const FB_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
+const SETTINGS = { calcSettings: 'เรทและส่วนลด', jobTypes: 'ประเภทงาน', shopCatalog: 'รายการสินค้า', jobPromo: 'โปรวิ่งเควส', mPromo: 'โปรขาย M', accountData: 'บัญชีรับเงิน', accountQR: 'รูป QR', buyDraft: 'ราคาและไอดีรับซื้อ M' };
+const FIELDS = { jCustomer: 'ลูกค้า', jNo: 'งานที่', jType: 'ประเภท', jDate: 'วันที่', jStart: 'เวลา', jHours: 'ชั่วโมง', jRate: 'ราคา/ชม.', jBonus: 'โบนัส', jLvBefore: 'เลเวลก่อน', jExpBefore: 'EXP ก่อน', jLvAfter: 'เลเวลหลัง', jExpAfter: 'EXP หลัง', jYt: 'ลิงก์สตรีม', amount: 'ยอด', rate: 'เรท M', discount: 'ส่วนลด' };
+const device = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'มือถือ' : 'คอม';
+let fb = null, user = null, remote = null, sending = false, timer = 0, stopListen = null, syncErr = '';
+const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } };
+const hash = t => { if (t == null) return null; let a = 5381, b = 52711; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length; };
+const isDefault = (k, t) => {         // ค่าตั้งต้นที่ยังไม่เคยแก้ ต้องไม่ไปทับข้อมูลจากอีกเครื่อง
+  const v = parse(t); if (k === 'accountQR') return !t; if (v == null) return true;
+  if (k === 'calcSettings') return +v.rate === 7.3 && +v.discount === 10;
+  if (k === 'jobTypes') return t === JSON.stringify(JOB_TYPES);
+  if (k === 'shopCatalog') return v.map(i => i.cash).join() === '900,2900,6900' && v.every(i => i.name === 'Item โกดัง 7 วัน');
+  return Object.keys(v).every(f => !v[f] || (f === 'pUnit' && v[f] === '%'));
+};
+function readSetting(k) {
+  const t = store.get(k); if (k !== 'buyDraft' || !t) return t;
+  const v = parse(t) || {}; return JSON.stringify({ bRate: v.bRate || '', bGame: v.bGame || '' });
+}
+function localMap(base) {
+  const m = {};
+  for (const k in SETTINGS) { const t = readSetting(k), p = 'set/' + k; if (t != null && t.length < 1e6 && (p in base || !isDefault(k, t))) m[p] = t; }
+  for (const [c, l] of [['books', books], ['sales', sales]]) for (const x of l) m[c + '/' + x.id] = JSON.stringify(x);
+  return m;
+}
+function syncSoon(k) {
+  if (!user || !(k in SETTINGS || k === 'jobBookings' || k === 'sales')) return;
+  clearTimeout(timer); timer = setTimeout(reconcile, k in SETTINGS ? 2500 : 300); syncState();
+}
+const meta = () => { const m = store.json('syncMeta'); return m && m.uid === user.uid ? m : null; };
+
+function firstMerge(base) {           // เครื่องนี้ซิงค์ครั้งแรก: รวมข้อมูลสองฝั่ง ไม่ลบของใคร
+  const old = Object.keys(remote).filter(p => p.startsWith('books/')).map(p => parse(remote[p])), ids = {};
+  books = books.flatMap(b => {
+    if (remote['books/' + b.id] && b.id > 1e12) return [b];
+    const same = old.find(o => ['jCustomer', 'jDate', 'jStart', 'jHours', 'jType'].every(k => String(o[k] ?? '') === String(b[k] ?? '')));
+    if (same) { ids[b.id] = same.id; return []; }
+    if (b.id > 1e12) return [b];
+    return [{ ...b, id: ids[b.id] = newId() + Object.keys(ids).length * 1000 }];
+  });
+  sales = sales.map(s => ids[s.bookId] ? { ...s, bookId: ids[s.bookId] } : s);
+  if (ids[curBk]) curBk = ids[curBk];
+  const differ = Object.keys(SETTINGS).filter(k => { const t = readSetting(k), r = remote['set/' + k]; return r != null && t != null && t !== r && !isDefault(k, t); });
+  const join = (k, key) => { const r = parse(remote['set/' + k]), l = parse(store.get(k)); return [...r, ...l.filter(x => !r.some(y => key(x) === key(y)))]; };
+  for (const k of ['jobTypes', 'shopCatalog']) if (differ.includes(k)) {
+    let v = join(k, k === 'jobTypes' ? String : i => i.name + i.cash);
+    if (k === 'shopCatalog') { const used = new Set(); v = v.map(i => { let id = i.id; while (used.has(id)) id++; used.add(id); return { ...i, id }; }); cart = {}; store.set('shopCart', cart); }
+    localStorage.setItem(k, JSON.stringify(v));
+  }
+  const ask = differ.filter(k => k !== 'jobTypes' && k !== 'shopCatalog');
+  if (ask.length && !confirm('เครื่องนี้ตั้ง ' + ask.map(k => SETTINGS[k]).join(', ') + ' ไว้ไม่เหมือนข้อมูลที่ซิงค์อยู่\n\nตกลง = ใช้ค่าของเครื่องนี้\nยกเลิก = ใช้ค่าที่ซิงค์อยู่')) ask.forEach(k => base['set/' + k] = hash(readSetting(k)));
+  localStorage.setItem('jobBookings', JSON.stringify(books)); localStorage.setItem('sales', JSON.stringify(sales));
+  showSettings();
+}
+
+async function reconcile() {
+  clearTimeout(timer); timer = 0;
+  if (!user || !remote || sending) return;
+  const m = meta(), base = m ? m.base : {}, uid = user.uid;
+  if (!m) { try { firstMerge(base); } catch (e) { console.error(e); syncErr = 'รวมข้อมูลไม่สำเร็จ ข้อมูลในเครื่องยังอยู่ครบ'; return syncState(); } }
+  const local = localMap(base), push = [], pull = [];
+  for (const p of new Set([...Object.keys(local), ...Object.keys(remote), ...Object.keys(base)])) {
+    const l = local[p], r = remote[p], hl = hash(l), hr = hash(r), hb = base[p] ?? null;
+    if (hl === hr) { if (hl) base[p] = hl; else delete base[p]; }
+    else if (hl === hb || (l == null && hr !== hb)) { pull.push([p, r]); if (hr) base[p] = hr; else delete base[p]; }   // ลบในเครื่อง แต่อีกเครื่องเพิ่งแก้: เก็บไว้ก่อน
+    else push.push([p, l, r]);
+  }
+  if (pull.length) { applyRemote(pull); clearTimeout(timer); timer = 0; }      // การบันทึกจากข้อมูลที่เพิ่งรับมา ไม่ต้องส่งกลับ
+  store.set('syncMeta', { uid, base });
+  if (push.length) {
+    sending = true; syncState();
+    try {
+      for (let i = 0; i < push.length; i += 200) {      // ข้อมูลกับประวัติเขียนไปด้วยกันเสมอ
+        const part = push.slice(i, i + 200), w = fb.writeBatch(fb.db);
+        part.forEach(([p, l, r], n) => {
+          const ref = fb.doc(fb.db, 'users/' + uid + '/' + p);
+          if (l == null) w.delete(ref); else w.set(ref, { v: l });
+          w.set(fb.doc(fb.collection(fb.db, 'users/' + uid + '/log')), { at: Date.now() + n / 1000, dev: device, ...logEntry(p, l, r) });
+        });
+        await w.commit();
+        if (user?.uid !== uid) return;
+        const now = store.json('syncMeta') || { uid, base };
+        part.forEach(([p, l]) => { if (l == null) { delete now.base[p]; delete remote[p]; } else { now.base[p] = hash(l); remote[p] = l; } });
+        store.set('syncMeta', now);
+      }
+      syncErr = '';
+    } catch (e) { return syncFail(e); } finally { sending = false; }
+    if ($('syncPanel').open) showLog();
+    return reconcile();
+  }
+  syncState();
+}
+function logEntry(p, l, r) {
+  const [c, k] = p.split('/'), act = l == null ? 'del' : r == null ? 'add' : 'edit', a = parse(r), b = parse(l), x = b || a;
+  if (c === 'set') return { act: act === 'del' ? 'del' : 'edit', what: SETTINGS[k], txt: k === 'accountData' || k === 'accountQR' ? '' : a && b && !Array.isArray(b) ? changes(a, b) : Array.isArray(b) ? b.map(i => i.name || i).join(', ').slice(0, 300) : '' };
+  const e = { act, what: c === 'books' ? 'คิว ' + x.jCustomer : (x.kind === 'mbuy' ? 'รายจ่าย ' : 'รายได้ ') + (x.who || KINDS[x.kind]) };
+  e.txt = act === 'edit' ? changes(a, b) : c === 'books' ? thaiIso(x.jDate) + ' ' + range(x) + ' ' + x.jType : baht(x.amount) + ' บาท ' + (x.what || '');
+  if (act === 'del') Object.assign(e, { old: r, path: p });
+  return e;
+}
+const changes = (a, b) => Object.keys(FIELDS).filter(k => String(a[k] ?? '') !== String(b[k] ?? '')).map(k => FIELDS[k] + ' ' + (a[k] || '-') + ' → ' + (b[k] || '-')).join(', ');
+
+function applyRemote(list) {
+  const cur = books.find(b => b.id === curBk), clean = cur && sameBook(cur, formNow());   // ฟอร์มที่กำลังแก้อยู่จะไม่ถูกทับ
+  let qr = false;
+  for (const [p, t] of list) {
+    const [c, k] = p.split('/');
+    if (c === 'set') {
+      if (k === 'buyDraft') { if (t) localStorage.setItem(k, JSON.stringify({ ...(store.json(k) || {}), ...parse(t) })); }
+      else if (t == null) localStorage.removeItem(k); else localStorage.setItem(k, t);
+      if (k === 'accountQR') qr = true;
+      continue;
+    }
+    const v = t == null ? null : parse(t), l = (c === 'books' ? books : sales).filter(x => x.id !== +k); if (v) l.push(v);
+    if (c === 'books') books = l; else sales = l;
+  }
+  localStorage.setItem('jobBookings', JSON.stringify(books)); localStorage.setItem('sales', JSON.stringify(sales));
+  showSettings(); if (qr) loadQR().then(render);
+  const nb = books.find(b => b.id === curBk);
+  if (!nb) curBk = null; else if (clean && !sameBook(nb, formNow())) { JOB_IDS.forEach(i => $(i).value = nb[i] ?? ''); jBonus = nb.jBonus; jType = nb.jType; jKind = nb.jKind; cars = readCars(nb.cars); drawCars(); }
+  save(); render(); if ($('incomePanel').open) renderIncome();
+}
+function showSettings() {             // นำค่าที่เพิ่งรับมาแสดงในช่องต่างๆ
+  const put = (i, v) => { if ($(i) !== document.activeElement) $(i).value = v ?? ''; }, all = (ids, o) => ids.forEach(i => put(i, o[i]));
+  const s = store.json('calcSettings') || {}; if (s.rate) put('rateM', s.rate); if (s.discount) put('discount', s.discount);
+  const a = store.json('accountData') || {}; put('accBank', a.bank); put('accNumber', a.number); put('accName', a.name); put('accPromptpay', a.promptpay);
+  const p = store.json('jobPromo') || {}; all(PROMO_IDS, p); pOn = !!p.pOn; pUnit = p.pUnit || '%';
+  const mp = store.json('mPromo') || {}; all(MP_IDS, mp); mpOn = !!mp.mpOn;
+  const bd = store.json('buyDraft') || {}; put('bRate', bd.bRate); put('bGame', bd.bGame);
+  catalog = store.json('shopCatalog') || catalog; Object.keys(cart).forEach(i => { if (!catalog.some(c => c.id === +i)) delete cart[i]; });
+  const ty = store.json('jobTypes'); if (Array.isArray(ty) && ty.length && !$('typesPanel').open) { types = ty.map(String); if (!types.includes(jType)) types.push(jType); }
+  renderItems(); refreshAccount();
+}
+// แท็บอื่นในเครื่องเดียวกันเพิ่งบันทึก: อ่านใหม่ ไม่ให้แท็บนี้เขียนข้อมูลเก่าทับ
+function reloadLocal() { if (store.get('jobBookings') != null) loadBooks(); if (store.get('sales') != null) loadSales(); if (!books.some(b => b.id === curBk)) curBk = null; showSettings(); render(); if ($('incomePanel').open) renderIncome(); }
+addEventListener('storage', e => { if (!e.key || e.key === 'jobBookings' || e.key === 'sales' || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (timer) reconcile(); } else reloadLocal(); });
+addEventListener('online', () => syncState()); addEventListener('offline', () => syncState());
+
+function syncFail(e) {
+  console.error(e); const c = e?.code || '';
+  syncErr = /permission-denied/.test(c) ? 'บัญชี Google นี้ไม่มีสิทธิ์ใช้ข้อมูลชุดนี้ ออกจากระบบแล้วเลือกบัญชีอื่น' : 'ซิงค์ไม่สำเร็จ ข้อมูลยังอยู่ในเครื่องนี้ (' + (c || e.message) + ')'; syncState();
+}
+function syncState() {
+  const off = !navigator.onLine, s = !user ? 'none' : syncErr ? 'err' : off || !remote || sending || timer ? 'busy' : 'ok';
+  const t = { none: 'ยังไม่ได้ซิงค์', err: 'ซิงค์มีปัญหา', busy: off ? 'ออฟไลน์' : 'กำลังซิงค์', ok: 'ซิงค์แล้ว' }[s];
+  $('syncBtn').dataset.s = s; $('syncTxt').textContent = t; $('syncBtn').setAttribute('aria-label', t);
+  $('syncInfo').textContent = syncErr || (!user ? 'เข้าสู่ระบบด้วยบัญชี Google เดียวกันทุกเครื่อง คิว รายได้ และการตั้งค่าจะตรงกัน ข้อมูลที่มีในเครื่องนี้จะถูกรวมเข้าไปด้วย' : t + ' · ' + (user.email || '') + (off ? ' ใช้งานต่อได้ จะส่งให้เองเมื่อมีเน็ต' : ''));
+  $('syncIn').hidden = !!user; $('syncOut').hidden = $('logList').hidden = !user;
+}
+let logRows = [];
+async function showLog() {
+  if (!user) return; const box = $('logList');
+  try {
+    const q = await fb.getDocs(fb.query(fb.collection(fb.db, 'users/' + user.uid + '/log'), fb.orderBy('at', 'desc'), fb.limit(200)));
+    logRows = q.docs.map(d => d.data());
+    let day = '';
+    box.innerHTML = '<h3>ประวัติล่าสุด</h3>' + (logRows.map((r, i) => {
+      const d = new Date(r.at), v = thaiIso(iso(d)), h = v === day ? '' : `<h3>${v}</h3>`; day = v;
+      const back = r.path && !(r.path.startsWith('books/') ? books : sales).some(x => x.id === +r.path.split('/')[1]) && !r.path.startsWith('set/');
+      return h + `<div class="bk"><span>${{ add: 'เพิ่ม', edit: 'แก้', del: 'ลบ' }[r.act] || ''} ${esc(r.what)}<small>${esc(r.txt || '')}</small><small>${hm(r.at)} น. จาก${esc(r.dev)}</small></span>${back ? `<button class="btn" style="width:auto;margin:0" data-back="${i}">กู้คืน</button>` : ''}</div>`;
+    }).join('') || '<p class="hint">ยังไม่มีประวัติ</p>');
+  } catch (e) { box.innerHTML = '<p class="hint">เปิดประวัติไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่</p>'; }
+}
+$('logList').onclick = e => {
+  const r = logRows[e.target.dataset.back]; if (!r) return; const v = parse(r.old);
+  if (r.path.startsWith('books/')) { books.push(v); saveBooks(); } else { sales.push(v); saveSales(); }
+  e.target.remove(); render(); toast('กู้คืนแล้ว');
+};
+$('syncBtn').onclick = () => { syncState(); $('syncPanel').showModal(); showLog(); };
+$('syncIn').onclick = async () => {
+  if (!fb) return toast('กำลังโหลด รอสักครู่แล้วลองใหม่');
+  try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); }
+  catch (e) {
+    if (/popup-closed|cancelled-popup/.test(e.code)) return;
+    console.error(e); $('syncInfo').textContent = /popup-blocked|not-supported|web-storage/.test(e.code) ? 'เบราว์เซอร์นี้เปิดหน้าล็อกอินไม่ได้ ให้เปิดเว็บใน Chrome หรือ Safari โดยตรง' : 'เข้าสู่ระบบไม่สำเร็จ (' + (e.code || e.message) + ')';
+  }
+};
+$('syncOut').onclick = async () => { if (confirm('ออกจากระบบ? ข้อมูลยังอยู่ในเครื่องนี้ แต่จะหยุดซิงค์')) { await fb.signOut(fb.auth); $('syncPanel').close(); } };
+async function startSync() {
+  if (!FIREBASE) return;
+  if ((store.get('accountQR') || '').length > 7e5 && qrImg) {      // รูป QR เก่าที่ใหญ่เกินซิงค์ ย่อเป็น JPEG
+    const c = document.createElement('canvas'); c.width = qrImg.naturalWidth; c.height = qrImg.naturalHeight; c.getContext('2d').drawImage(qrImg, 0, 0); store.set('accountQR', c.toDataURL('image/jpeg', .9));
+  }
+  $('syncBtn').hidden = false; syncState();
+  try {
+    const [app, auth, st] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(FB_SDK + n + '.js')));
+    const a = app.initializeApp(FIREBASE); fb = { ...auth, ...st, auth: auth.getAuth(a), db: st.getFirestore(a) };
+  } catch (e) { console.error(e); return addEventListener('online', startSync, { once: true }); }
+  fb.onAuthStateChanged(fb.auth, u => {
+    if (stopListen) stopListen(); stopListen = null; user = u; remote = null; syncErr = ''; clearTimeout(timer); timer = 0; syncState();
+    if (!u) return;
+    const got = {}, un = ['set', 'books', 'sales'].map(c => fb.onSnapshot(fb.collection(fb.db, 'users/' + u.uid + '/' + c), { includeMetadataChanges: true }, s => {
+      if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;      // เชื่อเฉพาะข้อมูลที่เซิร์ฟเวอร์ยืนยันแล้ว
+      got[c] = Object.fromEntries(s.docs.map(d => [c + '/' + d.id, d.data().v]));
+      if (got.set && got.books && got.sales) { remote = { ...got.set, ...got.books, ...got.sales }; if (!timer) reconcile(); }
+    }, syncFail));
+    stopListen = () => un.forEach(f => f());
+  });
+}
+
 // ====== เริ่มต้น ======
 (async function () {
   const s = store.json('calcSettings'); if (s) { if (s.rate) $('rateM').value = s.rate; if (s.discount) $('discount').value = s.discount; }
@@ -1497,7 +1797,7 @@ $('accountPanel').onclick = e => { if (e.target === $('accountPanel')) $('accoun
   catalog = store.json('shopCatalog') || [900, 2900, 6900].map((cash, i) => ({ id: i + 1, name: 'Item โกดัง 7 วัน', cash })); cart = store.json('shopCart') || {};
   const j = store.json('jobDraft') || {}; JOB_IDS.forEach(i => { if (j[i]) $(i).value = j[i]; });
   const ty = store.json('jobTypes'); if (Array.isArray(ty) && ty.length) types = ty.map(String); jType = types[0]; if (types.includes(j.jType)) jType = j.jType; jKind = j.jKind ?? guessKind(jType); cars = readCars(j.cars); drawCars(); if (j.jBonus != null) jBonus = j.jBonus;
-  const bk = store.json('jobBookings'); if (Array.isArray(bk)) books = bk.filter(b => b && b.id && ready(b)).map(b => ({ ...b, jKind: b.jKind ?? guessKind(b.jType), cars: JSON.stringify(readCars(b.cars)) })); if (books.some(b => b.id === j.curBk)) curBk = j.curBk;
+  loadBooks(); loadSales(); if (books.some(b => b.id === j.curBk)) curBk = j.curBk;
   const old = new Date(); old.setDate(old.getDate() - 1); if (!val('jDate') || val('jDate') < iso(old)) { $('jDate').value = iso(new Date()); curBk = null; }
   if (!val('jHours')) $('jHours').value = 2; if (!val('jRate')) $('jRate').value = PRICES[jBonus] || 60;
   const pr = store.json('jobPromo') || {}; PROMO_IDS.forEach(i => { if (pr[i]) $(i).value = pr[i]; }); pOn = !!pr.pOn; if (pr.pUnit) pUnit = pr.pUnit;
@@ -1509,9 +1809,9 @@ $('accountPanel').onclick = e => { if (e.target === $('accountPanel')) $('accoun
   const md = store.json('mDraft'); if (md) M_IDS.forEach(i => $(i).value = md[i] || '');
   renderItems(); refreshAccount(); show(store.get('activeView') || 'cash');
   logo.onload = render; logo.src = $('brandImg').src = LOGO;
-  const q = store.get('accountQR'); if (q) { try { qrImg = await loadImg(q); } catch (e) {} refreshAccount(); }
+  await loadQR();
   try { await Promise.all([400, 500, 600].flatMap(w => [document.fonts.load(w + ' 40px Kanit', 'กA1'), document.fonts.load(w + ' 40px "IBM Plex Sans Thai"', 'กA1')])); } catch (e) {}
-  render();
+  render(); startSync();
 })();
 </script>
 </body>
