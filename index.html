@@ -1000,12 +1000,16 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     if (tl.length) q += 12; tl.forEach(s => { t(s, tx, q + 33, F(500, 34), C.ink2); q += 44; });
     y += h + 28;
   }
-  if (c.slots) for (const s of c.slots) {         // คิวว่าง: หนึ่งแถบต่อหนึ่งรอบ
-    const h = 172, off = s.kind === 'full' || s.kind === 'past', col = { free: '#7fe0a3', part: C.yel, full: THEMES.red.name2, past: C.mute }[s.kind];
+  if (c.slots) for (const s of c.slots) {         // คิวว่าง: หนึ่งแถบต่อหนึ่งรอบ รอบที่จองไปบางส่วนแยกบรรทัดจองแล้วกับว่าง
+    const h = s.parts ? 92 + s.parts.length * 84 : 172, off = s.kind === 'full' || s.kind === 'past', FREE = '#7fe0a3', TAKEN = THEMES.red.name2, col = { free: FREE, part: C.yel, full: TAKEN, past: C.mute }[s.kind];
     box(PAD, y, W - PAD * 2, h, 16, C.panel); box(PAD, y, 14, h, [16, 0, 0, 16], col);
-    t(s.time, PAD + 48, y + 82, F(600, 62, 1), off ? C.mute : C.text); t('โบนัส EXP ' + s.bonus + '%', PAD + 48, y + 138, F(500, 38), C.mute);
-    t(s.state, W - PAD - 40, y + (s.gaps ? 82 : 108), F(600, 64, 1), col, 'right');
-    if (s.gaps) { let fs = 40; x.font = F(500, fs, 1); while (fs > 24 && x.measureText(s.gaps).width > 480) { fs -= 2; x.font = F(500, fs, 1); } t(s.gaps, W - PAD - 40, y + 138, F(500, fs, 1), C.text, 'right'); }
+    if (s.parts) {
+      t('รอบ ' + s.time + '  โบนัส EXP ' + s.bonus + '%', PAD + 48, y + 58, F(500, 38), C.mute);
+      s.parts.forEach((p, i) => { const q = y + 138 + i * 84; t(p.time, PAD + 48, q, F(600, 62, 1), p.free ? C.text : C.mute); t(p.state, W - PAD - 40, q, F(600, 64, 1), p.free ? FREE : TAKEN, 'right'); });
+    } else {
+      t(s.time, PAD + 48, y + 82, F(600, 62, 1), off ? C.mute : C.text); t('โบนัส EXP ' + s.bonus + '%', PAD + 48, y + 138, F(500, 38), C.mute);
+      t(s.state, W - PAD - 40, y + 108, F(600, 64, 1), col, 'right');
+    }
     y += h + 18;
   }
   const tiles = (list, unit) => {                 // กล่องราคาเรียงแถว: หัว ราคา แล้วราคาเดิมหรือหน่วย
@@ -1201,11 +1205,20 @@ function freeIn(s) {                 // ช่วงที่ยังว่า�
   if (c < z) out.push([c, z]);
   return out;
 }
+function partsIn(s) {                // รอบที่ว่างบางส่วน: แยกเป็นช่วงจองแล้วกับช่วงว่าง เรียงตามเวลา ช่วงที่ผ่านไปแล้วไม่แสดง
+  const [a, z] = slotSpan(s), busy = [];
+  for (const b of byTime()) {
+    const [x, y] = span(b), f = Math.max(x, a), e = Math.min(y, z), last = busy[busy.length - 1]; if (f >= e || e <= Date.now()) continue;
+    if (last && f <= last[1]) last[1] = Math.max(last[1], e); else busy.push([f, e]);
+  }
+  return [...busy.map(g => ({ g, free: false })), ...freeIn(s).map(g => ({ g, free: true }))].sort((p, q) => p.g[0] - q.g[0])
+    .map(p => ({ time: p.g.map(hm).join('–'), free: p.free, state: p.free ? 'ว่าง' : 'จองแล้ว' }));
+}
 function slotState(s) {
   if (!val('jDate')) return '';
   const [a, z] = slotSpan(s); if (z <= Date.now()) return '<small class="part">ผ่านไปแล้ว</small>';
   const left = freeIn(s).reduce((n, g) => n + g[1] - g[0], 0);
-  return !left ? '<small class="full">เต็ม</small>' : left < z - a ? `<small class="part">ว่าง ${nice(left / HOUR)} ชม.</small>` : '<small>ว่าง</small>';
+  return !left ? '<small class="full">เต็ม</small>' : left < z - a ? `<small class="part">เหลือ ${nice(left / HOUR)} ชม.</small>` : '<small>ว่าง</small>';
 }
 const saveBooks = () => store.set('jobBookings', books);
 function renderBooks() {
@@ -1247,11 +1260,12 @@ function slotCards() {               // สถานะของแต่ละ�
   return SLOTS.map((s, i) => {
     const [a, z] = slotSpan(s), g = freeIn(s), past = z <= Date.now(), all = g.length === 1 && g[0][0] === a && g[0][1] === z;
     return { time: s[0] + '–' + s[1], bonus: week().rows[0][i + 1], kind: past ? 'past' : !g.length ? 'full' : all ? 'free' : 'part',
-      state: past ? 'ผ่านไปแล้ว' : !g.length ? 'เต็ม' : 'ว่าง', gaps: !past && !all ? g.map(x => x.map(hm).join('–')).join(', ') : '' };
+      state: past ? 'ผ่านไปแล้ว' : !g.length ? 'เต็ม' : 'ว่าง', parts: !past && g.length && !all ? partsIn(s) : null };
   });
 }
 function queueText() {               // ข้อความคิวว่างของวันที่เลือก ไม่มีชื่อลูกค้าคนอื่น
-  const rows = SLOTS.filter(s => slotSpan(s)[1] > Date.now()).map(s => { const g = freeIn(s); return s[0] + '–' + s[1] + '  ' + (g.length ? 'ว่าง' + (g.length === 1 && g[0][0] === slotSpan(s)[0] && g[0][1] === slotSpan(s)[1] ? '' : ' ' + g.map(x => x.map(hm).join('–')).join(', ')) : 'เต็ม'); });
+  const line = (time, free, state) => (free ? '✅ ' : '❌ ') + time + '  ' + state;
+  const rows = slotCards().filter(c => c.kind !== 'past').flatMap(c => c.parts ? c.parts.map(p => line(p.time, p.free, p.state)) : [line(c.time, c.kind === 'free', c.state)]);
   return '📅 คิววันที่ ' + thaiDate() + '\n' + LINE + '\n' + (rows.join('\n') || 'หมดรอบของวันนี้แล้ว') + '\n\nสนใจรอบไหน แจ้งเวลาและจำนวนชั่วโมงได้เลยครับ';
 }
 
