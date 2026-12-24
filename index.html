@@ -931,7 +931,7 @@ function level(label, a, ea, b, eb, cap) {
 function levels() {                  // ผลเลเวลที่ต้องส่ง: เก็บคนมีคนกับรถ เก็บรถมีเฉพาะรถ รถมีได้หลายคัน
   if (jKind === 'quest') return { person: null, list: [], many: false, sum: 0, err: picNeed() };
   const j = ['jLvBefore', 'jExpBefore', 'jLvAfter', 'jExpAfter'].map(val), many = cars.length > 1;
-  const person = jKind === 'car' ? null : level(jKind ? 'เลเวลคน' : '', ...j, jKind && charCap());
+  const person = jKind === 'car' ? null : { ...level(jKind ? 'เลเวลคน' : '', ...j, jKind && charCap()), badge: true };
   const list = jKind ? cars.map((c, i) => ({ named: !!c.name.trim(), ...level(many ? c.name.trim() || 'คันที่ ' + (i + 1) : 'เลเวลรถ' + (c.name.trim() ? ' ' + c.name.trim() : ''), c.a, c.ea, c.b, c.eb, CAP.car) })) : [];
   return { person, list, many, sum: list.reduce((n, k) => n + Math.max(0, k.up || 0), 0), err: (person && person.err) || (list.find(k => k.err) || {}).err || '' };
 }
@@ -1057,6 +1057,18 @@ let C = THEMES.red;
 const F = (w, s, n) => `${w} ${s}px ${n ? "Kanit, 'IBM Plex Sans Thai'" : "'IBM Plex Sans Thai', Kanit"}, sans-serif`;
 const seg = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'word' }) : null;
 const gr = window.Intl && Intl.Segmenter ? new Intl.Segmenter('th', { granularity: 'grapheme' }) : null;
+// ไอคอนเลเวลคนแบบในเกม สีเปลี่ยนตามช่วงเลเวล: [ตั้งแต่เลเวล, สีสว่าง, สีเข้ม]
+const BADGE = [[50, '#ff9c0a', '#f24a00'], [45, '#ff1a2c', '#a80000'], [40, '#f48cff', '#c233dc'], [35, '#9488ff', '#4334e4'], [25, '#0ae2fa', '#009fb0'], [20, '#0af268', '#00ad44'], [15, '#dcea00', '#76b800'], [10, '#ffe20a', '#f5a000'], [0, '#c9ced6', '#6d7480']];
+function levelBadge(x, cx, cy, r, lv) {
+  const [, hi, lo] = BADGE.find(b => lv >= b[0]) || BADGE[BADGE.length - 1], P = (a, b) => [cx + a * r, cy + b * r];
+  x.save(); x.beginPath(); x.arc(cx, cy, r, 0, 7); x.clip();
+  let g = x.createLinearGradient(cx - r * .6, cy + r, cx + r * .6, cy - r); g.addColorStop(.1, hi); g.addColorStop(.95, lo); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  g = x.createRadialGradient(...P(-.62, -.5), 0, ...P(-.62, -.5), r * .95); g.addColorStop(0, 'rgba(255,255,255,.62)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(cx - r, cy - r, r * 2, r * 2);
+  x.fillStyle = '#050505'; x.beginPath(); x.moveTo(...P(0, -.3)); x.lineTo(...P(.22, -.36)); x.quadraticCurveTo(...P(.4, -.4), ...P(.52, -.3)); x.lineTo(...P(.68, -.15)); x.quadraticCurveTo(...P(.74, -.08), ...P(.66, 0)); x.lineTo(...P(.3, .3)); x.lineTo(...P(.27, .5)); x.lineTo(...P(.3, 1.1));
+  x.lineTo(...P(-.3, 1.1)); x.lineTo(...P(-.27, .5)); x.lineTo(...P(-.3, .3)); x.lineTo(...P(-.66, 0)); x.quadraticCurveTo(...P(-.74, -.08), ...P(-.68, -.15)); x.lineTo(...P(-.52, -.3)); x.quadraticCurveTo(...P(-.4, -.4), ...P(-.22, -.36)); x.closePath(); x.fill();
+  g = x.createRadialGradient(...P(-.08, -.72), 0, ...P(0, -.63), r * .25); g.addColorStop(0, '#8b8b8b'); g.addColorStop(1, '#1a1a1a'); x.fillStyle = g; x.beginPath(); x.arc(...P(0, -.64), r * .25, 0, 7); x.fill(); x.restore();
+  x.font = 'italic ' + F(600, Math.round(r * .8), 1); x.textAlign = 'right'; x.lineJoin = 'round'; x.lineWidth = r * .17; x.strokeStyle = '#0b1400'; x.strokeText(lv, ...P(1.02, .92)); x.fillStyle = '#a4f000'; x.fillText(lv, ...P(1.02, .92));
+}
 function itemCard(x, cx, cy, kind) { // การ์ดไอเทมในเกมแบบวาดเอง: X2 คน (หมวกกันน็อก) X2 รถ +10% ใบแกงวัว
   const S = 64, bg = { char: ['#1f8df0', '#d0204a'], car: ['#ff1a2b', '#a30812'], up: ['#6f9d9a', '#5a3f97'], cow: ['#f01428', '#c90a1c'] }[kind];
   const word = (s, px, py, fs, col, edge) => { x.font = F(700, fs, 1); x.textAlign = 'center'; x.lineJoin = 'round'; x.lineWidth = fs * .26; x.strokeStyle = edge; x.strokeText(s, px, py); x.fillStyle = col; x.fillText(s, px, py); };
@@ -1258,11 +1270,11 @@ function paint(x, c, H) {          // คืนความสูงที่ใ
     y += 10;
   }
   for (const k of c.compare || []) {
-    const w = (W - PAD * 2 - 80) / 2;
+    const w = (W - PAD * 2 - 80) / 2, up = k.badge ? 152 : 0, h0 = 262 + up, m = h0 / 2;      // up = ที่ว่างของไอคอนเลเวล
     if (k.label) { t(k.label, PAD, y + 44, F(600, 50, 1), C.text); if (k.gain) t(k.gain, W - PAD, y + 44, F(600, 54, 1), C.yel, 'right'); y += 70; }
-    [[PAD, 'ก่อนทำ', k.a || '–', k.ea, C.text], [PAD + w + 80, 'หลังทำ', k.b || '–', k.eb, C.yel]].forEach(([l, h, lv, e, col]) => { box(l, y, w, 262, 12, C.panel); t(h, l + w / 2, y + 56, F(500, 40), C.mute, 'center'); t('เลเวล ' + lv, l + w / 2, y + 150, F(600, 84, 1), col, 'center'); if (k.max && col === C.yel) t('ตันแล้ว', l + w / 2, y + 218, F(600, 44), C.yel, 'center'); else if (e) t('EXP ' + e + '%', l + w / 2, y + 218, F(500, 42, 1), C.mute, 'center'); });
-    x.strokeStyle = C.yel; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(W / 2 - 18, y + 131); x.lineTo(W / 2 + 18, y + 131); x.moveTo(W / 2 + 4, y + 117); x.lineTo(W / 2 + 18, y + 131); x.lineTo(W / 2 + 4, y + 145); x.stroke();
-    y += 262;
+    [[PAD, 'ก่อนทำ', k.a || '–', k.ea, C.text], [PAD + w + 80, 'หลังทำ', k.b || '–', k.eb, C.yel]].forEach(([l, h, lv, e, col]) => { box(l, y, w, h0, 12, C.panel); if (up && +lv) levelBadge(x, l + w / 2, y + 146, 66, +lv); t(h, l + w / 2, y + 56, F(500, 40), C.mute, 'center'); t('เลเวล ' + lv, l + w / 2, y + 150 + up, F(600, 84, 1), col, 'center'); if (k.max && col === C.yel) t('ตันแล้ว', l + w / 2, y + 218 + up, F(600, 44), C.yel, 'center'); else if (e) t('EXP ' + e + '%', l + w / 2, y + 218 + up, F(500, 42, 1), C.mute, 'center'); });
+    x.strokeStyle = C.yel; x.lineWidth = 6; x.lineCap = x.lineJoin = 'round'; x.beginPath(); x.moveTo(W / 2 - 18, y + m); x.lineTo(W / 2 + 18, y + m); x.moveTo(W / 2 + 4, y + m - 14); x.lineTo(W / 2 + 18, y + m); x.lineTo(W / 2 + 4, y + m + 14); x.stroke();
+    y += h0;
     if (k.gain && !k.label) { y += 82; t(k.gain, W / 2, y, F(600, 72, 1), C.yel, 'center'); y += 16; }
     y += 36;
   }
