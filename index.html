@@ -730,6 +730,9 @@ const JOB_TYPES = ['วิ่งเควส RCX', 'ฟาร์มเลเว�
 // ตัวละครที่ไปเก็บเวล (ชุดเริ่มต้น แก้ได้ในหน้าเว็บ): ชื่อ, เลเวลเริ่ม, เลเวลสุดท้าย
 const SPOTS = [['ซองอิ', 20, 30], ['มโยซอน', 30, 35], ['แจวูใจร้าน', 35, 40], ['Siter Miran', 40, 45]];
 const PREP = [['char', 'X2 คน'], ['car', 'X2 รถ'], ['up', '+10%'], ['cow', 'ใบแกงวัว']];   // ของที่ลูกค้าต้องเตรียม: [รูป, ชื่อ]
+// ข้อความปิดท้ายตอนส่งงาน
+const PASSWORD_URL = 'https://rcxth.com/account/security';
+const THANKS = 'ขอบคุณที่ใช้บริการนะครับ', PASSWORD_TIP = 'หลังจากใช้บริการเสร็จแล้ว รบกวนคุณลูกค้าเปลี่ยน Password เพื่อความปลอดภัยด้วยนะครับ';
 const PREP_TIP = 'แนะนำให้ปลดสกิลคนขับ เพื่อให้ง่ายต่อการเก็บเวล';
 const PRICES = { 0: 50, 125: 60, 150: 70, 200: 80, 250: 80 };          // โบนัส % : บาทต่อชั่วโมง (0 = ไม่มีโบนัส)
 const bonusName = b => +b ? 'โบนัส ' + b + '%' : 'ไม่มีโบนัส';
@@ -955,8 +958,8 @@ const VIEWS = {
     { name: 'ส่งงาน', make() {
       const lv = levels(), no = val('jNo');
       return { need: lv.err,
-        card: { title: 'ส่งงานเรียบร้อย', compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ...spotRows(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()]], note: 'ขอบคุณที่ใช้บริการครับ' },
-        text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + spotLine() + levelsText(lv) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + 'ขอบคุณที่ใช้บริการครับ 🙏\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
+        card: { title: 'ส่งงานเรียบร้อย', compare: [lv.person, ...(lv.many ? [] : lv.list)].filter(Boolean), cars: lv.many && lv, rows: [who('jCustomer'), ['งาน', (no ? 'ที่ ' + no + ' ' : '') + jType], ...spotRows(), ['วันที่', thaiDate()], ['เวลาดำเนินการ', hoursText()], ['เปลี่ยน Password ที่', PASSWORD_URL.replace('https://', '')]], note: THANKS + ' รบกวนเปลี่ยน Password เพื่อความปลอดภัย' },
+        text: '#RCX' + (no ? ' งานที่ ' + no : '') + '\nส่งงาน' + jType + ' — ' + bonusText() + ' (' + hoursText() + ')\n' + whoText('jCustomer') + 'วันที่: ' + thaiDate() + ' | เวลาดำเนินการ: ' + hoursText() + '\n' + spotLine() + levelsText(lv) + (val('jYt') ? 'LiveStream: ' + val('jYt') + '\n' : '') + '\n' + THANKS + ' 🙏\n\n🔒 ' + PASSWORD_TIP + '\n' + PASSWORD_URL + '\n\nสนใจติดต่อ / จ้างงานวิ่งเควส:\n' + contactText };
     } }
   ],
   msell: [
