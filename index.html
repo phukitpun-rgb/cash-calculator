@@ -521,6 +521,11 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 .nav button:hover{background:rgba(140,165,215,.12)}
 .nav button[aria-current]{background:linear-gradient(180deg,rgba(255,200,80,.3),rgba(255,200,80,.1));color:#ffe39a;box-shadow:inset 0 0 0 1.5px #f2c65a,0 0 18px rgba(255,180,50,.25)}
 dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(--edge);box-shadow:0 30px 80px rgba(0,0,0,.6)}
+[data-ic=trash]{--ic:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round' stroke-linecap='round'%3E%3Cpath d='M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v5M14 11v5'/%3E%3C/svg%3E")}
+[data-st=draft]{--c:#b9c7e6}.jobfil{grid-template-columns:repeat(4,minmax(0,1fr))}.jobfil button{font-size:var(--s16);gap:6px}.jobfil b{min-width:26px;padding:1px 7px;font-size:15px}
+.jobtabs .btns{display:flex;gap:6px;margin-top:10px}.jobtabs .do{flex:1;min-width:0;margin:0}.jobtabs .do[data-to=doing]:is([data-st=draft] *){background:var(--c);color:#10192c}
+.rm{flex:none;display:grid;place-items:center;width:44px;min-height:44px;padding:0;border-radius:11px;border:1.5px solid rgba(255,138,128,.45);background:rgba(200,50,50,.12);color:#ff9d94}.rm::before{width:19px;height:19px}.rm:hover{background:rgba(220,60,60,.3)}.rm[hidden]{display:none}
+.jobnow>span{flex:1}
 @media (min-width:961px){
   .side{position:sticky;top:0;z-index:30;height:84px;border-bottom:1.5px solid rgba(242,198,90,.5);padding:0 max(28px,calc(50vw - 720px))}
   .hero{position:fixed;z-index:31;top:0;left:50%;width:460px;height:92px;transform:translateX(-50%);background:none;box-shadow:none;filter:drop-shadow(0 8px 16px rgba(2,6,15,.5))}
@@ -530,7 +535,7 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
   .hero .price{position:absolute;left:50%;top:70px;transform:translateX(-50%);display:flex;align-items:baseline;gap:8px;padding:4px 22px 5px;border-radius:99px;background:linear-gradient(180deg,#fff0ae,#f0c255 50%,#d69c34);box-shadow:0 0 0 1.5px #fff3c4,0 6px 16px rgba(2,6,15,.5);color:#3a2204;line-height:1.2}
   .hero .price span{color:inherit;font-size:15px}.hero .price b{font-size:17px}.hero .price i{font-size:27px;line-height:1.1;background:none;color:#2a1600;-webkit-text-fill-color:currentColor;filter:none}
   .work{max-width:1496px;margin:0 auto;padding:0 28px;grid-template-columns:minmax(0,1fr) 430px;gap:28px}
-  .pane{padding:44px 0 130px}.jobbar,.form{max-width:none;padding-inline:0}.jobbar{display:grid;grid-template-columns:minmax(300px,.8fr) 1fr;gap:14px;padding-top:0}.jobbar>:nth-child(n+3){grid-column:1/-1}.jobbar .jobfil,.jobbar .jobtabs,.jobbar .alertrow{margin:0;padding-top:0}.jobbar .alertrow{padding:8px 8px 8px 16px}.jobbar .jobnow{margin-top:4px}.jobfil button{min-height:50px}
+  .pane{padding:44px 0 130px}.jobbar,.form{max-width:none;padding-inline:0}.jobbar{display:grid;grid-template-columns:minmax(330px,.7fr) 1fr;gap:14px;padding-top:0}.jobbar>:nth-child(n+3){grid-column:1/-1}.jobbar .jobfil,.jobbar .jobtabs,.jobbar .alertrow{margin:0;padding-top:0}.jobbar .alertrow{padding:8px 8px 8px 16px}.jobbar .jobnow{margin-top:4px}.jobfil button{min-height:50px}
   .jobtabs{grid-template-columns:repeat(auto-fill,minmax(200px,1fr))}
   .form>section{padding:24px 26px 6px}
   .out{border:0;padding:44px 0 20px}.out-in{top:104px;max-height:calc(100vh - 124px);margin:0;padding:20px;border-radius:18px;background:linear-gradient(180deg,rgba(38,54,90,.94),rgba(17,27,50,.94));box-shadow:inset 0 0 0 1.5px var(--edge),0 18px 40px rgba(2,6,15,.4)}
@@ -538,13 +543,14 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
   .nav{left:calc(50% - 229px);right:auto;transform:translateX(-50%);width:min(780px,calc(100vw - 530px));padding:9px 14px;border-radius:20px 20px 0 0;box-shadow:0 -12px 34px rgba(2,6,15,.55),inset 0 0 0 1.5px rgba(242,198,90,.4)}.nav::before{content:'';position:absolute;inset:0 18% auto;height:2px;background:var(--goldline)}
   .toast{bottom:104px}.qalert{top:10px}
 }
+@media (min-width:961px) and (max-width:1399px){.jobbar{grid-template-columns:1fr!important}}
 @media (min-width:961px) and (max-width:1240px){.work{grid-template-columns:minmax(0,1fr) 380px;gap:20px;padding:0 20px}.jobbar{grid-template-columns:1fr}.side{padding:0 20px}.hero{width:360px}.nav{left:calc(50% - 200px);width:calc(100vw - 460px);padding:8px}.nav button{font-size:14px}#syncBtn .txt{display:none}.steps button{font-size:13px}.brand{font-size:20px}.acts .btn:not(.main){padding-inline:6px;gap:6px;font-size:15px;white-space:nowrap}}
 @media (max-width:960px){
   body::before{background:radial-gradient(500px 420px at 100% 100%,rgba(122,24,30,.34),transparent 70%),linear-gradient(170deg,#0d1a33,#0a1020 60%,#150d18)}
   .side{border-bottom:0}.hero-in{min-height:88px}
   .out{border-top:0;padding-top:12px}.out-in{padding:18px 14px;border-radius:18px;background:linear-gradient(180deg,rgba(38,54,90,.94),rgba(17,27,50,.94));box-shadow:inset 0 0 0 1.5px var(--edge)}
 }
-@media (max-width:480px){.count2{grid-template-columns:42px minmax(0,1fr) 42px;gap:4px}.count2 .in.u input{padding:0 4px}.count2 .in span{display:none}.jobnow{padding-inline:16px}.out{padding-inline:10px}.jobbar{padding-inline:10px}.nav button svg{width:22px;height:22px}}
+@media (max-width:480px){.jobfil{gap:5px}.jobfil button{padding:6px 2px;font-size:15px}.rm{width:42px}.jobtabs .do{gap:5px}.count2{grid-template-columns:42px minmax(0,1fr) 42px;gap:4px}.count2 .in.u input{padding:0 4px}.count2 .in span{display:none}.jobnow{padding-inline:16px}.out{padding-inline:10px}.jobbar{padding-inline:10px}.nav button svg{width:22px;height:22px}}
 </style>
 </head>
 <body class="locked">
@@ -588,7 +594,7 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
       <div class="jobfil" id="jobFil" role="group" aria-label="เลือกดู Job ตามสถานะ"></div>
       <div class="jobtabs" id="jobTabs" aria-label="Job ในสถานะที่เลือก"></div>
       <div class="alertrow" id="alertRow" hidden><span id="alertInfo"></span><button class="btn" id="alertBtn" data-ic="bell"></button></div>
-      <div class="jobnow" id="jobNow" hidden><span id="jobState" role="status"></span><button class="link" id="jobDone">ย้ายกลับไปรอคิว</button></div>
+      <div class="jobnow" id="jobNow" hidden><span id="jobState" role="status"></span><button class="link" id="jobDone">ย้ายกลับไปรอคิว</button><button class="rm" id="jobRm" data-ic="trash" aria-label="ลบงานนี้" title="ลบงานนี้"></button></div>
     </div>
     <div class="form">
       <div id="brief" hidden><div class="sum" id="briefRows"></div><button class="link" id="briefEdit"></button></div>
@@ -808,7 +814,7 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
 </dialog>
 <dialog id="jobsPanel" aria-labelledby="jobsTitle">
   <h2 id="jobsTitle">Job ทั้งหมด</h2>
-  <p>แตะเพื่อเปิดดูหรือแก้ต่อ กดเริ่มงานหรือจบงานได้ที่การ์ดของงานนั้น</p>
+  <p>แตะเพื่อเปิดดูหรือแก้ต่อ กดเริ่มงาน จบงาน หรือลบได้ที่การ์ดของงานนั้น</p>
   <input class="plain" id="jobsFind" type="search" placeholder="ค้นหาชื่อลูกค้า หรืองานที่" aria-label="ค้นหา Job" autocomplete="off">
   <div class="rowlist" id="jobsList"></div>
   <button class="btn main" style="width:100%;margin-top:18px" onclick="$('jobsPanel').close()">ปิด</button>
@@ -892,7 +898,7 @@ const store = {
 };
 const LINE = '─────────────';
 function toast(m, undo) {
-  const t = $('toast'); t.textContent = m; t.classList.toggle('act', !!undo);
+  const t = $('toast'); (document.querySelector('dialog[open]') || document.body).append(t); t.textContent = m; t.classList.toggle('act', !!undo);
   if (undo) { const b = document.createElement('button'); b.textContent = 'ย้อนกลับ'; b.onclick = undo; t.append(b); }
   t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show', 'act'), undo ? 8000 : 2200);
 }
@@ -1440,6 +1446,7 @@ function carsBlock(x, t, box, y, cars) {      // รถหลายคัน: �
 // ====== รูปส่งงานแบบฉลองจบงาน: ทอง พลุ ริบบิ้น วาดเองทั้งหมด ======
 const dice = seed => () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;      // สุ่มแบบได้ผลเดิมทุกครั้ง รูปจึงไม่ขยับตอนพิมพ์
 const shades = (x, y0, y1, list) => { const g = x.createLinearGradient(0, y0, 0, y1); list.forEach((c, i) => g.addColorStop(i / (list.length - 1), c)); return g; };
+const TAB_ICON = 'data:image/png;base64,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';
 const GOLD = ['#fff4c8', '#f2c65a', '#b8781c', '#f0c257', '#fff0b4'], GOLD_TXT = ['#fff8dc', '#fbdc86', '#e3a93c', '#f6d071'], SILVER = ['#ffffff', '#f4f1ee', '#c2bab4', '#f1ece8'];
 function glowText(x, s, px, y, font, size, colors, al = 'center', glow = 'rgba(0,0,0,.75)') {
   x.save(); x.font = font; x.textAlign = al; x.shadowColor = glow; x.shadowBlur = size * .16; x.shadowOffsetY = size * .05; x.fillStyle = shades(x, y - size * .78, y + size * .12, colors); x.fillText(s, px, y); x.restore();
@@ -1984,10 +1991,13 @@ function snap(v) {                    // ข้อมูลทั้งหมด
   if (v === 'shop') f.items = T.shop().list.map(i => ({ id: i.id, name: i.name, cash: i.cash, qty: i.qty }));
   return { step: step[v], net: Math.round(T[v]().net * 100) / 100, f };
 }
-function keep() {                     // บันทึกฟอร์มลง Job ที่เปิดอยู่ ถ้ายังไม่มี Job พอใส่ชื่อลูกค้าก็สร้างให้เอง
-  let j = job(); if (!j && !val(NAME[view])) return;
+let newJob = '';                      // เมนูที่เพิ่งกดสร้าง Job ใหม่และยังว่างอยู่ ยังไม่บันทึกจนกว่าจะกรอก
+const filled = () => !!(val(NAME[view]) || (view === 'job' ? val('jStart') || val('jSpot') || val('jQuest') || val('jYt') : T[view]().net && !(!job() && { cash: val('cashAmount') === '5000', m: val('mAmount') === '10' }[view])));      // 5,000 Cash กับ 10 M คือค่าตั้งต้นของหน้า ไม่ใช่สิ่งที่กรอก
+function keep() {                     // บันทึกฟอร์มลง Job ที่เปิดอยู่ ถ้ายังไม่มี Job พอใส่ชื่อลูกค้าก็สร้างเป็นดราฟให้เอง
+  let j = job(); if (!j && !val(NAME[view]) && !(newJob === view && filled())) return;
   const s = snap(view), booked = s.f.bk && s.f.bk !== (j && j.f.bk);
-  j = { ...(j || { id: newId(), kind: view, at: Date.now(), done: false }), ...s, ...(booked ? { st: 'wait' } : j && bookOf(j) && !j.st && !j.done && { st: stateOf(j) }) };      // จองรอบแล้ว = รอคิว
+  if (!j) newJob = '';
+  j = { ...(j || { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft' }), ...s, ...(booked ? { st: 'wait' } : j && bookOf(j) && !j.st && !j.done && { st: stateOf(j) }) };      // จองรอบแล้ว = รอคิว
   if (view === 'shop') held = Object.fromEntries(j.f.items.map(i => [i.id, { id: i.id, name: i.name, cash: i.cash }]));
   put(j); if (cur[view] !== j.id) setCur(view, j.id);
 }
@@ -2019,35 +2029,41 @@ function finish() {                   // เมนู M: ถึงขั้น�
   const j = job(); if (view !== 'job' && j && !j.done && VIEWS[view].length > 1 && step[view] === VIEWS[view].length - 1) put({ ...j, done: true });
 }
 function createJob() {
-  const j = job(), blankNow = j && !val(NAME[view]) && (view === 'job' ? !val('jStart') : !j.net);
-  if (!blankNow) {
-    if (j) { finish(); blank(view); } else { step[view] = Math.max(step[view], ENTRY[view]); enterStep(); }
-    const n = { id: newId(), kind: view, at: Date.now(), done: false, ...snap(view) }; put(n); setCur(view, n.id); save();
-  }
-  if (blankNow && step[view] !== ENTRY[view]) { step[view] = ENTRY[view]; details = false; keep(); }
-  render(); $(NAME[view]).focus(); toast(blankNow ? 'Job นี้ยังว่างอยู่ ใส่ข้อมูลได้เลย' : 'สร้าง Job ใหม่แล้ว งานเดิมยังอยู่');
+  const j = job(), same = !filled() && (j || newJob === view);
+  if (same) { if (step[view] !== ENTRY[view]) { step[view] = ENTRY[view]; details = false; } }
+  else if (j || !filled()) { if (j) finish(); blank(view); }
+  else { step[view] = Math.max(step[view], ENTRY[view]); enterStep(); }      // กรอกไว้ก่อนกดสร้าง: เก็บสิ่งที่กรอกเป็นดราฟ
+  newJob = view; jobFil = 'draft'; autoFil = false; save(); render(); $(NAME[view]).focus();
+  toast(same ? 'งานนี้ยังว่างอยู่ ใส่ข้อมูลได้เลย' : job() ? 'เก็บเป็นดราฟแล้ว' : 'งานใหม่พร้อมแล้ว กรอกแล้วจะเก็บเป็นดราฟให้เอง');
 }
-function openJob(id) { const j = jobs.find(x => x.id === id); if (!j) return; if ($('jobsPanel').open) $('jobsPanel').close(); setCur(j.kind, id); show(j.kind); toast('เปิด ' + jobTitle(j) + ' แล้ว'); }
-function dropJob(id) {
-  const j = jobs.find(x => x.id === id), b = j && books.find(x => x.id === j.f.bk); if (!j || !confirm('ลบ ' + jobTitle(j) + '?' + (b ? '\nคิวที่จองไว้ ' + thaiIso(b.jDate) + ' ' + range(b) + ' จะถูกลบด้วย' : ''))) return;
-  jobs = jobs.filter(x => x.id !== id); if (b) { books = books.filter(x => x !== b); saveBooks(); } saveJobs();
-  if (cur[j.kind] === id) blank(j.kind); if (j.kind !== view) putPrice(view, job()?.f); save(); render();
+function openJob(id) { const j = jobs.find(x => x.id === id); if (!j) return; if ($('jobsPanel').open) $('jobsPanel').close(); newJob = ''; setCur(j.kind, id); show(j.kind); toast('เปิด ' + jobTitle(j) + ' แล้ว'); }
+function dropJob(id, bk) {             // ลบได้ทุกสถานะ พร้อมคิวและรายได้ของงานนั้น bk = คิวเก่าที่ยังไม่มี Job
+  const j = jobs.find(x => x.id === id), b = books.find(x => x.id === (j ? j.f.bk : bk)); if (!j && !b) return;
+  const paid = sales.filter(s => (j && s.jobId === j.id) || (b && s.bookId === b.id)), name = j ? jobTitle(j) : b.jCustomer;
+  if (!confirm('ลบ ' + name + '?' + (b ? '\nคิวที่จองไว้ ' + thaiIso(b.jDate) + ' ' + range(b) + ' จะถูกลบด้วย' : '') + paid.map(s => '\n' + (s.kind === 'mbuy' ? 'รายจ่าย ' : 'รายได้ ') + baht(s.amount) + ' บาท ของงานนี้จะถูกลบด้วย').join(''))) return;
+  const open = j && cur[j.kind] === id, store3 = () => { saveJobs(); if (b) saveBooks(); if (paid.length) saveSales(); }, after = () => { save(); render(); if ($('jobsPanel').open) drawJobList(); };
+  jobs = jobs.filter(x => x !== j); books = books.filter(x => x !== b); sales = sales.filter(x => !paid.includes(x)); store3();
+  if (open) blank(j.kind); if (b && curBk === b.id) curBk = null; if (j && j.kind !== view) putPrice(view, job()?.f); after();
+  toast('ลบ ' + name + ' แล้ว', () => {
+    const back = (l, x) => { if (x && !l.some(y => y.id === x.id)) l.push(x); }; back(jobs, j); back(books, b); paid.forEach(s => back(sales, s)); store3();
+    if (open && j.kind === view && !job() && !$('jobsPanel').open) openJob(id); after(); toast('กู้คืน ' + name + ' แล้ว');
+  });
 }
 const jobTitle = j => { const f = jobData(j), n = f[NAME[j.kind]] || 'ยังไม่ใส่ชื่อ'; return (j.kind === 'job' && f.jNo ? 'งานที่ ' + f.jNo + ' ' : '') + n; };
 const stepName = j => VIEWS[j.kind].length > 1 ? VIEWS[j.kind][Math.min(j.step || 0, VIEWS[j.kind].length - 1)].name : '';
-// สถานะ: done = จบแล้ว, wait = จองคิวไว้แล้วยังไม่ถึงเวลา, doing = กำลังทำ (ถึงเวลาหรือกดขั้นเริ่มงานแล้ว และงานที่ไม่ได้จองคิว)
-const STATE = { doing: 'กำลังทำ', wait: 'รอคิว', done: 'จบแล้ว' }, START = 5;      // START = ขั้น "เริ่มงาน" ของวิ่งเควส
+// สถานะ: draft = เพิ่งกรอก ยังไม่ได้จองหรือกดเริ่ม, done = จบแล้ว, wait = จองคิวไว้แล้วยังไม่ถึงเวลา, doing = กำลังทำ (ถึงเวลาหรือกดขั้นเริ่มงานแล้ว และงานที่ไม่ได้จองคิว)
+const STATE = { draft: 'ดราฟ', doing: 'กำลังทำ', wait: 'รอคิว', done: 'จบแล้ว' }, START = 5;      // START = ขั้น "เริ่มงาน" ของวิ่งเควส
 // สถานะเปลี่ยนเมื่อกดปุ่มเท่านั้น (j.st) เวลาแค่เตือน งานที่มีก่อน SINCE ยังไม่มี j.st จึงใช้กติกาเดิมที่ดูจากเวลา
 const SINCE = Date.parse('2026-12-24T18:57:00Z');
 const bookState = b => { const [a, z] = span(b); return a > SINCE ? 'wait' : z <= Date.now() ? 'done' : a > Date.now() ? 'wait' : 'doing'; };
 const bookOf = j => j.kind === 'job' && books.find(x => x.id === j.f.bk);
-function stateOf(j) { const b = bookOf(j); return j.done ? 'done' : !b ? 'doing' : j.st || ((j.step || 0) < START && span(b)[0] > Math.min(SINCE, Date.now()) ? 'wait' : 'doing'); }
+function stateOf(j) { const b = bookOf(j); return j.done ? 'done' : !b ? (j.st === 'draft' || j.st === 'wait' ? 'draft' : 'doing') : j.st && j.st !== 'draft' ? j.st : ((j.step || 0) < START && span(b)[0] > Math.min(SINCE, Date.now()) ? 'wait' : 'doing'); }
 function moveJob(id, to) {             // กดเปลี่ยนสถานะ กดผิดย้อนได้จากข้อความด้านล่าง
-  const j = jobs.find(x => x.id === id); if (!j) return; const was = stateOf(j), back = { st: j.st || (was === 'wait' ? 'wait' : 'doing'), step: j.step || 0, done: !!j.done };
+  const j = jobs.find(x => x.id === id); if (!j) return; const was = stateOf(j), back = { st: was === 'done' ? j.st || 'doing' : was, step: j.step || 0, done: !!j.done };
   const set = v => { const x = jobs.find(y => y.id === id); if (!x) return; put({ ...x, ...v }); if (cur[x.kind] === id) { step[x.kind] = v.step; if (x.kind === view) enterStep(); } save(); render(); };
-  if (to === 'doing' && was === 'wait') { if (cur[view] !== id) openJob(id); set({ st: 'doing', step: Math.max(back.step, START), done: false }); mode = VIEWS.job[step.job].make().textFirst ? 'txt' : 'img'; renderOut(); }
-  else set({ st: to === 'wait' ? 'wait' : 'doing', step: back.step, done: to === 'done' });
-  toast({ doing: was === 'done' ? 'กลับมากำลังทำแล้ว ' : 'เริ่มงานแล้ว ', wait: 'กลับไปรอคิวแล้ว ', done: 'จบงานแล้ว ' }[to] + jobTitle(j), () => { set(back); toast('ย้อนกลับแล้ว'); });
+  if (to === 'doing' && was !== 'done' && j.kind === 'job') { if (cur[view] !== id) openJob(id); set({ st: 'doing', step: Math.max(back.step, START), done: false }); mode = VIEWS.job[step.job].make().textFirst ? 'txt' : 'img'; renderOut(); }
+  else set({ st: to === 'wait' || to === 'draft' ? to : 'doing', step: back.step, done: to === 'done' });
+  toast({ doing: was === 'done' ? 'กลับมากำลังทำแล้ว ' : 'เริ่มงานแล้ว ', wait: 'กลับไปรอคิวแล้ว ', draft: 'กลับเป็นดราฟแล้ว ', done: 'จบงานแล้ว ' }[to] + jobTitle(j), () => { set(back); toast('ย้อนกลับแล้ว'); });
 }
 function lateNote(b, st) {              // เตือนบนการ์ดเมื่อถึงเวลาแต่ยังไม่ได้กด
   if (!b || !b.jDate || !b.jStart || !(+b.jHours > 0)) return ''; const [a, z] = span(b), n = Math.ceil((a - Date.now()) / 60000);
@@ -2089,26 +2105,28 @@ function layout() {
   $('briefRows').innerHTML = sumHTML([[view === 'mbuy' ? 'ผู้ขาย' : 'ลูกค้า', esc(x.who || '-')], ['รายการ', esc((view === 'job' && val('jNo') ? 'งานที่ ' + val('jNo') + ' ' : '') + (x.what || '-'))], view === 'job' && spotText() && ['เก็บเวลที่', esc(spotText())], view === 'job' && ['เวลา', esc(thaiDate() + ' ' + timeRange())], [view === 'mbuy' ? 'เราจ่าย' : 'ยอด', baht(x.amount) + ' บาท']]);
   $('briefEdit').textContent = details ? 'ซ่อนข้อมูลงาน' : 'แก้ข้อมูลงาน'; $('briefEdit').setAttribute('aria-expanded', details);
 }
-let jobFil = 'doing', filFor = '';      // แท็บสถานะที่เลือกอยู่ และ Job กับสถานะล่าสุดที่แท็บตามไป
-const NONE = { doing: 'ไม่มีงานที่กำลังทำ', wait: 'ไม่มีคิวที่จองไว้', done: 'ยังไม่มีงานที่จบ' }, SHOWN = 4;
+let jobFil = 'doing', filFor = '', autoFil = true;      // autoFil = เพิ่งเปิดหน้า ยังไม่ได้เลือกแท็บ: ไปแท็บแรกที่มีงาน
+// แท็บสถานะที่เลือกอยู่ และ Job กับสถานะล่าสุดที่แท็บตามไป
+const NONE = { draft: 'ไม่มีดราฟ', doing: 'ไม่มีงานที่กำลังทำ', wait: 'ไม่มีคิวที่จองไว้', done: 'ยังไม่มีงานที่จบ' }, SHOWN = 4;
 function drawJobs() {
-  const j = job(), all = jobRowsAll(), key = j ? j.id + stateOf(j) : ''; if (key !== filFor) { filFor = key; if (j) jobFil = stateOf(j); }      // เปิด Job ไหน แท็บไปที่สถานะของ Job นั้น
+  const j = job(), all = jobRowsAll(), key = j ? j.id + stateOf(j) : ''; if (key !== filFor) { filFor = key; if (j) { jobFil = stateOf(j); autoFil = false; } }      // เปิด Job ไหน แท็บไปที่สถานะของ Job นั้น
+  if (autoFil) jobFil = ['doing', 'wait', 'draft', 'done'].find(st => all.some(r => r.state === st)) || 'doing';
   $('jobCount').textContent = all.length || '';
   const fil = Object.keys(STATE).map(st => `<button data-st="${st}" aria-pressed="${st === jobFil}">${STATE[st]}<b>${all.filter(r => r.state === st).length}</b></button>`).join('');
   if (drawJobs.fil !== fil) { const at = $('jobFil').contains(document.activeElement) && document.activeElement.dataset.st; $('jobFil').innerHTML = drawJobs.fil = fil; if (at) $('jobFil').querySelector(`[data-st=${at}]`).focus({ preventScroll: true }); }
   let rows = all.filter(r => r.state === jobFil); if (jobFil === 'wait') rows.reverse();      // คิวที่ใกล้ถึงก่อนอยู่หน้าสุด
   const top = rows.filter((r, i) => i < SHOWN), on = rows.find(r => r.on); if (on && !top.includes(on)) top[SHOWN - 1] = on;      // Job ที่เปิดอยู่ต้องเห็นเสมอ
-  const act = { wait: ['doing', 'เริ่มงาน'], doing: ['done', 'จบงาน'], done: ['doing', 'กลับไปทำต่อ'] }[jobFil];
-  const html = top.map(r => `<div class="card${r.on ? ' on' : ''}" data-st="${r.state}" data-${r.book ? 'book="' + r.book : 'job="' + r.id}"><button class="go"${r.on ? ' aria-current="true"' : ''}><span class="hd"><span>${esc(r.no)}</span><em>${STATE[r.state]}</em></span><strong>${esc(r.name)}</strong><small>${esc(r.info)}</small>${r.late ? `<small class="late">${r.late}</small>` : ''}</button><button class="do" data-ic="${{ wait: 'play', doing: 'check', done: 'back' }[jobFil]}" data-to="${act[0]}" aria-label="${act[1]} ${esc(r.name)}">${act[1]}</button></div>`).join('') +
+  const act = { draft: ['doing', 'เริ่มงาน'], wait: ['doing', 'เริ่มงาน'], doing: ['done', 'จบงาน'], done: ['doing', 'กลับไปทำต่อ'] }[jobFil];
+  const html = top.map(r => `<div class="card${r.on ? ' on' : ''}" data-st="${r.state}" data-${r.book ? 'book="' + r.book : 'job="' + r.id}"><button class="go"${r.on ? ' aria-current="true"' : ''}><span class="hd"><span>${esc(r.no)}</span><em>${STATE[r.state]}</em></span><strong>${esc(r.name)}</strong><small>${esc(r.info)}</small>${r.late ? `<small class="late">${r.late}</small>` : ''}</button><div class="btns"><button class="do" data-ic="${{ draft: 'play', wait: 'play', doing: 'check', done: 'back' }[jobFil]}" data-to="${act[0]}" aria-label="${act[1]} ${esc(r.name)}">${act[1]}</button><button class="rm" data-ic="trash" data-rm aria-label="ลบ ${esc(r.title)}" title="ลบงานนี้"></button></div></div>`).join('') +
     (rows.length > top.length ? `<button class="more" data-more>ดูอีก ${rows.length - top.length} งาน</button>` : '') || `<p>${NONE[jobFil]}</p>`;
   if (drawJobs.html !== html) $('jobTabs').innerHTML = drawJobs.html = html;
-  drawAlertRow(); $('jobNow').hidden = !j; if (!j) return;
-  const st = stateOf(j); $('jobState').innerHTML = `<b>${esc(jobTitle(j))}</b><em data-st="${st}">${STATE[st]}</em>`; $('jobDone').hidden = st !== 'doing' || !bookOf(j);
+  drawAlertRow(); $('jobNow').hidden = !j && newJob !== view; if ($('jobNow').hidden) return;
+  const st = j ? stateOf(j) : 'draft'; $('jobState').innerHTML = `<b>${j ? esc(jobTitle(j)) : 'งานใหม่'}</b><em data-st="${st}">${STATE[st]}</em>`; $('jobRm').hidden = !j; $('jobDone').hidden = !j || st !== 'doing'; if (j) $('jobDone').textContent = bookOf(j) ? 'ย้ายกลับไปรอคิว' : 'ย้ายกลับเป็นดราฟ';
 }
 function jobRowsAll() {               // รวมคิวเก่าที่จองไว้ก่อนมีระบบ Job
   const has = new Set(jobs.map(j => j.f.bk));
   return [...jobs.map(j => { const f = jobData(j), d = j.kind === 'job' && f.jDate ? f.jDate : iso(new Date(j.at)); const st = stateOf(j), time = j.kind === 'job' && f.jStart ? dayShort(d) + ' ' + f.jStart : dayShort(d);
-    return { id: j.id, on: cur[view] === j.id, late: lateNote(bookOf(j) || j.step >= START && j.kind === 'job' && f, st), start: st === 'wait' && span(bookOf(j))[0], bk: f.bk, no: j.kind === 'job' && f.jNo ? 'งานที่ ' + f.jNo : KINDS[j.kind], name: f[NAME[j.kind]] || 'ยังไม่ใส่ชื่อ', info: st === 'doing' ? (stepName(j) ? 'ขั้น' + stepName(j) + ' · ' : '') + time : st === 'done' && j.net ? time + ' · ' + baht(j.net) + ' บาท' : time, title: jobTitle(j), state: stateOf(j), date: d, sort: d + (f.jStart || ''), key: j.id, sub: [KINDS[j.kind], thaiIso(d), stateOf(j) === 'wait' ? range(books.find(b => b.id === f.bk)) : !j.done && stepName(j), j.net && baht(j.net) + ' บาท'] }; }),
+    return { id: j.id, on: cur[view] === j.id, late: lateNote(bookOf(j) || j.step >= START && j.kind === 'job' && f, st), start: st === 'wait' && span(bookOf(j))[0], bk: f.bk, no: j.kind === 'job' && f.jNo ? 'งานที่ ' + f.jNo : KINDS[j.kind], name: f[NAME[j.kind]] || 'ยังไม่ใส่ชื่อ', info: st === 'draft' && j.kind === 'job' && !f.jStart ? 'ยังไม่ใส่เวลา' : st === 'doing' ? (stepName(j) ? 'ขั้น' + stepName(j) + ' · ' : '') + time : st === 'done' && j.net ? time + ' · ' + baht(j.net) + ' บาท' : time, title: jobTitle(j), state: stateOf(j), date: d, sort: d + (f.jStart || ''), key: j.id, sub: [KINDS[j.kind], thaiIso(d), stateOf(j) === 'wait' ? range(books.find(b => b.id === f.bk)) : !j.done && stepName(j), j.net && baht(j.net) + ' บาท'] }; }),
     ...books.filter(b => !has.has(b.id)).map(b => ({ book: b.id, bk: b.id, late: lateNote(b, bookState(b)), start: bookState(b) === 'wait' && span(b)[0], no: b.jNo ? 'งานที่ ' + b.jNo : KINDS.job, name: b.jCustomer, info: dayShort(b.jDate) + ' ' + b.jStart, title: (b.jNo ? 'งานที่ ' + b.jNo + ' ' : '') + b.jCustomer, state: bookState(b), date: b.jDate, sort: b.jDate + b.jStart, key: b.id, sub: [KINDS.job, thaiIso(b.jDate), range(b), baht(bookNet(b)) + ' บาท'] }))]
     .sort((a, b) => b.sort.localeCompare(a.sort) || b.key - a.key);
 }
@@ -2131,13 +2149,18 @@ $('steps').onclick = e => { const b = e.target.closest('button'); if (!b) return
 document.querySelector('.form').addEventListener('click', e => { const b = e.target.closest('[data-fill] button'); if (b) { $(b.parentNode.dataset.fill).value = b.dataset.n; save(); render(); } });
 document.querySelector('.form').addEventListener('input', e => { if (e.target.closest('#addForm')) return; if (e.target.id === 'jDate') syncSlot(); save(); render(); });
 $('jHours').closest('.count2').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return; const n = num('jHours') + +b.dataset.add; $('jHours').value = n > 0 ? n : .5; save(); render(); };
+// kampansutlo.web.app เขียนหน้านี้ทับหน้าโหลด เบราว์เซอร์จึงไม่อ่านไอคอนเอง ต้องใส่ใหม่หลังหน้าโหลดเสร็จ
+const tabIcon = () => { const l = document.createElement('link'); l.rel = 'icon'; l.type = 'image/png'; l.href = TAB_ICON; document.querySelectorAll('link[rel=icon]').forEach(x => x.remove()); document.head.append(l); };
+const iconLater = () => { setTimeout(tabIcon, 500); setTimeout(tabIcon, 3000); };
+if (document.readyState === 'complete') iconLater(); else addEventListener('load', iconLater);
 $('jobNew').onclick = createJob;
 $('briefEdit').onclick = () => { details = !details; render(); };
 $('jobAll').onclick = () => { $('jobsFind').value = ''; drawJobList(); $('jobsPanel').showModal(); document.activeElement.blur(); $('jobsPanel').scrollTop = 0; };
 $('jobsFind').oninput = drawJobList;
-$('jobFil').onclick = e => { const b = e.target.closest('button'); if (b) { jobFil = b.dataset.st; drawJobs(); } };
+$('jobFil').onclick = e => { const b = e.target.closest('button'); if (b) { jobFil = b.dataset.st; autoFil = false; drawJobs(); } };
 $('jobTabs').onclick = e => {
   const b = e.target.closest('button'), d = b && b.closest('.card')?.dataset; if (!b) return; if (!d) return $('jobAll').click();
+  if ('rm' in b.dataset) return dropJob(+d.job, +d.book);
   if (b.dataset.to) { if (d.book) openBook(+d.book); return moveJob(d.book ? job().id : +d.job, b.dataset.to); }
   if (d.book) openBook(+d.book); else if (+d.job !== cur[view]) openJob(+d.job);
 };
@@ -2154,7 +2177,7 @@ function chime() {
 }
 function notify(title, body, tag, open) {
   if (canNote() !== 'granted') return;
-  try { const n = new Notification(title, { body, tag, icon: 'icon-180.png', requireInteraction: true }); n.onclick = () => { window.focus(); open && open(); n.close(); }; } catch (e) {}      // มือถือบางรุ่นไม่รองรับ ยังมีแถบกับเสียงในหน้า
+  try { const n = new Notification(title, { body, tag, icon: TAB_ICON, requireInteraction: true }); n.onclick = () => { window.focus(); open && open(); n.close(); }; } catch (e) {}      // มือถือบางรุ่นไม่รองรับ ยังมีแถบกับเสียงในหน้า
 }
 function checkQueue() {
   const rows = jobRowsAll().filter(r => r.state === 'wait' && r.start), now = Date.now();
@@ -2190,10 +2213,11 @@ const tick = () => { if (!document.hidden) drawJobs(); checkQueue(); };
 setInterval(tick, 15000); document.addEventListener('visibilitychange', tick); setTimeout(tick, 3000);
 $('jobsList').onclick = e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
-  if ('del' in d) { d.job ? dropJob(+d.job) : dropBook(+d.book); drawJobList(); }
+  if ('del' in d) dropJob(+d.job, +d.book);
   else if (d.job) openJob(+d.job); else { $('jobsPanel').close(); openBook(+d.book); }
 };
-$('jobDone').onclick = () => moveJob(job().id, 'wait');
+$('jobDone').onclick = () => moveJob(job().id, bookOf(job()) ? 'wait' : 'draft');
+$('jobRm').onclick = () => dropJob(job().id);
 // งานถึงขั้นสุดท้ายแล้วแต่พิมพ์ชื่อหรือเลขงานใหม่ทับ: ถามก่อน จะได้ไม่ทับงานเดิม
 let typedOver = null;
 document.querySelector('.form').addEventListener('focusin', e => { if (e.target.id === NAME[view] || e.target.id === 'jNo') typedOver = { id: e.target.id, job: job() }; });
@@ -2202,7 +2226,7 @@ document.querySelector('.form').addEventListener('change', e => {
   const was = String(jobData(t.job)[t.id] || ''), last = VIEWS[view].length - 1; if (!was || !x || was === x || !(t.job.done || (last && step[view] === last))) return;
   if (!confirm('เก็บ ' + jobTitle(t.job) + ' ไว้เหมือนเดิม แล้วสร้าง Job ใหม่ให้ "' + x + '" ไหม?\n\nตกลง = สร้าง Job ใหม่\nยกเลิก = แก้ในงานเดิม')) return;
   put({ ...t.job, done: view !== 'job' || t.job.done }); blank(view); $(t.id).value = x;
-  const n = { id: newId(), kind: view, at: Date.now(), done: false, ...snap(view) }; put(n); setCur(view, n.id); save(); render();
+  const n = { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft', ...snap(view) }; put(n); setCur(view, n.id); save(); render();
 });
 $('typesEdit').onclick = () => openTypes(false);
 $('typeAdd').onclick = addType;
@@ -2386,7 +2410,7 @@ function findQuest(i) {                // หาหน้าต่างเค�
 async function openPic(file) { const url = URL.createObjectURL(file); try { return await loadImg(url); } finally { URL.revokeObjectURL(url); } }
 async function addPics(files) {
   if (!files.length) return;
-  if (!job()) { const n = { id: newId(), kind: 'job', at: Date.now(), done: false, ...snap('job') }; put(n); setCur('job', n.id); }
+  if (!job()) { const n = { id: newId(), kind: 'job', at: Date.now(), done: false, st: 'draft', ...snap('job') }; put(n); setCur('job', n.id); }
   const to = cur.job; let n = 0, bad = 0, over = 0, lost = 0, whole = 0;      // จำ Job ไว้ เผื่อสลับงานระหว่างย่อรูป
   for (const f of files) {
     if ((jobs.find(j => j.id === to)?.pics || []).length >= PIC_MAX) { over++; continue; }
@@ -2775,7 +2799,7 @@ function listen() {
   if (store.get('rateTab') === 'quest') rateTab = 'quest';
   loadBooks(); loadSales(); if (books.some(b => b.id === j.curBk)) curBk = j.curBk;
   const fresh = store.json('jobs') == null; loadJobs(); cur = store.json('curJobs') || {};
-  const adopt = v => { if (!val(NAME[v])) return; const x = { id: newId() + Object.keys(cur).length, kind: v, at: Date.now(), done: false, ...snap(v) }; jobs.push(x); cur[v] = x.id; };   // เปิดครั้งแรกหลังมีระบบ Job: ฟอร์มที่กรอกค้างกลายเป็น Job
+  const adopt = v => { if (!val(NAME[v])) return; const x = { id: newId() + Object.keys(cur).length, kind: v, at: Date.now(), done: false, ...snap(v) }; if (!x.f.bk) x.st = 'draft'; jobs.push(x); cur[v] = x.id; };   // เปิดครั้งแรกหลังมีระบบ Job: ฟอร์มที่กรอกค้างกลายเป็น Job
   const old = new Date(); old.setDate(old.getDate() - 1); if (fresh ? !val('jCustomer') && (!val('jDate') || val('jDate') < iso(old)) : !val('jDate') || val('jDate') < iso(old)) { $('jDate').value = iso(new Date()); curBk = null; }
   if (!val('jHours')) $('jHours').value = 2; if (!val('jRate')) $('jRate').value = PRICES[jBonus] || 60;
   const pr = store.json('jobPromo') || {}; PROMO_IDS.forEach(i => { if (pr[i]) $(i).value = pr[i]; }); pOn = !!pr.pOn; if (pr.pUnit) pUnit = pr.pUnit;
