@@ -433,9 +433,19 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 @media (max-width:480px){.tools .wide{display:none}#syncBtn{position:relative}#syncBtn i{position:absolute;top:8px;right:7px}}
 @media (max-width:480px){.nav button{font-size:13px;min-width:0}}
 @media (max-width:380px){.nav button{font-size:11.5px!important}.nav{padding-inline:3px!important;gap:1px!important}.brand span:last-child{font-size:15px}}
+#gate{display:none;position:fixed;inset:0;z-index:100;overflow:auto;padding:24px;background:radial-gradient(520px 420px at 50% 34%,#1c4390 0,rgba(18,42,92,.45) 52%,transparent 100%),#080e1b;text-align:center}
+.locked #gate{display:grid;place-items:center}.locked .app{visibility:hidden}.locked{overflow:hidden}
+#gate>div{width:min(360px,100%)}#gate img{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:50% 0}
+#gate h1{font:600 28px/1.3 var(--num);margin:16px 0 6px}#gate p{color:var(--muted);font-size:var(--s16);min-height:52px;margin-bottom:20px}#gate .btn{width:100%;min-height:58px;font-size:18px}
 </style>
 </head>
-<body>
+<body class="locked">
+<div id="gate"><div>
+  <img id="gateImg" alt="">
+  <h1>KAMPANSUTLO</h1>
+  <p id="gateMsg" role="status">กำลังโหลด</p>
+  <button class="btn main" id="gateIn" hidden>เข้าสู่ระบบด้วย Google</button>
+</div></div>
 <div class="app">
   <aside class="side">
     <div class="brand"><span class="ava"><img id="brandImg" alt=""></span><span>KAMPAN<b>SUTLO</b></span></div>
@@ -1730,6 +1740,7 @@ addEventListener('online', () => syncState()); addEventListener('offline', () =>
 
 function syncFail(e) {
   console.error(e); const c = e?.code || '';
+  if (/permission-denied/.test(c) && user) { denied = 'บัญชี ' + (user.email || 'นี้') + ' ไม่มีสิทธิ์เข้าใช้ เลือกบัญชีอื่น'; fb.signOut(fb.auth); return; }
   syncErr = /permission-denied/.test(c) ? 'บัญชี Google นี้ไม่มีสิทธิ์ใช้ข้อมูลชุดนี้ ออกจากระบบแล้วเลือกบัญชีอื่น' : 'ซิงค์ไม่สำเร็จ ข้อมูลยังอยู่ในเครื่องนี้ (' + (c || e.message) + ')'; syncState();
 }
 function syncState() {
@@ -1759,17 +1770,24 @@ $('logList').onclick = e => {
   e.target.remove(); render(); toast('กู้คืนแล้ว');
 };
 $('syncBtn').onclick = () => { syncState(); $('syncPanel').showModal(); showLog(); };
-$('syncIn').onclick = async () => {
+$('syncIn').onclick = $('gateIn').onclick = async () => {
   if (!fb) return toast('กำลังโหลด รอสักครู่แล้วลองใหม่');
-  try { await fb.signInWithPopup(fb.auth, new fb.GoogleAuthProvider()); }
+  const g = new fb.GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' });      // เลือกบัญชีใหม่ได้ถ้าเข้าผิดบัญชี
+  try { await fb.signInWithPopup(fb.auth, g); }
   catch (e) {
     if (/popup-closed|cancelled-popup/.test(e.code)) return;
-    console.error(e); $('syncInfo').textContent = /popup-blocked|not-supported|web-storage/.test(e.code) ? 'เบราว์เซอร์นี้เปิดหน้าล็อกอินไม่ได้ ให้เปิดเว็บใน Chrome หรือ Safari โดยตรง' : 'เข้าสู่ระบบไม่สำเร็จ (' + (e.code || e.message) + ')';
+    console.error(e); $('syncInfo').textContent = $('gateMsg').textContent = /popup-blocked|not-supported|web-storage/.test(e.code) ? 'เบราว์เซอร์นี้เปิดหน้าล็อกอินไม่ได้ ให้เปิดเว็บใน Chrome หรือ Safari โดยตรง' : 'เข้าสู่ระบบไม่สำเร็จ (' + (e.code || e.message) + ')';
   }
 };
-$('syncOut').onclick = async () => { if (confirm('ออกจากระบบ? ข้อมูลยังอยู่ในเครื่องนี้ แต่จะหยุดซิงค์')) { await fb.signOut(fb.auth); $('syncPanel').close(); } };
+$('syncOut').onclick = async () => { if (confirm('ออกจากระบบ? เครื่องนี้จะต้องล็อกอินใหม่ก่อนใช้งาน')) { await fb.signOut(fb.auth); $('syncPanel').close(); } };
+// หน้าล็อกอินก่อนเข้าใช้: เปิดเมื่อเซิร์ฟเวอร์ยืนยันว่าบัญชีมีสิทธิ์ เครื่องที่เคยผ่านแล้วเปิดใช้ตอนไม่มีเน็ตได้
+// กันเฉพาะหน้าจอ ตัวข้อมูลออนไลน์กันด้วยกฎใน Firestore
+function lock(msg, btn = true) { document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.body.classList.add('locked'); $('gateMsg').textContent = msg; $('gateIn').hidden = !btn; }
+function unlock() { if (user) store.set('unlocked', user.uid); if (document.body.classList.contains('locked')) { document.body.classList.remove('locked'); render(); } }
+const GATE = 'เข้าสู่ระบบเพื่อใช้งาน คิวและรายได้จะตรงกันทุกเครื่อง';
+let denied = '';
 async function startSync() {
-  if (!FIREBASE) return;
+  if (!FIREBASE) return unlock();
   if ((store.get('accountQR') || '').length > 7e5 && qrImg) {      // รูป QR เก่าที่ใหญ่เกินซิงค์ ย่อเป็น JPEG
     const c = document.createElement('canvas'); c.width = qrImg.naturalWidth; c.height = qrImg.naturalHeight; c.getContext('2d').drawImage(qrImg, 0, 0); store.set('accountQR', c.toDataURL('image/jpeg', .9));
   }
@@ -1777,14 +1795,15 @@ async function startSync() {
   try {
     const [app, auth, st] = await Promise.all(['app', 'auth', 'firestore'].map(n => import(FB_SDK + n + '.js')));
     const a = app.initializeApp(FIREBASE); fb = { ...auth, ...st, auth: auth.getAuth(a), db: st.getFirestore(a) };
-  } catch (e) { console.error(e); return addEventListener('online', startSync, { once: true }); }
+  } catch (e) { console.error(e); if (!store.get('unlocked')) { lock('โหลดหน้าล็อกอินไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); $('gateIn').textContent = 'ลองใหม่'; $('gateIn').onclick = () => location.reload(); } return addEventListener('online', startSync, { once: true }); }
   fb.onAuthStateChanged(fb.auth, u => {
     if (stopListen) stopListen(); stopListen = null; user = u; remote = null; syncErr = ''; clearTimeout(timer); timer = 0; syncState();
-    if (!u) return;
+    if (!u) { store.del('unlocked'); lock(denied || GATE); denied = ''; return; }
+    if (store.get('unlocked') !== u.uid) lock('กำลังตรวจสิทธิ์', false);
     const got = {}, un = ['set', 'books', 'sales'].map(c => fb.onSnapshot(fb.collection(fb.db, 'users/' + u.uid + '/' + c), { includeMetadataChanges: true }, s => {
       if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;      // เชื่อเฉพาะข้อมูลที่เซิร์ฟเวอร์ยืนยันแล้ว
       got[c] = Object.fromEntries(s.docs.map(d => [c + '/' + d.id, d.data().v]));
-      if (got.set && got.books && got.sales) { remote = { ...got.set, ...got.books, ...got.sales }; if (!timer) reconcile(); }
+      if (got.set && got.books && got.sales) { remote = { ...got.set, ...got.books, ...got.sales }; unlock(); if (!timer) reconcile(); }
     }, syncFail));
     stopListen = () => un.forEach(f => f());
   });
@@ -1807,8 +1826,9 @@ async function startSync() {
   const mp = store.json('mPromo') || {}; MP_IDS.forEach(i => { if (mp[i]) $(i).value = mp[i]; }); mpOn = !!mp.mpOn;
   const bd = store.json('buyDraft') || {}; BUY_IDS.forEach(i => { if (bd[i]) $(i).value = bd[i]; });
   const md = store.json('mDraft'); if (md) M_IDS.forEach(i => $(i).value = md[i] || '');
+  if (!FIREBASE || store.get('unlocked')) document.body.classList.remove('locked');
   renderItems(); refreshAccount(); show(store.get('activeView') || 'cash');
-  logo.onload = render; logo.src = $('brandImg').src = LOGO;
+  logo.onload = render; logo.src = $('brandImg').src = $('gateImg').src = LOGO;
   await loadQR();
   try { await Promise.all([400, 500, 600].flatMap(w => [document.fonts.load(w + ' 40px Kanit', 'กA1'), document.fonts.load(w + ' 40px "IBM Plex Sans Thai"', 'กA1')])); } catch (e) {}
   render(); startSync();
