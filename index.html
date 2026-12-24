@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<title>โปรแกรมคำนวณรับกด Cash</title>
+<title>KampanSutlo</title>
 <link rel="icon" type="image/png" href="https://phukitpun-rgb.github.io/cash-calculator/icon-64.png">
 <link rel="apple-touch-icon" href="https://phukitpun-rgb.github.io/cash-calculator/icon-180.png">
 <meta name="apple-mobile-web-app-title" content="KAMPANSUTLO">
@@ -440,6 +440,10 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
 .locked #gate{display:grid;place-items:center}.locked .app{visibility:hidden}.locked{overflow:hidden}
 #gate>div{width:min(360px,100%)}#gate img{width:112px;height:112px;border-radius:50%;object-fit:cover;object-position:50% 0}
 #gate h1{font:600 28px/1.3 var(--num);margin:16px 0 6px}#gate p{color:var(--muted);font-size:var(--s16);min-height:52px;margin-bottom:20px}#gate .btn{width:100%;min-height:58px;font-size:18px}
+#people{margin-bottom:18px}#people form{display:grid;gap:12px}#people input[type=email]{width:100%;min-height:52px;padding:0 16px;border-radius:12px;background:var(--field);border:1.5px solid var(--line-2);font-size:var(--s16)}
+#people label.see{display:flex;align-items:center;gap:10px;min-height:44px;font-size:var(--s15)}#people input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);flex:none}
+#people .bk{flex-wrap:wrap;padding-block:6px}#people .bk>span{flex:1 1 100%;padding-bottom:0}#people .bk .see{flex:1}#people .bk .btn{width:auto;margin:0}
+.member #accBtn,.noincome :is(#incomeBtn,#gotPaid){display:none!important}
 </style>
 </head>
 <body class="locked">
@@ -463,7 +467,7 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
     </nav>
     <div class="tools">
     <button class="acct" id="syncBtn" hidden><i></i><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 18a4.5 4.5 0 0 1-.5-9A6 6 0 0 1 18 10a4 4 0 0 1-1 8z"/></svg><span class="txt" id="syncTxt">ซิงค์</span></button>
-    <button class="acct" onclick="openAccount()">
+    <button class="acct" id="accBtn" onclick="openAccount()">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M4 10l8-6 8 6M5 20h14M7 10v7m5-7v7m5-7v7"/></svg>
       <span class="txt">บัญชี<span class="wide">รับเงิน</span><small id="accState"></small></span>
     </button>
@@ -662,9 +666,17 @@ dialog{border-radius:20px;background:linear-gradient(180deg,#14203b,#0e172b);bor
   <button class="btn main" style="width:100%;margin-top:18px" onclick="$('incomePanel').close()">ปิด</button>
 </dialog>
 <dialog id="syncPanel" aria-labelledby="syncTitle">
-  <h2 id="syncTitle">ซิงค์ข้อมูล</h2>
+  <h2 id="syncTitle">ผู้ใช้และการซิงค์</h2>
   <p id="syncInfo"></p>
   <button class="btn main" id="syncIn">เข้าสู่ระบบด้วย Google</button>
+  <section id="people" hidden>
+    <div class="rowlist"><h3>คนที่เข้าใช้ได้</h3><div id="peopleList"></div></div>
+    <form id="peopleAdd">
+      <input type="email" id="peopleMail" aria-label="Gmail ของคนที่จะเพิ่ม" placeholder="Gmail ของคนที่จะเพิ่ม" autocomplete="off" autocapitalize="none" required>
+      <label class="see"><input type="checkbox" id="peopleSee">ให้เห็นรายได้และประวัติ</label>
+      <button class="btn">+ เพิ่มคนนี้</button>
+    </form>
+  </section>
   <div class="rowlist" id="logList"></div>
   <button class="btn" id="syncOut" style="margin-top:18px">ออกจากระบบในเครื่องนี้</button>
   <button class="btn main" onclick="$('syncPanel').close()" id="syncClose">ปิด</button>
@@ -699,6 +711,9 @@ const fmt = (n, d = 2) => Number(n).toLocaleString('th-TH', { minimumFractionDig
 const nice = (n, max = 2) => Number(n).toLocaleString('th-TH', { maximumFractionDigits: max });
 const baht = n => (Math.round(n * 100) % 100 ? fmt(n) : fmt(n, 0));
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[c]));
+let member = null;                    // สิทธิ์ของผู้ช่วยที่ล็อกอินอยู่ {uid, shop, income}
+const noIncome = () => !!member && !member.income;
+const showRole = () => { document.body.classList.toggle('member', !!member); document.body.classList.toggle('noincome', noIncome()); };
 const store = {
   get(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
   json(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } },
@@ -789,7 +804,7 @@ const account = () => ({ bank: val('accBank'), number: val('accNumber'), name: v
 const hasAccount = () => { const a = account(); return !!(a.number || a.promptpay || qrImg); };
 function accountRows() { const a = account(); return [a.bank && ['ธนาคาร', a.bank], a.number && ['เลขบัญชี', a.number, true], a.name && ['ชื่อบัญชี', a.name], a.promptpay && ['พร้อมเพย์', a.promptpay, true]].filter(Boolean); }
 function accountText() { const r = accountRows(); return r.length ? '\n━━━━━━━━━━━━━\n💳 ช่องทางชำระเงิน\n' + r.map(x => x[0] + ': ' + x[1]).join('\n') : ''; }
-function openAccount() { $('accountPanel').showModal(); }
+function openAccount() { if (member) return toast('บัญชีรับเงินแก้ได้เฉพาะเจ้าของร้าน'); $('accountPanel').showModal(); }
 function refreshAccount() {
   $('accState').textContent = !hasAccount() ? 'ยังไม่ได้กรอก' : qrImg ? 'พร้อมใช้ มี QR' : 'พร้อมใช้ ยังไม่มี QR';
   $('qrPreview').hidden = !qrImg; if (qrImg) $('qrPreview').src = qrImg.src;
@@ -1607,6 +1622,8 @@ const FB_SDK = 'https://www.gstatic.com/firebasejs/13.5.1/firebase-';
 const SETTINGS = { calcSettings: 'เรทและส่วนลด', jobTypes: 'ประเภทงาน', shopCatalog: 'รายการสินค้า', jobPromo: 'โปรวิ่งเควส', mPromo: 'โปรขาย M', accountData: 'บัญชีรับเงิน', accountQR: 'รูป QR', buyDraft: 'ราคาและไอดีรับซื้อ M' };
 const FIELDS = { jCustomer: 'ลูกค้า', jNo: 'งานที่', jType: 'ประเภท', jDate: 'วันที่', jStart: 'เวลา', jHours: 'ชั่วโมง', jRate: 'ราคา/ชม.', jBonus: 'โบนัส', jLvBefore: 'เลเวลก่อน', jExpBefore: 'EXP ก่อน', jLvAfter: 'เลเวลหลัง', jExpAfter: 'EXP หลัง', jYt: 'ลิงก์สตรีม', amount: 'ยอด', rate: 'เรท M', discount: 'ส่วนลด' };
 const device = /iPhone|iPad/.test(navigator.userAgent) ? 'iPhone' : /Android/.test(navigator.userAgent) ? 'มือถือ' : 'คอม';
+// ผู้ช่วยใช้ข้อมูลชุดเดียวกับเจ้าของ shop = uid ของเจ้าของ, member = null ถ้าเป็นเจ้าของเอง สิทธิ์จริงบังคับที่กฎใน Firestore
+let shop = '', stopRole = null;
 let fb = null, user = null, remote = null, sending = false, timer = 0, stopListen = null, syncErr = '';
 const parse = t => { try { return JSON.parse(t); } catch (e) { return null; } };
 const hash = t => { if (t == null) return null; let a = 5381, b = 52711; for (let i = 0; i < t.length; i++) { const c = t.charCodeAt(i); a = (a * 33) ^ c; b = (b * 31) ^ c; } return (a >>> 0).toString(36) + (b >>> 0).toString(36) + t.length; };
@@ -1624,14 +1641,15 @@ function readSetting(k) {
 function localMap(base) {
   const m = {};
   for (const k in SETTINGS) { const t = readSetting(k), p = 'set/' + k; if (t != null && t.length < 1e6 && (p in base || !isDefault(k, t))) m[p] = t; }
-  for (const [c, l] of [['books', books], ['sales', sales]]) for (const x of l) m[c + '/' + x.id] = JSON.stringify(x);
+  for (const [c, l] of [['books', books], ['sales', noIncome() ? [] : sales]]) for (const x of l) m[c + '/' + x.id] = JSON.stringify(x);
   return m;
 }
 function syncSoon(k) {
-  if (!user || !(k in SETTINGS || k === 'jobBookings' || k === 'sales')) return;
+  if (!user || !shop || !(k in SETTINGS || k === 'jobBookings' || k === 'sales')) return;
   clearTimeout(timer); timer = setTimeout(reconcile, k in SETTINGS ? 2500 : 300); syncState();
 }
-const meta = () => { const m = store.json('syncMeta'); return m && m.uid === user.uid ? m : null; };
+const meta = () => { const m = store.json('syncMeta'); return m && m.uid === shop ? m : null; };
+const ACCOUNT = ['set/accountData', 'set/accountQR'];
 
 function firstMerge(base) {           // เครื่องนี้ซิงค์ครั้งแรก: รวมข้อมูลสองฝั่ง ไม่ลบของใคร
   const old = Object.keys(remote).filter(p => p.startsWith('books/')).map(p => parse(remote[p])), ids = {};
@@ -1651,22 +1669,29 @@ function firstMerge(base) {           // เครื่องนี้ซิง
     if (k === 'shopCatalog') { const used = new Set(); v = v.map(i => { let id = i.id; while (used.has(id)) id++; used.add(id); return { ...i, id }; }); cart = {}; store.set('shopCart', cart); }
     localStorage.setItem(k, JSON.stringify(v));
   }
-  const ask = differ.filter(k => k !== 'jobTypes' && k !== 'shopCatalog');
+  const ask = differ.filter(k => k !== 'jobTypes' && k !== 'shopCatalog' && !(member && ACCOUNT.includes('set/' + k)));
   if (ask.length && !confirm('เครื่องนี้ตั้ง ' + ask.map(k => SETTINGS[k]).join(', ') + ' ไว้ไม่เหมือนข้อมูลที่ซิงค์อยู่\n\nตกลง = ใช้ค่าของเครื่องนี้\nยกเลิก = ใช้ค่าที่ซิงค์อยู่')) ask.forEach(k => base['set/' + k] = hash(readSetting(k)));
   localStorage.setItem('jobBookings', JSON.stringify(books)); localStorage.setItem('sales', JSON.stringify(sales));
   showSettings();
 }
 
+function joinShop() {                 // ผู้ช่วยเข้าเครื่องนี้ครั้งแรก: ข้อมูลเดิมในเครื่องอาจเป็นของร้านหรือของส่วนตัว ให้เลือกเอง
+  if ((books.length || sales.length) && confirm('เครื่องนี้มีคิวเดิมอยู่ ' + books.length + ' รายการ\n\nตกลง = รวมเข้ากับข้อมูลร้าน\nยกเลิก = ใช้เฉพาะข้อมูลร้าน')) return;
+  if (books.length || sales.length) localStorage.setItem('beforeShop', JSON.stringify({ books, sales }));
+  books = []; sales = []; curBk = null; for (const k in SETTINGS) localStorage.removeItem(k);
+}
+
 async function reconcile() {
   clearTimeout(timer); timer = 0;
   if (!user || !remote || sending) return;
-  const m = meta(), base = m ? m.base : {}, uid = user.uid;
-  if (!m) { try { firstMerge(base); } catch (e) { console.error(e); syncErr = 'รวมข้อมูลไม่สำเร็จ ข้อมูลในเครื่องยังอยู่ครบ'; return syncState(); } }
+  const m = meta(), base = m ? m.base : {}, uid = shop;
+  if (!m) { try { if (member) joinShop(); firstMerge(base); } catch (e) { console.error(e); syncErr = 'รวมข้อมูลไม่สำเร็จ ข้อมูลในเครื่องยังอยู่ครบ'; return syncState(); } }
   const local = localMap(base), push = [], pull = [];
   for (const p of new Set([...Object.keys(local), ...Object.keys(remote), ...Object.keys(base)])) {
+    if (noIncome() && p.startsWith('sales/')) { delete base[p]; continue; }
     const l = local[p], r = remote[p], hl = hash(l), hr = hash(r), hb = base[p] ?? null;
     if (hl === hr) { if (hl) base[p] = hl; else delete base[p]; }
-    else if (hl === hb || (l == null && hr !== hb)) { pull.push([p, r]); if (hr) base[p] = hr; else delete base[p]; }   // ลบในเครื่อง แต่อีกเครื่องเพิ่งแก้: เก็บไว้ก่อน
+    else if (hl === hb || (member && ACCOUNT.includes(p)) || (l == null && hr !== hb)) { pull.push([p, r]); if (hr) base[p] = hr; else delete base[p]; }   // ลบในเครื่อง แต่อีกเครื่องเพิ่งแก้: เก็บไว้ก่อน
     else push.push([p, l, r]);
   }
   if (pull.length) { applyRemote(pull); clearTimeout(timer); timer = 0; }      // การบันทึกจากข้อมูลที่เพิ่งรับมา ไม่ต้องส่งกลับ
@@ -1679,10 +1704,10 @@ async function reconcile() {
         part.forEach(([p, l, r], n) => {
           const ref = fb.doc(fb.db, 'users/' + uid + '/' + p);
           if (l == null) w.delete(ref); else w.set(ref, { v: l });
-          w.set(fb.doc(fb.collection(fb.db, 'users/' + uid + '/log')), { at: Date.now() + n / 1000, dev: device, ...logEntry(p, l, r) });
+          w.set(fb.doc(fb.collection(fb.db, 'users/' + uid + '/log')), { at: Date.now() + n / 1000, dev: device, by: user.email || '', ...logEntry(p, l, r) });
         });
         await w.commit();
-        if (user?.uid !== uid) return;
+        if (!user || shop !== uid) return;
         const now = store.json('syncMeta') || { uid, base };
         part.forEach(([p, l]) => { if (l == null) { delete now.base[p]; delete remote[p]; } else { now.base[p] = hash(l); remote[p] = l; } });
         store.set('syncMeta', now);
@@ -1751,19 +1776,19 @@ function syncState() {
   const t = { none: 'ยังไม่ได้ซิงค์', err: 'ซิงค์มีปัญหา', busy: off ? 'ออฟไลน์' : 'กำลังซิงค์', ok: 'ซิงค์แล้ว' }[s];
   $('syncBtn').dataset.s = s; $('syncTxt').textContent = t; $('syncBtn').setAttribute('aria-label', t);
   $('syncInfo').textContent = syncErr || (!user ? 'เข้าสู่ระบบด้วยบัญชี Google เดียวกันทุกเครื่อง คิว รายได้ และการตั้งค่าจะตรงกัน ข้อมูลที่มีในเครื่องนี้จะถูกรวมเข้าไปด้วย' : t + ' · ' + (user.email || '') + (off ? ' ใช้งานต่อได้ จะส่งให้เองเมื่อมีเน็ต' : ''));
-  $('syncIn').hidden = !!user; $('syncOut').hidden = $('logList').hidden = !user;
+  $('syncIn').hidden = !!user; $('syncOut').hidden = !user; $('logList').hidden = !user || noIncome(); $('people').hidden = !user || !shop || !!member;
 }
 let logRows = [];
 async function showLog() {
-  if (!user) return; const box = $('logList');
+  if (!user || !shop || noIncome()) return; const box = $('logList');
   try {
-    const q = await fb.getDocs(fb.query(fb.collection(fb.db, 'users/' + user.uid + '/log'), fb.orderBy('at', 'desc'), fb.limit(200)));
+    const q = await fb.getDocs(fb.query(fb.collection(fb.db, 'users/' + shop + '/log'), fb.orderBy('at', 'desc'), fb.limit(200)));
     logRows = q.docs.map(d => d.data());
     let day = '';
     box.innerHTML = '<h3>ประวัติล่าสุด</h3>' + (logRows.map((r, i) => {
       const d = new Date(r.at), v = thaiIso(iso(d)), h = v === day ? '' : `<h3>${v}</h3>`; day = v;
       const back = r.path && !(r.path.startsWith('books/') ? books : sales).some(x => x.id === +r.path.split('/')[1]) && !r.path.startsWith('set/');
-      return h + `<div class="bk"><span>${{ add: 'เพิ่ม', edit: 'แก้', del: 'ลบ' }[r.act] || ''} ${esc(r.what)}<small>${esc(r.txt || '')}</small><small>${hm(r.at)} น. จาก${esc(r.dev)}</small></span>${back ? `<button class="btn" style="width:auto;margin:0" data-back="${i}">กู้คืน</button>` : ''}</div>`;
+      return h + `<div class="bk"><span>${{ add: 'เพิ่ม', edit: 'แก้', del: 'ลบ' }[r.act] || ''} ${esc(r.what)}<small>${esc(r.txt || '')}</small><small>${hm(r.at)} น. จาก${esc(r.dev)}${r.by ? ' โดย ' + esc(r.by) : ''}</small></span>${back ? `<button class="btn" style="width:auto;margin:0" data-back="${i}">กู้คืน</button>` : ''}</div>`;
     }).join('') || '<p class="hint">ยังไม่มีประวัติ</p>');
   } catch (e) { box.innerHTML = '<p class="hint">เปิดประวัติไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่</p>'; }
 }
@@ -1772,7 +1797,32 @@ $('logList').onclick = e => {
   if (r.path.startsWith('books/')) { books.push(v); saveBooks(); } else { sales.push(v); saveSales(); }
   e.target.remove(); render(); toast('กู้คืนแล้ว');
 };
-$('syncBtn').onclick = () => { syncState(); $('syncPanel').showModal(); showLog(); };
+$('syncBtn').onclick = () => { syncState(); $('syncPanel').showModal(); showLog(); showPeople(); };
+// ====== คนที่เข้าใช้ได้ ======
+let people = [];
+async function showPeople() {
+  if (!user || !shop || member) return;
+  try { people = (await fb.getDocs(fb.query(fb.collection(fb.db, 'access'), fb.where('shop', '==', shop)))).docs.map(d => ({ mail: d.id, ...d.data() })); }
+  catch (e) { console.error(e); $('peopleList').innerHTML = '<p class="hint">เปิดรายชื่อไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่</p>'; return; }
+  $('peopleList').innerHTML = people.map((x, i) => `<div class="bk"><span>${esc(x.mail)}</span><label class="see"><input type="checkbox" data-see="${i}"${x.income ? ' checked' : ''}>เห็นรายได้และประวัติ</label><button class="btn" data-out="${i}" aria-label="ถอนสิทธิ์ ${esc(x.mail)}">ถอนสิทธิ์</button></div>`).join('') || '<p class="hint">ตอนนี้มีแค่คุณคนเดียว</p>';
+}
+async function setPerson(mail, income) {     // income: true/false = ให้สิทธิ์, null = ถอน
+  const w = fb.writeBatch(fb.db), ref = fb.doc(fb.db, 'access/' + mail);
+  if (income == null) w.delete(ref); else w.set(ref, { shop, income });
+  w.set(fb.doc(fb.collection(fb.db, 'users/' + shop + '/log')), { at: Date.now(), dev: device, by: user.email || '', act: income == null ? 'del' : 'edit', what: 'สิทธิ์ ' + mail, txt: income == null ? '' : income ? 'เห็นรายได้' : 'ไม่เห็นรายได้' });
+  let ok = true;
+  try { await w.commit(); } catch (e) { console.error(e); ok = false; toast('บันทึกสิทธิ์ไม่สำเร็จ ลองใหม่'); }
+  await showPeople(); showLog(); return ok;
+}
+$('peopleAdd').onsubmit = async e => {
+  e.preventDefault(); const mail = $('peopleMail').value.trim().toLowerCase();
+  if (mail.includes('/')) return toast('อีเมลไม่ถูกต้อง');
+  if (mail === (user.email || '').toLowerCase()) return toast('นี่คือบัญชีของคุณเอง');
+  if (people.some(x => x.mail === mail)) return toast('มีคนนี้อยู่แล้ว');
+  if (await setPerson(mail, $('peopleSee').checked)) { $('peopleAdd').reset(); toast('เพิ่มแล้ว ส่งลิงก์เว็บให้เขาล็อกอินได้เลย'); }
+};
+$('peopleList').onclick = e => { const x = people[e.target.dataset.out]; if (x && confirm('ถอนสิทธิ์ ' + x.mail + '? เขาจะเปิดข้อมูลร้านไม่ได้อีก')) setPerson(x.mail, null); };
+$('peopleList').onchange = e => { const x = people[e.target.dataset.see]; if (x) setPerson(x.mail, e.target.checked); };
 $('syncIn').onclick = $('gateIn').onclick = async () => {
   if (!fb) return toast('กำลังโหลด รอสักครู่แล้วลองใหม่');
   const g = new fb.GoogleAuthProvider(); g.setCustomParameters({ prompt: 'select_account' });      // เลือกบัญชีใหม่ได้ถ้าเข้าผิดบัญชี
@@ -1789,6 +1839,15 @@ function lock(msg, btn = true) { document.querySelectorAll('dialog[open]').forEa
 function unlock() { if (user) store.set('unlocked', user.uid); if (document.body.classList.contains('locked')) { document.body.classList.remove('locked'); render(); } }
 const GATE = 'เข้าสู่ระบบเพื่อใช้งาน คิวและรายได้จะตรงกันทุกเครื่อง';
 let denied = '';
+function setMember(m) {
+  member = m; if (m) store.set('member', m); else store.del('member'); showRole();
+  if (noIncome() && sales.length) { sales = []; localStorage.setItem('sales', '[]'); render(); }
+}
+async function leaveShop(u) {          // เจ้าของถอนสิทธิ์: ลบข้อมูลร้านออกจากเครื่องของผู้ช่วยด้วย
+  if (stopListen) stopListen(); if (stopRole) stopRole(); stopListen = stopRole = null; clearTimeout(timer); timer = 0; user = null;
+  lock('กำลังออกจากระบบ', false); await fb.signOut(fb.auth).catch(console.error);
+  localStorage.clear(); sessionStorage.setItem('denied', 'บัญชี ' + (u.email || 'นี้') + ' ถูกถอนสิทธิ์แล้ว'); location.reload();
+}
 async function startSync() {
   if (!FIREBASE) return unlock();
   if ((store.get('accountQR') || '').length > 7e5 && qrImg) {      // รูป QR เก่าที่ใหญ่เกินซิงค์ ย่อเป็น JPEG
@@ -1801,15 +1860,28 @@ async function startSync() {
   } catch (e) { console.error(e); if (!store.get('unlocked')) { lock('โหลดหน้าล็อกอินไม่ได้ ตรวจอินเทอร์เน็ตแล้วลองใหม่'); $('gateIn').textContent = 'ลองใหม่'; $('gateIn').onclick = () => location.reload(); } return addEventListener('online', startSync, { once: true }); }
   fb.onAuthStateChanged(fb.auth, u => {
     if (stopListen) stopListen(); stopListen = null; user = u; remote = null; syncErr = ''; clearTimeout(timer); timer = 0; syncState();
-    if (!u) { store.del('unlocked'); lock(denied || GATE); denied = ''; return; }
+    if (stopRole) stopRole(); stopRole = null; shop = '';
+    if (!u) { store.del('unlocked'); lock(denied || sessionStorage.getItem('denied') || GATE); denied = ''; sessionStorage.removeItem('denied'); return; }
     if (store.get('unlocked') !== u.uid) lock('กำลังตรวจสิทธิ์', false);
-    const got = {}, un = ['set', 'books', 'sales'].map(c => fb.onSnapshot(fb.collection(fb.db, 'users/' + u.uid + '/' + c), { includeMetadataChanges: true }, s => {
+    stopRole = fb.onSnapshot(fb.doc(fb.db, 'access/' + (u.email || '-').toLowerCase()), { includeMetadataChanges: true }, d => {
+      if (d.metadata.fromCache) return;
+      const x = d.data(), was = store.json('member');
+      if (!x && was && was.uid === u.uid) return leaveShop(u);
+      const now = x ? { uid: u.uid, shop: x.shop, income: x.income === true } : null;
+      if (shop && JSON.stringify(now) === JSON.stringify(member)) return;
+      setMember(now); shop = x ? x.shop : u.uid; listen();
+    }, syncFail);
+  });
+}
+function listen() {
+    if (stopListen) stopListen(); remote = null; clearTimeout(timer); timer = 0;
+    const got = noIncome() ? { sales: {} } : {}, cols = noIncome() ? ['set', 'books'] : ['set', 'books', 'sales'], un = cols.map(c => fb.onSnapshot(fb.collection(fb.db, 'users/' + shop + '/' + c), { includeMetadataChanges: true }, s => {
       if (s.metadata.fromCache || s.metadata.hasPendingWrites) return;      // เชื่อเฉพาะข้อมูลที่เซิร์ฟเวอร์ยืนยันแล้ว
       got[c] = Object.fromEntries(s.docs.map(d => [c + '/' + d.id, d.data().v]));
       if (got.set && got.books && got.sales) { remote = { ...got.set, ...got.books, ...got.sales }; unlock(); if (!timer) reconcile(); }
     }, syncFail));
     stopListen = () => un.forEach(f => f());
-  });
+    syncState();
 }
 
 // ====== เริ่มต้น ======
@@ -1829,6 +1901,7 @@ async function startSync() {
   const mp = store.json('mPromo') || {}; MP_IDS.forEach(i => { if (mp[i]) $(i).value = mp[i]; }); mpOn = !!mp.mpOn;
   const bd = store.json('buyDraft') || {}; BUY_IDS.forEach(i => { if (bd[i]) $(i).value = bd[i]; });
   const md = store.json('mDraft'); if (md) M_IDS.forEach(i => $(i).value = md[i] || '');
+  member = store.json('member'); showRole();
   if (!FIREBASE || store.get('unlocked')) document.body.classList.remove('locked');
   renderItems(); refreshAccount(); show(store.get('activeView') || 'cash');
   logo.onload = render; logo.src = $('brandImg').src = $('gateImg').src = LOGO;
