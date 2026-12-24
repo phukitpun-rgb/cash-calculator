@@ -526,6 +526,23 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
 .jobtabs .btns{display:flex;gap:6px;margin-top:10px}.jobtabs .do{flex:1;min-width:0;margin:0}.jobtabs .do[data-to=doing]:is([data-st=draft] *){background:var(--c);color:#10192c}
 .rm{flex:none;display:grid;place-items:center;width:44px;min-height:44px;padding:0;border-radius:11px;border:1.5px solid rgba(255,138,128,.45);background:rgba(200,50,50,.12);color:#ff9d94}.rm::before{width:19px;height:19px}.rm:hover{background:rgba(220,60,60,.3)}.rm[hidden]{display:none}
 .jobnow>span{flex:1}
+/* หน้ารายได้ */
+.on-income :is(.jobbar,.form,.out){display:none!important}
+.income{min-width:0;padding:16px 10px 120px;display:grid;gap:14px}.income[hidden]{display:none}.income h3{margin:0;font:600 var(--s18)/1.4 var(--num);color:var(--text)}.income .note{margin:2px 0 0;font-size:14px;color:var(--muted)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.tile{display:block;min-width:0;padding:14px 16px;border:0;border-radius:16px;text-align:left;background:linear-gradient(180deg,rgba(38,54,90,.94),rgba(20,31,56,.94));box-shadow:inset 0 0 0 1px rgba(140,165,215,.2);color:var(--text)}
+.tile span{display:block;font-size:var(--s15);color:var(--muted)}.tile b{display:block;font:600 30px/1.35 var(--num);overflow-wrap:anywhere}.tile small{font-size:15px;font-weight:500}.tile.owe{box-shadow:inset 0 0 0 1.5px #ffab6b}.tile.owe span:last-child{color:#ffc093}
+.incbar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}.incbar .month{margin:0;gap:10px}.incbar .month b{min-width:132px;text-align:center}.incbar .bar{margin:0;width:auto}
+.income .box{position:relative;min-width:0;padding:18px 16px;border-radius:18px;background:linear-gradient(180deg,rgba(30,44,76,.9),rgba(16,26,48,.92));box-shadow:inset 0 0 0 1px rgba(140,165,215,.2)}.income .cols{display:grid;gap:14px}.income .none{margin:0;padding:26px 8px;text-align:center;color:var(--muted)}
+.plot{position:relative;height:210px;margin:34px 0 26px 46px}.plot:has(.none){height:auto;margin:0}.plot .grid{position:absolute;left:0;right:0;height:1px;background:#33436a}.plot .grid span{position:absolute;right:100%;top:-10px;padding-right:8px;font:400 13px/20px var(--num);color:var(--muted)}
+.plot .colz{position:absolute;inset:0;display:flex}.plot .col{position:relative;flex:1;min-width:0;height:100%;padding:0 1px;border:0;background:none;display:flex;align-items:flex-end;justify-content:center}.plot .col i{position:relative;display:block;width:100%;max-width:24px;border-radius:4px 4px 0 0;background:#d9a23a}.plot .col:is(:hover,:focus-visible) i{background:#ffdc84}.plot .col:hover{background:rgba(140,165,215,.1)}
+.plot .col i b{position:absolute;bottom:100%;left:50%;transform:translateX(-50%);padding-bottom:3px;font:600 14px/1.3 var(--num);color:var(--text);white-space:nowrap}.plot .col small{position:absolute;top:100%;left:50%;transform:translateX(-50%);padding-top:5px;font-size:13px;color:var(--muted);white-space:nowrap}.plot .col.on small{color:var(--text);font-weight:600}
+.tip{position:absolute;z-index:3;padding:7px 12px;border-radius:10px;background:#0a1326;box-shadow:0 0 0 1px #53668f,0 8px 20px rgba(0,0,0,.5);pointer-events:none;white-space:nowrap}.tip[hidden]{display:none}.tip b{display:block;font:600 17px/1.35 var(--num)}.tip span{font-size:13px;color:var(--muted)}
+.kind{display:grid;grid-template-columns:1fr auto;gap:2px 10px;margin-top:14px}.kind b{font:600 16px var(--num)}.kind i{grid-column:1/-1;height:12px;border-radius:0 4px 4px 0}.kind u{display:block;height:100%;min-width:3px;border-radius:0 4px 4px 0;background:#d9a23a}.income .sum{margin-top:18px}
+.find{display:grid;gap:10px;margin:12px 0 6px}.find .opts{margin:0}
+.row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:8px 0;border-top:1px solid rgba(140,165,215,.18)}.row .go{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:12px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--text);text-align:left}.row button.go:hover{background:rgba(140,165,215,.12)}
+.row time{flex:none;width:58px;font:500 15px/1.35 var(--num)}.row small{display:block;font-size:14px;font-weight:400;color:var(--muted)}.row .go span{flex:1;min-width:0;overflow-wrap:anywhere}.row strong{font-weight:600}.row .go b{flex:none;font:600 17px var(--num)}.row .out-amt{color:#ff9d94}
+.row .end{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 0 78px;min-height:40px}.row em{font-style:normal;font-size:14px;font-weight:600;color:var(--c)}.row em.ok{color:#7df0a8}.row em[data-st=owe]{color:#ffab6b}.row .end .btn{min-height:42px;padding:4px 14px;font-size:15px}.row .end .link{min-height:40px;font-size:14px}.income .more{width:100%;margin-top:12px}
+#paidPanel .btn{width:100%;margin-top:12px}#paidPanel .link{display:block;margin:14px auto 0;min-height:40px}
 @media (min-width:961px){
   .side{position:sticky;top:0;z-index:30;height:84px;border-bottom:1.5px solid rgba(242,198,90,.5);padding:0 max(28px,calc(50vw - 720px))}
   .hero{position:fixed;z-index:31;top:0;left:50%;width:460px;height:92px;transform:translateX(-50%);background:none;box-shadow:none;filter:drop-shadow(0 8px 16px rgba(2,6,15,.5))}
@@ -541,6 +558,8 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
   .out{border:0;padding:44px 0 20px}.out-in{top:104px;max-height:calc(100vh - 124px);margin:0;padding:20px;border-radius:18px;background:linear-gradient(180deg,rgba(38,54,90,.94),rgba(17,27,50,.94));box-shadow:inset 0 0 0 1.5px var(--edge),0 18px 40px rgba(2,6,15,.4)}
   .steps button{font-size:14px}
   .nav{left:calc(50% - 229px);right:auto;transform:translateX(-50%);width:min(780px,calc(100vw - 530px));padding:9px 14px;border-radius:20px 20px 0 0;box-shadow:0 -12px 34px rgba(2,6,15,.55),inset 0 0 0 1.5px rgba(242,198,90,.4)}.nav::before{content:'';position:absolute;inset:0 18% auto;height:2px;background:var(--goldline)}
+  .on-income .work{grid-template-columns:minmax(0,1fr)}.on-income .pane{padding-bottom:0;grid-row:1}.on-income .nav{left:50%}.income{padding:0 0 130px;gap:18px}.tiles{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}.tile{padding:18px 22px}.tile b{font-size:36px}.income .box{padding:22px 24px}.income .cols{grid-template-columns:minmax(0,1.7fr) minmax(300px,1fr);gap:18px}.plot{height:300px}
+  .find{grid-template-columns:minmax(220px,360px) 1fr;align-items:center}.row{flex-wrap:nowrap}.row .go{flex:1 1 auto}.row .go b{min-width:110px;text-align:right}.row time{width:120px}.row time small{display:inline;margin-left:8px}.row .end{flex:0 0 270px;padding:0 0 0 14px}
   .toast{bottom:104px}.qalert{top:10px}
 }
 @media (min-width:961px) and (max-width:1399px){.jobbar{grid-template-columns:1fr!important}}
@@ -738,6 +757,18 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
       </div>
     </div></div>
 
+    <section class="income" id="income" aria-label="รายได้" hidden>
+      <div class="tiles" id="incTiles"></div>
+      <div class="incbar"><div class="month"><button class="sq" id="incPrev" aria-label="เดือนก่อน">‹</button><b id="incMonth"></b><button class="sq" id="incNext" aria-label="เดือนถัดไป">›</button></div>
+        <div class="bar" id="incBy" role="group" aria-label="กราฟราย"><button data-by="day">รายวัน</button><button data-by="month">รายเดือน</button></div></div>
+      <div class="cols">
+        <div class="box"><h3 id="incChartT"></h3><p class="note" id="incChartS"></p><div class="plot" id="incPlot"></div><div class="tip" id="incTip" hidden><b></b><span></span></div></div>
+        <div class="box"><h3>รายได้แยกตามงาน</h3><p class="note" id="incKindS"></p><div id="incKinds"></div><div class="sum" id="incSum"></div></div>
+      </div>
+      <div class="box hist"><div class="labrow"><h3>ประวัติรับงาน</h3><span class="note" id="incCount"></span></div>
+        <div class="find"><input class="plain" id="incFind" type="search" placeholder="ค้นหาชื่อลูกค้า งาน หรือเลขงาน" aria-label="ค้นหาประวัติรับงาน"><div class="opts" id="incFil" role="group" aria-label="กรองการรับเงิน"></div></div>
+        <div id="incList"></div></div>
+    </section>
     <section class="out" aria-label="ส่งให้ลูกค้า"><div class="out-in">
       <h2 id="outTitle">ส่งให้ลูกค้า</h2>
       <div class="steps" id="steps" role="tablist"></div>
@@ -819,14 +850,13 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
   <div class="rowlist" id="jobsList"></div>
   <button class="btn main" style="width:100%;margin-top:18px" onclick="$('jobsPanel').close()">ปิด</button>
 </dialog>
-<dialog id="incomePanel" aria-labelledby="incTitle">
-  <h2 id="incTitle">รายได้</h2>
-  <p>นับเฉพาะรายการที่กดว่ารับเงินแล้ว ตามวันที่ได้รับเงิน</p>
-  <div class="month"><button class="sq" id="incPrev" aria-label="เดือนก่อน">‹</button><b id="incMonth"></b><button class="sq" id="incNext" aria-label="เดือนถัดไป">›</button></div>
-  <div class="earn"><span id="incLab"></span><b id="incTotal"></b><span id="incSub"></span></div>
-  <div class="sum" id="incSum"></div>
-  <div class="rowlist" id="incList"></div>
-  <button class="btn main" style="width:100%;margin-top:18px" onclick="$('incomePanel').close()">ปิด</button>
+<dialog id="paidPanel" aria-labelledby="paidTitle">
+  <h2 id="paidTitle"></h2>
+  <p id="paidInfo"></p>
+  <div class="f"><label for="paidAmount" id="paidLab"></label><div class="in u"><input type="number" id="paidAmount" min="0" step="any" inputmode="decimal"><span>บาท</span></div></div>
+  <button class="btn main" id="paidYes"></button>
+  <button class="btn" id="paidNo"></button>
+  <button class="link" id="paidBack">ยังไม่จบงาน</button>
 </dialog>
 <dialog id="syncPanel" aria-labelledby="syncTitle">
   <h2 id="syncTitle">ผู้ใช้และการซิงค์</h2>
@@ -1687,6 +1717,7 @@ function render() {
   document.querySelectorAll('[data-fill]').forEach(g => g.querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', Number(b.dataset.n) === num(g.dataset.fill))));
   const h = HERO[view], tot = baht({ cash: c, m, shop: s, job: j, msell: k, mbuy: T.mbuy() }[view].net);
   $('hTitle').textContent = h[0]; $('hSub').textContent = h[1]; $('hLabel').textContent = view === 'm' ? 'ราคา' : view === 'mbuy' ? 'เราจ่าย' : 'ลูกค้าจ่าย'; $('hTotal').textContent = tot;
+  if (onIncome()) { if (noIncome()) return show(view); return renderIncome(); }
   drawJobs();
   if (view === 'job') renderJob();
   if (view === 'msell') renderPromoM();
@@ -1895,8 +1926,10 @@ function renderOut() {
 const freshAsk = () => { if (now.card.ask && !document.hidden && String(askLogin()) !== String(now.card.safe)) renderOut(); };      // เปิดหน้าค้างไว้จนเลยเวลา ต้องเปลี่ยนเป็นขอตอนนี้
 setInterval(freshAsk, 15000); document.addEventListener('visibilitychange', freshAsk);
 function setMode(m) { mode = m; renderOut(); }
+const onIncome = () => document.body.classList.contains('on-income');
 function show(v) {
   view = VIEWS[v] ? v : 'cash';
+  if (onIncome()) { document.body.classList.remove('on-income'); $('income').hidden = true; $('incomeBtn').removeAttribute('aria-current'); store.set('onIncome', ''); }
   document.querySelectorAll('[data-view]').forEach(s => s.hidden = s.dataset.view !== view);
   document.querySelectorAll('#nav button').forEach(b => b.dataset.v === view ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   $('discBox').hidden = view === 'm' || view === 'msell';
@@ -2058,12 +2091,13 @@ const SINCE = Date.parse('2026-12-24T18:57:00Z');
 const bookState = b => { const [a, z] = span(b); return a > SINCE ? 'wait' : z <= Date.now() ? 'done' : a > Date.now() ? 'wait' : 'doing'; };
 const bookOf = j => j.kind === 'job' && books.find(x => x.id === j.f.bk);
 function stateOf(j) { const b = bookOf(j); return j.done ? 'done' : !b ? (j.st === 'draft' || j.st === 'wait' ? 'draft' : 'doing') : j.st && j.st !== 'draft' ? j.st : ((j.step || 0) < START && span(b)[0] > Math.min(SINCE, Date.now()) ? 'wait' : 'doing'); }
-function moveJob(id, to) {             // กดเปลี่ยนสถานะ กดผิดย้อนได้จากข้อความด้านล่าง
-  const j = jobs.find(x => x.id === id); if (!j) return; const was = stateOf(j), back = { st: was === 'done' ? j.st || 'doing' : was, step: j.step || 0, done: !!j.done };
+function moveJob(id, to, paid) {             // กดเปลี่ยนสถานะ กดผิดย้อนได้จากข้อความด้านล่าง
+  const j = jobs.find(x => x.id === id); if (!j) return; if (to === 'done' && paid == null && !noIncome() && !saleOf(j) && jobAmount(j) > 0) return askPaid(j);
+  const sale = paid > 0 && pushSale(saleFrom(j), paid, bookOf(j)?.id, id), was = stateOf(j), back = { st: was === 'done' ? j.st || 'doing' : was, step: j.step || 0, done: !!j.done };
   const set = v => { const x = jobs.find(y => y.id === id); if (!x) return; put({ ...x, ...v }); if (cur[x.kind] === id) { step[x.kind] = v.step; if (x.kind === view) enterStep(); } save(); render(); };
   if (to === 'doing' && was !== 'done' && j.kind === 'job') { if (cur[view] !== id) openJob(id); set({ st: 'doing', step: Math.max(back.step, START), done: false }); mode = VIEWS.job[step.job].make().textFirst ? 'txt' : 'img'; renderOut(); }
   else set({ st: to === 'wait' || to === 'draft' ? to : 'doing', step: back.step, done: to === 'done' });
-  toast({ doing: was === 'done' ? 'กลับมากำลังทำแล้ว ' : 'เริ่มงานแล้ว ', wait: 'กลับไปรอคิวแล้ว ', draft: 'กลับเป็นดราฟแล้ว ', done: 'จบงานแล้ว ' }[to] + jobTitle(j), () => { set(back); toast('ย้อนกลับแล้ว'); });
+  toast({ doing: was === 'done' ? 'กลับมากำลังทำแล้ว ' : 'เริ่มงานแล้ว ', wait: 'กลับไปรอคิวแล้ว ', draft: 'กลับเป็นดราฟแล้ว ', done: 'จบงานแล้ว ' }[to] + jobTitle(j) + (sale ? (sale.kind === 'mbuy' ? ' บันทึกรายจ่าย ' : ' บันทึกรายได้ ') + baht(paid) + ' บาท' : ''), () => { if (sale) { sales = sales.filter(x => x.id !== sale.id); saveSales(); } set(back); toast('ย้อนกลับแล้ว'); });
 }
 function lateNote(b, st) {              // เตือนบนการ์ดเมื่อถึงเวลาแต่ยังไม่ได้กด
   if (!b || !b.jDate || !b.jStart || !(+b.jHours > 0)) return ''; const [a, z] = span(b), n = Math.ceil((a - Date.now()) / 60000);
@@ -2470,36 +2504,92 @@ function renderPaid() {
 function addSale(s, bookId, jobId = jobOfBook(bookId)?.id) {
   const v = prompt((s.kind === 'mbuy' ? 'ยอดที่จ่ายจริง' : 'ยอดที่ได้รับจริง') + ' (บาท)', s.amount); if (v === null) return;
   const amount = parseFloat(v.replace(/,/g, '')); if (!(amount > 0)) return toast('ใส่ยอดเป็นตัวเลขมากกว่า 0');
-  sales.push({ ...s, amount, id: newId(), date: iso(new Date()), ...(bookId != null && { bookId }), ...(jobId != null && { jobId }) });
-  toast(saveSales() ? 'บันทึกแล้ว ' + baht(amount) + ' บาท' : 'เบราว์เซอร์นี้บันทึกไว้ไม่ได้'); render(); if ($('incomePanel').open) renderIncome();
+  pushSale(s, amount, bookId, jobId); toast('บันทึกแล้ว ' + baht(amount) + ' บาท'); render();
+}
+function pushSale(s, amount, bookId, jobId) {
+  const x = { ...s, amount, id: newId(), date: iso(new Date()), ...(bookId != null && { bookId }), ...(jobId != null && { jobId }) };
+  sales.push(x); if (!saveSales()) toast('เบราว์เซอร์นี้บันทึกไว้ไม่ได้'); return x;
 }
 let incM = '';                       // เดือนที่ดูอยู่ 'ปปปป-ดด'
 const shiftM = (m, n) => { const [y, k] = m.split('-').map(Number); return iso(new Date(y, k - 1 + n, 1)).slice(0, 7); };
 const monthName = m => { const [y, k] = m.split('-').map(Number); return new Date(y, k - 1, 1).toLocaleDateString('th-TH', { month: 'long', year: 'numeric' }); };
 const total = (m, f) => sales.filter(s => s.date.startsWith(m) && f(s)).reduce((n, s) => n + s.amount, 0);
 const isIn = s => s.kind !== 'mbuy';
-function openIncome(date) { incM = (date || iso(new Date())).slice(0, 7); renderIncome(); $('incomePanel').showModal(); document.activeElement.blur(); $('incomePanel').scrollTop = 0; }
-function renderIncome() {
-  const cur = iso(new Date()).slice(0, 7), list = sales.filter(s => s.date.startsWith(incM)), got = total(incM, isIn), paid = total(incM, s => !isIn(s)), prev = total(shiftM(incM, -1), isIn), n = list.filter(isIn).length;
-  $('incMonth').textContent = monthName(incM); $('incNext').disabled = incM >= cur;
-  $('incLab').textContent = incM === cur ? 'รายได้เดือนนี้' : 'รายได้ทั้งเดือน'; $('incTotal').textContent = baht(got) + ' บาท';
-  $('incSub').textContent = (n ? n + ' รายการ' : 'ยังไม่มีรายการ') + (prev ? ' · เดือนก่อนหน้า ' + baht(prev) + ' บาท' : '');
-  const rows = Object.keys(KINDS).filter(k => k !== 'mbuy').map(k => [KINDS[k], total(incM, s => s.kind === k)]).filter(r => r[1]).sort((a, b) => b[1] - a[1]).map(r => [r[0], baht(r[1]) + ' บาท']);
-  if (paid) rows.push(['จ่ายรับซื้อ M', '-' + baht(paid) + ' บาท'], ['เหลือหลังหักรับซื้อ M', baht(got - paid) + ' บาท']);
-  $('incSum').innerHTML = sumHTML(rows); $('incSum').hidden = !rows.length;
-  const wait = byTime().filter(b => span(b)[1] <= Date.now() && b.jDate.startsWith(incM) && !saleOfBook(b.id));
-  let day = '';
-  $('incList').innerHTML = (wait.length ? '<h3>คิวที่ถึงเวลาจบแล้ว ยังไม่ได้บันทึกรับเงิน</h3>' + wait.map(b => `<div class="bk"><span>${esc(b.jCustomer)}<small>${thaiIso(b.jDate)} ${esc(jobWhat(b))} ${baht(bookNet(b))} บาท</small></span><button class="btn" data-pay="${b.id}">รับเงินแล้ว</button></div>`).join('') : '') +
-    [...list].sort((a, b) => b.date.localeCompare(a.date) || b.id - a.id).map(s => { const h = s.date === day ? '' : `<h3>${thaiIso(s.date)}</h3>`; day = s.date;
-      return h + `<div class="bk"><span>${esc(s.who || KINDS[s.kind])}<small>${esc(KINDS[s.kind] + (s.what ? ' · ' + s.what : ''))}</small></span><b${isIn(s) ? '' : ' class="out-amt"'}>${isIn(s) ? '' : '-'}${baht(s.amount)}</b><button class="sq x" data-del="${s.id}" aria-label="ลบรายการของ ${esc(s.who)}">✕</button></div>`; }).join('');
+let incBy = 'day', incFil = 'all', incMax = 40;
+function openIncome(date) {            // หน้าเต็มเหมือนเมนูอื่น ฟอร์มของเมนูเดิมยังอยู่ครบ
+  incM = (date || iso(new Date())).slice(0, 7); incFil = 'all'; incMax = 40; $('incFind').value = '';
+  document.querySelectorAll('#nav button').forEach(b => b.id === 'incomeBtn' ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  document.body.classList.add('on-income'); $('income').hidden = false; store.set('onIncome', '1'); scrollTo(0, 0); render();
 }
-$('incPrev').onclick = () => { incM = shiftM(incM, -1); renderIncome(); };
-$('incNext').onclick = () => { incM = shiftM(incM, 1); renderIncome(); };
-$('incList').onclick = e => {
-  const d = e.target.dataset;
-  if (d.pay) { const b = books.find(x => x.id === +d.pay); if (b) addSale({ kind: 'job', amount: bookNet(b), who: b.jCustomer, what: jobWhat(b) }, b.id); }
-  if (d.del) { const s = sales.find(x => x.id === +d.del); if (!s || !confirm('ลบรายการ ' + (s.who || KINDS[s.kind]) + ' ' + baht(s.amount) + ' บาท?')) return; sales = sales.filter(x => x !== s); saveSales(); render(); renderIncome(); }
+const jobAmount = j => { const b = j.f.clean && bookOf(j); return b ? bookNet(b) : j.net || 0; };
+function whatOf(j) {                   // รายละเอียดสั้นๆ ของ Job แต่ละเมนู
+  const f = jobData(j); return { job: () => jobWhat(f), cash: () => fmt(num0(f.cashAmount), 0) + ' Cash', shop: () => (f.items || []).map(i => i.name + ' x' + i.qty).join(', ') }[j.kind]?.() || nice(num0(f[{ m: 'mAmount', msell: 'sAmount', mbuy: 'bAmount' }[j.kind]]), 3) + ' M';
+}
+const saleOf = j => { const b = bookOf(j); return b && saleOfBook(b.id) || saleOfJob(j.id); };
+function jobHistory() {                   // งานที่รับทั้งหมด (ไม่รวมดราฟที่ยังไม่รับเงิน) และเงินที่บันทึกไว้โดยไม่มี Job
+  const seen = new Set(), use = s => { if (s) seen.add(s.id); return s; }, has = new Set(jobs.map(j => j.f.bk)), day = t => iso(new Date(t));
+  const list = jobs.map(j => { const f = jobData(j), sale = use(saleOf(j)); return { job: j.id, kind: j.kind, no: j.kind === 'job' && f.jNo, who: f[NAME[j.kind]], what: whatOf(j), date: j.kind === 'job' && f.jDate || day(j.at), time: j.kind === 'job' && f.jStart || '', amount: sale ? sale.amount : jobAmount(j), sale, state: stateOf(j), key: j.id }; }).filter(r => r.sale || r.state !== 'draft');
+  books.filter(b => !has.has(b.id)).forEach(b => { const sale = use(saleOfBook(b.id)); list.push({ book: b.id, kind: 'job', no: b.jNo, who: b.jCustomer, what: jobWhat(b), date: b.jDate, time: b.jStart, amount: sale ? sale.amount : bookNet(b), sale, state: bookState(b), key: b.id }); });
+  sales.filter(s => !seen.has(s.id)).forEach(s => list.push({ kind: s.kind, who: s.who, what: s.what, date: s.date, time: '', amount: s.amount, sale: s, state: 'done', key: s.id }));
+  return list.map(r => ({ ...r, owe: !r.sale && r.state === 'done' && r.amount > 0 && r.kind !== 'mbuy' })).sort((a, b) => (b.date + b.time).localeCompare(a.date + a.time) || b.key - a.key);
+}
+const sumOf = (l, k = 'amount') => l.reduce((n, x) => n + x[k], 0), shortDay = v => { const [y, m, d] = v.split('-').map(Number); return new Date(y, m - 1, d).toLocaleDateString('th-TH', { day: 'numeric', month: 'short' }); };
+function drawPlot() {                  // แท่งละวันหรือละเดือน เฉพาะเงินที่ได้รับ ชี้หรือแตะดูยอด
+  const [y, m] = incM.split('-').map(Number), now = iso(new Date());
+  const cols = incBy === 'day' ? Array.from({ length: new Date(y, m, 0).getDate() }, (_, i) => { const d = incM + '-' + String(i + 1).padStart(2, '0'); return { at: d, tick: (i + 1) % 5 && i ? '' : i + 1, name: shortDay(d), on: d === now, off: d > now }; })
+    : Array.from({ length: 12 }, (_, i) => { const d = shiftM(incM, i - 11), t = new Date(...d.split('-').map((v, k) => k ? v - 1 : +v), 1); return { at: d, tick: t.toLocaleDateString('th-TH', { month: 'short' }), name: monthName(d), on: d === incM }; });
+  cols.forEach(c => { const l = sales.filter(s => isIn(s) && s.date.startsWith(c.at)); c.v = sumOf(l); c.n = l.length; });
+  const top = Math.max(...cols.map(c => c.v)), e = 10 ** Math.floor(Math.log10(top / 2 || 1)), unit = top ? [1, 2, 2.5, 5, 10].map(k => k * e).find(k => k * 2 >= top) : 0, max = unit * 2, peak = cols.findIndex(c => c.v === top);
+  $('incChartT').textContent = incBy === 'day' ? 'รายได้รายวัน' : 'รายได้ 12 เดือน'; $('incChartS').textContent = (incBy === 'day' ? monthName(incM) : 'ถึง ' + monthName(incM)) + ' นับตามวันที่รับเงิน';
+  $('incPlot').className = 'plot ' + incBy; $('incPlot').innerHTML = !top ? `<p class="none">${incBy === 'day' ? 'เดือนนี้' : 'ช่วงนี้'}ยังไม่มีเงินที่บันทึกว่าได้รับ</p>` : [2, 1, 0].map(k => `<i class="grid" style="bottom:${k * 50}%"><span>${fmt(unit * k, unit % 1 ? 1 : 0)}</span></i>`).join('') +
+    `<div class="colz">${cols.map((c, i) => `<button class="col${c.on ? ' on' : ''}" data-i="${i}" data-at="${c.at}" data-v="${baht(c.v)} บาท" data-n="${c.name}${c.n ? ' · ' + c.n + ' รายการ' : ''}" aria-label="${c.name} ${baht(c.v)} บาท"><i style="height:${c.v / max * 100}%">${i === peak ? `<b>${baht(c.v)}</b>` : ''}</i><small>${c.tick}</small></button>`).join('')}</div>`;
+}
+function renderIncome() {
+  const now = new Date(), today = iso(now), cur = today.slice(0, 7), mon = new Date(now); mon.setDate(now.getDate() - (now.getDay() + 6) % 7); const week = iso(mon), all = jobHistory(), money = sales.filter(isIn);
+  const tile = (l, v, sub, id = '') => `<${id ? 'button id="incOwe"' : 'div'} class="tile${id}"><span>${l}</span><b>${baht(v)}<small> บาท</small></b><span>${sub}</span></${id ? 'button' : 'div'}>`;
+  const d = money.filter(s => s.date === today), w = money.filter(s => s.date >= week && s.date <= today), mm = money.filter(s => s.date.startsWith(cur)), prev = total(shiftM(cur, -1), isIn), owe = all.filter(r => r.owe), items = l => l.length ? l.length + ' รายการ' : 'ยังไม่มีรายการ';
+  $('incTiles').innerHTML = tile('วันนี้', sumOf(d), items(d)) + tile('สัปดาห์นี้', sumOf(w), 'ตั้งแต่ ' + shortDay(week)) + tile('เดือนนี้', sumOf(mm), prev ? 'เดือนก่อน ' + baht(prev) + ' บาท' : items(mm)) + tile('ยังไม่ได้รับเงิน', sumOf(owe), owe.length ? owe.length + ' งานที่จบแล้ว กดดู' : 'ไม่มีงานค้างรับเงิน', owe.length ? ' owe' : '');
+  $('hTitle').textContent = 'รายได้'; $('hSub').textContent = 'และประวัติรับงาน'; $('hLabel').textContent = 'เดือนนี้'; $('hTotal').textContent = baht(sumOf(mm));
+  $('incMonth').textContent = monthName(incM); $('incNext').disabled = incM >= cur; document.querySelectorAll('#incBy button').forEach(b => b.setAttribute('aria-pressed', b.dataset.by === incBy)); drawPlot(); $('incTip').hidden = true;
+  const got = total(incM, isIn), paid = total(incM, s => !isIn(s)), kinds = Object.keys(KINDS).filter(k => k !== 'mbuy').map(k => [KINDS[k], total(incM, s => s.kind === k)]).filter(k => k[1]).sort((a, b) => b[1] - a[1]);
+  $('incKindS').textContent = monthName(incM); $('incKinds').innerHTML = kinds.map(([n, v]) => `<div class="kind"><span>${n}</span><b>${baht(v)} บาท</b><i><u style="width:${v / kinds[0][1] * 100}%"></u></i></div>`).join('') || '<p class="none">ยังไม่มีรายได้ในเดือนนี้</p>';
+  $('incSum').innerHTML = sumHTML([['รายได้รวม', baht(got) + ' บาท'], ...(paid ? [['จ่ายรับซื้อ M', '-' + baht(paid) + ' บาท'], ['เหลือหลังหักรับซื้อ M', baht(got - paid) + ' บาท']] : [])]); $('incSum').hidden = !got && !paid;
+  const q = val('incFind').toLowerCase(), inM = all.filter(r => r.date.startsWith(incM) || r.sale?.date.startsWith(incM)), find = l => l.filter(r => !q || [r.who, r.what, KINDS[r.kind], r.no && 'งานที่ ' + r.no].join(' ').toLowerCase().includes(q));
+  const sets = { all: inM, paid: inM.filter(r => r.sale), owe };      // ยังไม่ได้รับเงิน: รวมทุกเดือน จะได้ไม่ตกหล่น
+  if (q) { sets.all = all; sets.paid = all.filter(r => r.sale); }      // พิมพ์ค้นหา: หาทุกเดือน
+  $('incFil').innerHTML = [['all', 'ทั้งหมด'], ['paid', 'รับเงินแล้ว'], ['owe', 'ยังไม่ได้รับเงิน']].map(([k, n]) => `<button data-fil="${k}" aria-pressed="${k === incFil}">${n} ${find(sets[k]).length}</button>`).join('');
+  const rows = find(sets[incFil]); $('incCount').textContent = (q || incFil === 'owe' ? 'ทุกเดือน' : monthName(incM)) + ' ' + rows.length + ' งาน';
+  $('incList').innerHTML = rows.slice(0, incMax).map(r => { const out = r.kind === 'mbuy', name = (r.no ? 'งานที่ ' + r.no + ' ' : '') + (r.who || 'ยังไม่ใส่ชื่อ'), id = r.job != null ? `data-job="${r.job}"` : r.book != null ? `data-book="${r.book}"` : '', late = r.sale && r.sale.date !== r.date;
+      return `<div class="row"><${id ? 'button' : 'div'} class="go" ${id}><time>${shortDay(r.date)}<small>${r.time || ''}</small></time><span><strong>${esc(name)}</strong><small>${esc(r.kind === 'job' && r.what || KINDS[r.kind] + (r.what ? ' · ' + r.what : ''))}</small></span><b${out ? ' class="out-amt"' : ''}>${out ? '-' : ''}${baht(r.amount)} บาท</b></${id ? 'button' : 'div'}>
+        <div class="end">${r.sale ? `<em class="ok">✓ ${out ? 'จ่ายแล้ว' : 'รับเงินแล้ว'}${late ? ' ' + shortDay(r.sale.date) : ''}</em><button class="link" data-del="${r.sale.id}" aria-label="${id ? 'ยกเลิกการรับเงินของ' : 'ลบรายการของ'} ${esc(name)}">${id ? out ? 'ยกเลิกจ่ายเงิน' : 'ยกเลิกรับเงิน' : 'ลบ'}</button>` : `<em data-st="${r.owe ? 'owe' : r.state}">${r.owe ? 'ยังไม่ได้รับเงิน' : STATE[r.state]}</em>${r.amount > 0 ? `<button class="btn" data-pay="${r.job ?? r.book}" aria-label="บันทึกรับเงินของ ${esc(name)}">${out ? 'บันทึกจ่ายเงิน' : 'บันทึกรับเงิน'}</button>` : ''}`}</div></div>`; }).join('') + (rows.length > incMax ? `<button class="btn more" data-more>ดูอีก ${rows.length - incMax} งาน</button>` : '') || `<p class="none">${q ? 'ไม่พบงานที่ค้นหา' : incFil === 'owe' ? 'ไม่มีงานค้างรับเงิน' : 'ยังไม่มีงานในเดือนนี้'}</p>`;
+}
+$('incPrev').onclick = () => { incM = shiftM(incM, -1); incMax = 40; renderIncome(); };
+$('incNext').onclick = () => { incM = shiftM(incM, 1); incMax = 40; renderIncome(); };
+$('incBy').onclick = e => { const b = e.target.closest('button'); if (b) { incBy = b.dataset.by; renderIncome(); } };
+$('incFil').onclick = e => { const b = e.target.closest('button'); if (b) { incFil = b.dataset.fil; incMax = 40; renderIncome(); $('incFil').querySelector('[aria-pressed=true]').focus({ preventScroll: true }); } };
+$('incFind').oninput = () => { incMax = 40; renderIncome(); };
+$('incTiles').onclick = e => { if (e.target.closest('#incOwe')) { incFil = 'owe'; $('incFind').value = ''; renderIncome(); document.querySelector('.hist').scrollIntoView({ behavior: 'smooth' }); } };
+const showTip = e => {
+  const c = e.target.closest?.('.col'), t = $('incTip'); t.hidden = !c; if (!c) return; t.firstChild.textContent = c.dataset.v; t.lastChild.textContent = c.dataset.n;
+  const a = c.getBoundingClientRect(), b = t.parentNode.getBoundingClientRect(), w = t.offsetWidth; t.style.left = Math.max(8, Math.min(b.width - w - 8, a.left - b.left + a.width / 2 - w / 2)) + 'px'; t.style.top = $('incPlot').offsetTop - 26 + 'px';
 };
+for (const ev of ['pointerover', 'focusin', 'click']) $('incPlot').addEventListener(ev, showTip); $('incPlot').addEventListener('pointerleave', () => $('incTip').hidden = true); $('incPlot').addEventListener('focusout', () => $('incTip').hidden = true);
+$('incList').onclick = e => {
+  const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
+  if ('more' in d) { incMax += 40; return renderIncome(); }
+  if (d.job) return openJob(+d.job); if (d.book) return openBook(+d.book);
+  if (d.pay) { const j = jobs.find(x => x.id === +d.pay), k = !j && books.find(x => x.id === +d.pay); if (j) addSale(saleFrom(j), bookOf(j)?.id, j.id); else if (k) addSale({ kind: 'job', amount: bookNet(k), who: k.jCustomer, what: jobWhat(k) }, k.id); return; }
+  if (d.del) { const s = sales.find(x => x.id === +d.del); if (!s || !confirm((b.textContent === 'ลบ' ? 'ลบรายการ ' : 'ยกเลิกการบันทึกเงินของ ') + (s.who || KINDS[s.kind]) + ' ' + baht(s.amount) + ' บาท?' + (b.textContent === 'ลบ' ? '' : '\nตัวงานยังอยู่ในประวัติ'))) return; sales = sales.filter(x => x !== s); saveSales(); render(); }
+};
+// กดจบงาน: ถามเรื่องเงินก่อน จะได้ไม่ลืมบันทึกรายได้
+const saleFrom = j => ({ kind: j.kind, amount: jobAmount(j), who: jobData(j)[NAME[j.kind]] || '', what: whatOf(j) });
+function askPaid(j) {
+  const out = j.kind === 'mbuy', close = f => () => { const amount = parseFloat($('paidAmount').value); if (f === 'yes' && !(amount > 0)) return $('paidAmount').focus(); $('paidPanel').close(); if (f) moveJob(j.id, 'done', f === 'yes' ? amount : 0); };
+  $('paidTitle').textContent = out ? 'จ่ายเงินครบหรือยัง' : 'รับเงินครบหรือยัง'; $('paidInfo').textContent = 'จบ' + jobTitle(j).replace(/^(?!งาน)/, 'งาน '); $('paidLab').textContent = out ? 'ยอดที่จ่ายจริง' : 'ยอดที่ได้รับจริง'; $('paidAmount').value = jobAmount(j);
+  $('paidYes').textContent = out ? 'จ่ายแล้ว จบงานเลย' : 'รับเงินแล้ว จบงานเลย'; $('paidNo').textContent = out ? 'ยังไม่ได้จ่าย แต่จบงาน' : 'ยังไม่ได้รับ แต่จบงาน';
+  $('paidYes').onclick = close('yes'); $('paidNo').onclick = close('no'); $('paidBack').onclick = close(''); $('paidAmount').onkeydown = e => { if (e.key === 'Enter') $('paidYes').click(); };
+  $('paidPanel').showModal(); $('paidYes').focus();
+}
 
 // ====== ซิงค์ข้ามเครื่องและประวัติ ======
 // ข้อมูลหลักยังอยู่ในเบราว์เซอร์ ใช้ได้แม้ออฟไลน์ แล้วเทียบสามทาง: ในเครื่อง, ออนไลน์, และค่าที่ตรงกันครั้งล่าสุด (syncMeta.base)
@@ -2644,7 +2734,7 @@ function applyRemote(list) {
   }
   localStorage.setItem('jobBookings', JSON.stringify(books)); localStorage.setItem('sales', JSON.stringify(sales)); localStorage.setItem('jobs', JSON.stringify(jobs));
   showSettings(); refreshJob(was); if (qr) loadQR().then(render);
-  save(false); render(); if ($('incomePanel').open) renderIncome(); if ($('jobsPanel').open) drawJobList();
+  save(false); render(); if ($('jobsPanel').open) drawJobList();
 }
 const jobState = () => { const j = job(); return j ? JSON.stringify([j, j.f.bk != null && books.find(b => b.id === j.f.bk)]) : ''; };
 function refreshJob(was) {            // Job ที่เปิดอยู่ถูกแก้หรือลบจากเครื่องอื่น
@@ -2660,7 +2750,7 @@ function showSettings() {             // นำค่าที่เพิ่ง
   renderItems(); refreshAccount();
 }
 // แท็บอื่นในเครื่องเดียวกันเพิ่งบันทึก: อ่านใหม่ ไม่ให้แท็บนี้เขียนข้อมูลเก่าทับ
-function reloadLocal() { const was = jobState(); if (store.get('jobs') != null) loadJobs(); if (store.get('jobBookings') != null) loadBooks(); if (store.get('sales') != null) loadSales(); showSettings(); refreshJob(was); render(); if ($('incomePanel').open) renderIncome(); }
+function reloadLocal() { const was = jobState(); if (store.get('jobs') != null) loadJobs(); if (store.get('jobBookings') != null) loadBooks(); if (store.get('sales') != null) loadSales(); showSettings(); refreshJob(was); render(); }
 addEventListener('storage', e => { if (!e.key || ['jobBookings', 'sales', 'jobs', 'jobSpots', 'jobQuests'].includes(e.key) || (e.key in SETTINGS && e.key !== 'buyDraft')) { reloadLocal(); if (e.key === 'accountQR') loadQR().then(render); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { if (timer) reconcile(); } else reloadLocal(); });
 addEventListener('online', () => { syncState(); sendPics(); }); addEventListener('offline', () => syncState());
@@ -2812,7 +2902,7 @@ function listen() {
   if (fresh) { Object.keys(VIEWS).forEach(adopt); saveJobs(); store.set('curJobs', cur); }
   member = store.json('member'); showRole();
   if (!FIREBASE || store.get('unlocked')) document.body.classList.remove('locked');
-  renderItems(); refreshAccount(); show(store.get('activeView') || 'cash');
+  renderItems(); refreshAccount(); show(store.get('activeView') || 'cash'); if (store.get('onIncome') && !noIncome()) openIncome();
   logo.onload = render; logo.src = $('brandImg').src = $('gateImg').src = LOGO;
   await loadQR();
   try { await Promise.all([400, 500, 600].flatMap(w => [document.fonts.load(w + ' 40px Kanit', 'กA1'), document.fonts.load(w + ' 40px "IBM Plex Sans Thai"', 'กA1')])); } catch (e) {}
