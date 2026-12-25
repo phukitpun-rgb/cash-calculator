@@ -513,7 +513,11 @@ body::before{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;ba
 /* ฝั่งส่งลูกค้า */
 .out{background:none}
 .steps i{background:#16223d;border-color:#53668f}.steps button.past i{background:linear-gradient(180deg,#ffe9a4,#dca23c);border-color:#fff0c4}.steps button.past i::after{border-color:#3a2204}.steps button.past::before,.steps button[aria-selected=true]::before{background:#dca23c!important}
-.steps button[aria-selected=true]{color:#ffe39a}
+.steps button[aria-selected=true]{color:var(--text)}.steps button.now{color:#ffe39a}
+.steps button[aria-selected=true]:not(.past) i{background:#16223d;color:inherit}.steps button.now i,.steps button.now[aria-selected=true] i{background:linear-gradient(180deg,#ffe07a,#ffb51f);border-color:#fff0c4;color:var(--on);box-shadow:none}
+.steps button[aria-selected=true] i,.steps button.now[aria-selected=true] i,.steps button.past[aria-selected=true] i{box-shadow:0 0 0 3px #101a30,0 0 0 6px #8cc4ff}
+.steps button[aria-selected=true]:not(.past):not(.now)::before{background:#273555!important}.steps button.now::before{background:#dca23c!important}
+.stepnow{display:flex;flex-wrap:wrap;align-items:center;gap:10px 12px;margin:0 0 16px;padding:12px 14px;border-radius:14px;background:rgba(120,150,210,.1)}.stepnow[hidden]{display:none}.stepnow p{flex:1 1 150px;min-width:0;margin:0;line-height:1.45}.stepnow b{display:block;font-weight:600;color:#ffe39a}.stepnow small{display:block;font-size:14.5px;color:#a9d2ff}.stepnow small:empty{display:none}.stepnow .btn{flex:none;width:auto;margin:0;min-height:46px;padding-inline:16px}.stepnow .link{flex-basis:100%;min-height:36px;text-align:left}
 .bar button[aria-pressed=true]{background:linear-gradient(180deg,#f6cf66,#d69c34);color:#2a1a00}
 #shot{box-shadow:0 20px 44px rgba(0,0,0,.5)}
 /* เมนูล่าง */
@@ -542,7 +546,8 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
 .row{display:flex;flex-wrap:wrap;align-items:center;gap:2px 12px;padding:8px 0;border-top:1px solid rgba(140,165,215,.18)}.row .go{flex:1 1 100%;min-width:0;display:flex;align-items:center;gap:12px;padding:6px 8px;border:0;border-radius:10px;background:none;color:var(--text);text-align:left}.row button.go:hover{background:rgba(140,165,215,.12)}
 .row time{flex:none;width:58px;font:500 15px/1.35 var(--num)}.row small{display:block;font-size:14px;font-weight:400;color:var(--muted)}.row .go span{flex:1;min-width:0;overflow-wrap:anywhere}.row strong{font-weight:600}.row .go b{flex:none;font:600 17px var(--num)}.row .out-amt{color:#ff9d94}
 .row .end{flex:1 1 100%;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:0 8px 0 78px;min-height:40px}.row em{font-style:normal;font-size:14px;font-weight:600;color:var(--c)}.row em.ok{color:#7df0a8}.row em[data-st=owe]{color:#ffab6b}.row .end .btn{min-height:42px;padding:4px 14px;font-size:15px}.row .end .link{min-height:40px;font-size:14px}.income .more{width:100%;margin-top:12px}
-#cList .bk .go{display:block}#cList .go span{display:block}#closeBox .btn.main{width:100%;margin-top:6px}#cNew{display:block;margin:12px auto 0;min-height:40px}#cNote{margin:-8px 0 14px}#cWarn{margin:0 0 14px}#cHours[hidden],#cOpens[hidden]{display:none}.days button.off{opacity:.75;box-shadow:inset 0 0 0 1.5px rgba(255,120,110,.55)}.days button.off small{color:#ff9d94}#bkList em.warn{font-style:normal;color:#ffab6b}
+#cList .bk .go{display:block}#cList .go span{display:block}#jobTabs small.at{color:#ffe39a}
+#closeBox .btn.main{width:100%;margin-top:6px}#cNew{display:block;margin:12px auto 0;min-height:40px}#cNote{margin:-8px 0 14px}#cWarn{margin:0 0 14px}#cHours[hidden],#cOpens[hidden]{display:none}.days button.off{opacity:.75;box-shadow:inset 0 0 0 1.5px rgba(255,120,110,.55)}.days button.off small{color:#ff9d94}#bkList em.warn{font-style:normal;color:#ffab6b}
 .row .go em{font-weight:500;color:#ffe39a}.kind span small{display:inline;margin-left:8px;font-size:14px;color:var(--muted)}#incRuns h3{margin-top:22px}#incWho{width:auto;min-width:130px;max-width:200px;min-height:46px;margin-left:auto}#runForm{border-top:1px solid var(--line);margin-top:14px;padding-top:16px}#runForm .btn{width:100%;margin:10px 0 0}#runMsg{min-height:24px;margin:8px 0 14px}
 #paidPanel .btn{width:100%;margin-top:12px}#paidPanel .link{display:block;margin:14px auto 0;min-height:40px}
 @media (min-width:961px){
@@ -796,6 +801,7 @@ dialog{background:linear-gradient(180deg,#1b2947,#0f182d);border:1px solid var(-
     <section class="out" aria-label="ส่งให้ลูกค้า"><div class="out-in">
       <h2 id="outTitle">ส่งให้ลูกค้า</h2>
       <div class="steps" id="steps" role="tablist"></div>
+      <div class="stepnow" id="stepNow" hidden><p role="status"><b id="stepAt"></b><small id="stepSee"></small></p><button class="btn" id="stepGo"></button><button class="link" id="stepSet"></button></div>
       <div class="opts" id="rateTabs" hidden><button data-r="level">วิ่งเก็บเวล</button><button data-r="quest">ปลดเควส</button><button data-r="closed">ปิดทำการ</button></div>
       <div class="bar"><button id="asImg" onclick="setMode('img')">รูป</button><button id="asTxt" onclick="setMode('txt')">ข้อความ</button></div>
       <div class="stage"><canvas id="shot" role="img" aria-label="ตัวอย่างรูปที่จะส่งลูกค้า"></canvas><div id="msg" hidden></div></div>
@@ -1853,7 +1859,7 @@ const dayText = v => {
 };
 const isOther = (b, f) => ['jCustomer', 'jDate', 'jStart'].some(k => b[k] !== f[k]);
 function nextBook() {                // คิวเดิมบันทึกแล้ว ล้างเฉพาะข้อมูลลูกค้า วันที่ ประเภทงาน และราคายังอยู่ จองต่อได้เลย
-  const d = val('jDate'), h = val('jHours'); finish(); blank('job'); $('jDate').value = d; $('jHours').value = h; save(); render(); $('jCustomer').focus();
+  const d = val('jDate'), h = val('jHours'); finish(); blank('job', ENTRY.job); $('jDate').value = d; $('jHours').value = h; save(); render(); $('jCustomer').focus();
 }
 function saveBook(asNew) {
   const old = books.find(b => b.id === curBk);
@@ -2022,9 +2028,9 @@ function renderJob() {
 }
 function renderOut() {
   const list = VIEWS[view];
-  $('steps').hidden = list.length < 2;
-  $('steps').innerHTML = list.map((s, i) => `<button role="tab" data-i="${i}" aria-selected="${i === step[view]}"${i < step[view] ? ' class="past"' : ''}><i>${i + 1}</i>${s.name}</button>`).join('');
-  $('rateTabs').hidden = view !== 'job' || step.job !== 0; $('rateTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === rateTab));
+  const j = job(), at = j?.done ? list.length : topNow(); $('steps').hidden = list.length < 2;
+  $('steps').innerHTML = list.map((s, i) => `<button role="tab" data-i="${i}" aria-selected="${i === step[view]}"${i < at ? ' class="past"' : i === at ? ' class="now"' : ''} aria-label="ขั้น ${i + 1} ${s.name}${i < at ? ' ทำแล้ว' : i === at ? ' งานอยู่ขั้นนี้' : ''}"><i>${i + 1}</i>${s.name}</button>`).join('');
+  drawStep(j, at, list); $('rateTabs').hidden = view !== 'job' || step.job !== 0; $('rateTabs').querySelectorAll('button').forEach(b => b.setAttribute('aria-pressed', b.dataset.r === rateTab));
   now = list[step[view]].make();
   drawCard(now.card); $('msg').textContent = now.text;
   const img = mode === 'img';
@@ -2038,6 +2044,35 @@ function renderOut() {
   ['bMain', 'bAlt', 'bSave'].forEach(b => $(b).disabled = !!now.need);
   renderPaid();
 }
+// ====== งานอยู่ขั้นไหน ======
+// j.top = ขั้นที่งานอยู่จริง เดินเมื่อกด "ถัดไป" หรือ "เริ่มงาน" เท่านั้น ส่วน step คือขั้นที่กำลังเปิดดู เปิดดูขั้นไหนก็ไม่ทำให้ j.top เปลี่ยน
+let prog = {};                        // ขั้นของงานใหม่ที่ยังไม่ได้บันทึก
+const lastStep = v => VIEWS[v].length - 1;
+const topOf = j => Math.min(lastStep(j.kind), j.done ? lastStep(j.kind) : j.top ?? Math.max(j.step || 0, j.kind === 'job' && j.st === 'doing' ? START : 0));      // งานเก่าไม่มี j.top ใช้ขั้นที่เปิดค้างไว้ล่าสุด
+const topNow = () => job() ? topOf(job()) : prog[view] || 0;
+function goStep(i) { step[view] = i; enterStep(); if (job()) keep(); mode = VIEWS[view][i].make().textFirst ? 'txt' : 'img'; render(); }
+function setTop(i) {                   // ย้ายงานไปขั้น i แล้วเปิดขั้นนั้น
+  if (i > ENTRY[view] && !job()) { newJob = view; keep(); if (!job()) { step[view] = ENTRY[view]; render(); toast('ใส่ข้อมูลงานก่อน แล้วค่อยไปขั้นถัดไป'); $(NAME[view]).focus(); return false; } }
+  if (job()) put({ ...job(), top: i }); else prog[view] = i; goStep(i);
+  if (matchMedia('(max-width:960px)').matches) (i === ENTRY[view] || (view === 'job' && i >= START) ? $('jobNow').hidden ? document.querySelector('.form') : $('jobNow') : document.querySelector('.out')).scrollIntoView({ block: 'start' });      // มือถือ: พาไปที่ช่องกรอกหรือรูปของขั้นนั้น
+  return true;
+}
+function nextAct() {                   // ปุ่มเดียวของขั้นที่งานอยู่: [ข้อความ, สิ่งที่ทำ]
+  const j = job(), at = topNow(), last = lastStep(view);
+  if (step[view] !== at) return ['กลับไปขั้น' + VIEWS[view][at].name, () => goStep(at)];
+  if (view === 'job' && at === START && !(j && stateOf(j) === 'doing')) return ['เริ่มงาน', () => j ? moveJob(j.id, 'doing') : setTop(at)];
+  return at === last ? ['จบงาน', () => j ? moveJob(j.id, 'done') : setTop(at)] : ['ถัดไป: ' + VIEWS[view][at + 1].name, () => setTop(at + 1)];
+}
+function drawStep(j, at, list) {
+  $('stepNow').hidden = list.length < 2; if (list.length < 2) return;
+  const see = step[view], off = !j?.done && see !== at;
+  $('stepAt').textContent = j?.done ? 'งานนี้จบแล้ว ครบทุกขั้น' : 'งานอยู่ขั้น ' + (at + 1) + ' ' + list[at].name;
+  $('stepSee').textContent = off || (j?.done && see < at - 1) ? 'กำลังเปิดดูขั้น ' + (see + 1) + ' ' + list[see].name : '';
+  $('stepGo').hidden = !!j?.done; if (!j?.done) $('stepGo').textContent = nextAct()[0]; $('stepGo').className = 'btn' + (off ? '' : ' main');
+  $('stepSet').hidden = !off || !j; $('stepSet').textContent = see > at ? 'ข้ามมาขั้นนี้เลย' : 'ย้ายงานกลับมาขั้นนี้';
+}
+$('stepGo').onclick = () => nextAct()[1]();
+$('stepSet').onclick = () => setTop(step[view]);
 const freshAsk = () => { if (now.card.ask && !document.hidden && String(askLogin()) !== String(now.card.safe)) renderOut(); };      // เปิดหน้าค้างไว้จนเลยเวลา ต้องเปลี่ยนเป็นขอตอนนี้
 setInterval(freshAsk, 15000); document.addEventListener('visibilitychange', freshAsk);
 function setMode(m) { mode = m; renderOut(); }
@@ -2145,7 +2180,7 @@ function keep() {                     // บันทึกฟอร์มลง
   let j = job(); if (!j && !val(NAME[view]) && !(newJob === view && filled())) return;
   const s = snap(view), booked = s.f.bk && s.f.bk !== (j && j.f.bk);
   if (!j) newJob = '';
-  j = { ...(j || { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft', ...runNew(view) }), ...s, ...(booked ? { st: 'wait' } : j && bookOf(j) && !j.st && !j.done && { st: stateOf(j) }) };      // จองรอบแล้ว = รอคิว
+  j = { ...(j || { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft', ...runNew(view) }), ...s, top: j ? topOf(j) : Math.max(prog[view] || 0, Math.min(s.step, ENTRY[view])), ...(booked ? { st: 'wait' } : j && bookOf(j) && !j.st && !j.done && { st: stateOf(j) }) };      // จองรอบแล้ว = รอคิว
   if (view === 'shop') held = Object.fromEntries(j.f.items.map(i => [i.id, { id: i.id, name: i.name, cash: i.cash }]));
   put(j); if (cur[view] !== j.id) setCur(view, j.id);
 }
@@ -2166,25 +2201,26 @@ function loadJob(j) {
   step[v] = Math.min(j.step || 0, VIEWS[v].length - 1); putPrice(v, j.f);
   if (v === view && loadJob.id !== j.id) { loadJob.id = j.id; enterStep(); }
 }
-function blank(v) {                   // ฟอร์มเปล่า Job เดิมไม่ถูกแตะ
-  setCur(v, null); runPick = null; step[v] = ENTRY[v]; details = false;
+function blank(v, at = 0) {                   // ฟอร์มเปล่า Job เดิมไม่ถูกแตะ
+  setCur(v, null); runPick = null; step[v] = prog[v] = at; details = false;
   if (v === 'job') { const n = nextNo(); if (flat()) { $('jQuest').value = ''; setBonus(jBonus); } JOB_IDS.filter(i => i !== 'jRate').forEach(i => $(i).value = ''); cars = [newCar()]; drawCars(); showBulk(false); curBk = null; $('jNo').value = n; $('jDate').value = iso(new Date()); $('jHours').value = 2; }
   else JOB_FORM[v].forEach(i => $(i).value = '');
   if (v === 'shop') { cart = {}; held = {}; store.set('shopCart', cart); renderItems(); }
   putPrice(v);
 }
 function finish() {                   // เมนู M: ถึงขั้นสุดท้ายแล้วขึ้นงานใหม่ = งานเดิมจบแล้ว ส่วนวิ่งเควสต้องกดจบงานเอง
-  const j = job(); if (view !== 'job' && j && !j.done && VIEWS[view].length > 1 && step[view] === VIEWS[view].length - 1) put({ ...j, done: true });
+  const j = job(); if (view !== 'job' && j && !j.done && VIEWS[view].length > 1 && topOf(j) === lastStep(view)) put({ ...j, done: true });
 }
 function createJob() {
   const j = job(), same = !filled() && (j || newJob === view);
-  if (same) { if (step[view] !== ENTRY[view]) { step[view] = ENTRY[view]; details = false; } }
+  if (view === 'job' && rateTab === 'closed') { rateTab = 'level'; store.set('rateTab', rateTab); }
+  if (same) { step[view] = topNow(); details = false; }
   else if (j || !filled()) { if (j) finish(); blank(view); }
   else { step[view] = Math.max(step[view], ENTRY[view]); enterStep(); }      // กรอกไว้ก่อนกดสร้าง: เก็บสิ่งที่กรอกเป็นดราฟ
-  newJob = view; jobFil = 'draft'; autoFil = false; save(); render(); $(NAME[view]).focus();
-  toast(same ? 'งานนี้ยังว่างอยู่ ใส่ข้อมูลได้เลย' : job() ? 'เก็บเป็นดราฟแล้ว' : 'งานใหม่พร้อมแล้ว กรอกแล้วจะเก็บเป็นดราฟให้เอง');
+  newJob = view; jobFil = 'draft'; autoFil = false; save(); render(); $(step[view] === ENTRY[view] ? NAME[view] : 'stepGo').focus();
+  toast(same ? 'งานนี้ยังว่างอยู่ ทำต่อได้เลย' : job() ? 'เก็บเป็นดราฟแล้ว' : step[view] === ENTRY[view] ? 'งานใหม่พร้อมแล้ว กรอกแล้วจะเก็บเป็นดราฟให้เอง' : 'งานใหม่เริ่มที่ขั้น' + VIEWS[view][step[view]].name + ' กดถัดไปได้เลย');
 }
-function openJob(id) { const j = jobs.find(x => x.id === id); if (!j) return; if ($('jobsPanel').open) $('jobsPanel').close(); newJob = ''; setCur(j.kind, id); show(j.kind); toast('เปิด ' + jobTitle(j) + ' แล้ว'); }
+function openJob(id) { const j = jobs.find(x => x.id === id); if (!j) return; if ($('jobsPanel').open) $('jobsPanel').close(); newJob = ''; if ((j.step || 0) !== topOf(j)) put({ ...j, top: topOf(j), step: topOf(j) }); setCur(j.kind, id); show(j.kind); toast('เปิด ' + jobTitle(j) + ' แล้ว'); }
 function dropJob(id, bk) {             // ลบได้ทุกสถานะ พร้อมคิวและรายได้ของงานนั้น bk = คิวเก่าที่ยังไม่มี Job
   const j = jobs.find(x => x.id === id), b = books.find(x => x.id === (j ? j.f.bk : bk)); if (!j && !b) return;
   const paid = sales.filter(s => (j && s.jobId === j.id) || (b && s.bookId === b.id)), name = j ? jobTitle(j) : b.jCustomer;
@@ -2198,7 +2234,7 @@ function dropJob(id, bk) {             // ลบได้ทุกสถาน�
   });
 }
 const jobTitle = j => { const f = jobData(j), n = f[NAME[j.kind]] || 'ยังไม่ใส่ชื่อ'; return (j.kind === 'job' && f.jNo ? 'งานที่ ' + f.jNo + ' ' : '') + n; };
-const stepName = j => VIEWS[j.kind].length > 1 ? VIEWS[j.kind][Math.min(j.step || 0, VIEWS[j.kind].length - 1)].name : '';
+const stepName = j => VIEWS[j.kind].length > 1 ? ' ' + (topOf(j) + 1) + '/' + VIEWS[j.kind].length + ' ' + VIEWS[j.kind][topOf(j)].name : '';
 // สถานะ: draft = เพิ่งกรอก ยังไม่ได้จองหรือกดเริ่ม, done = จบแล้ว, wait = จองคิวไว้แล้วยังไม่ถึงเวลา, doing = กำลังทำ (ถึงเวลาหรือกดขั้นเริ่มงานแล้ว และงานที่ไม่ได้จองคิว)
 const STATE = { draft: 'ดราฟ', doing: 'กำลังทำ', wait: 'รอคิว', done: 'จบแล้ว' }, START = 5;      // START = ขั้น "เริ่มงาน" ของวิ่งเควส
 // สถานะเปลี่ยนเมื่อกดปุ่มเท่านั้น (j.st) เวลาแค่เตือน งานที่มีก่อน SINCE ยังไม่มี j.st จึงใช้กติกาเดิมที่ดูจากเวลา
@@ -2208,10 +2244,10 @@ const bookOf = j => j.kind === 'job' && books.find(x => x.id === j.f.bk);
 function stateOf(j) { const b = bookOf(j); return j.done ? 'done' : !b ? (j.st === 'draft' || j.st === 'wait' ? 'draft' : 'doing') : j.st && j.st !== 'draft' ? j.st : ((j.step || 0) < START && span(b)[0] > Math.min(SINCE, Date.now()) ? 'wait' : 'doing'); }
 function moveJob(id, to, paid) {             // กดเปลี่ยนสถานะ กดผิดย้อนได้จากข้อความด้านล่าง
   const j = jobs.find(x => x.id === id); if (!j) return; if (to === 'done' && paid == null && !noIncome() && !saleOf(j) && jobAmount(j) > 0) return askPaid(j);
-  const sale = paid > 0 && pushSale(saleFrom(j), paid, bookOf(j)?.id, id), was = stateOf(j), back = { st: was === 'done' ? j.st || 'doing' : was, step: j.step || 0, done: !!j.done };
+  const sale = paid > 0 && pushSale(saleFrom(j), paid, bookOf(j)?.id, id), was = stateOf(j), back = { st: was === 'done' ? j.st || 'doing' : was, step: j.step || 0, top: j.done ? j.top ?? topOf(j) : topOf(j), done: !!j.done };
   const set = v => { const x = jobs.find(y => y.id === id); if (!x) return; put({ ...x, ...v }); if (cur[x.kind] === id) { step[x.kind] = v.step; if (x.kind === view) enterStep(); } save(); render(); };
-  if (to === 'doing' && was !== 'done' && j.kind === 'job') { if (cur[view] !== id) openJob(id); set({ st: 'doing', step: Math.max(back.step, START), done: false }); mode = VIEWS.job[step.job].make().textFirst ? 'txt' : 'img'; renderOut(); }
-  else set({ st: to === 'wait' || to === 'draft' ? to : 'doing', step: back.step, done: to === 'done' });
+  if (to === 'doing' && was !== 'done' && j.kind === 'job') { if (cur[view] !== id) openJob(id); set({ st: 'doing', step: Math.max(back.top, START), top: Math.max(back.top, START), done: false }); mode = VIEWS.job[step.job].make().textFirst ? 'txt' : 'img'; renderOut(); }
+  else set({ st: to === 'wait' || to === 'draft' ? to : 'doing', step: to === 'done' && j.kind !== 'job' ? lastStep(j.kind) : back.step, top: back.top, done: to === 'done' });
   toast({ doing: was === 'done' ? 'กลับมากำลังทำแล้ว ' : 'เริ่มงานแล้ว ', wait: 'กลับไปรอคิวแล้ว ', draft: 'กลับเป็นดราฟแล้ว ', done: 'จบงานแล้ว ' }[to] + jobTitle(j) + (sale ? (sale.kind === 'mbuy' ? ' บันทึกรายจ่าย ' : ' บันทึกรายได้ ') + baht(paid) + ' บาท' : ''), () => { if (sale) { sales = sales.filter(x => x.id !== sale.id); saveSales(); } set(back); toast('ย้อนกลับแล้ว'); });
 }
 function lateNote(b, st) {              // เตือนบนการ์ดเมื่อถึงเวลาแต่ยังไม่ได้กด
@@ -2266,7 +2302,7 @@ function drawJobs() {
   let rows = all.filter(r => r.state === jobFil); if (jobFil === 'wait') rows.reverse();      // คิวที่ใกล้ถึงก่อนอยู่หน้าสุด
   const top = rows.filter((r, i) => i < SHOWN), on = rows.find(r => r.on); if (on && !top.includes(on)) top[SHOWN - 1] = on;      // Job ที่เปิดอยู่ต้องเห็นเสมอ
   const act = { draft: ['doing', 'เริ่มงาน'], wait: ['doing', 'เริ่มงาน'], doing: ['done', 'จบงาน'], done: ['doing', 'กลับไปทำต่อ'] }[jobFil];
-  const html = top.map(r => `<div class="card${r.on ? ' on' : ''}" data-st="${r.state}" data-${r.book ? 'book="' + r.book : 'job="' + r.id}"><button class="go"${r.on ? ' aria-current="true"' : ''}><span class="hd"><span>${esc(r.no)}</span><em>${STATE[r.state]}</em></span><strong>${esc(r.name)}</strong><small>${esc(r.info)}</small>${r.run ? `<small>${esc(r.run)}</small>` : ''}${r.late ? `<small class="late">${r.late}</small>` : ''}</button><div class="btns"><button class="do" data-ic="${{ draft: 'play', wait: 'play', doing: 'check', done: 'back' }[jobFil]}" data-to="${act[0]}" aria-label="${act[1]} ${esc(r.name)}">${act[1]}</button><button class="rm" data-ic="trash" data-rm aria-label="ลบ ${esc(r.title)}" title="ลบงานนี้"></button></div></div>`).join('') +
+  const html = top.map(r => `<div class="card${r.on ? ' on' : ''}" data-st="${r.state}" data-${r.book ? 'book="' + r.book : 'job="' + r.id}"><button class="go"${r.on ? ' aria-current="true"' : ''}><span class="hd"><span>${esc(r.no)}</span><em>${STATE[r.state]}</em></span><strong>${esc(r.name)}</strong><small>${esc(r.info)}</small>${r.step ? `<small class="at">${esc(r.step)}</small>` : ''}${r.run ? `<small>${esc(r.run)}</small>` : ''}${r.late ? `<small class="late">${r.late}</small>` : ''}</button><div class="btns"><button class="do" data-ic="${{ draft: 'play', wait: 'play', doing: 'check', done: 'back' }[jobFil]}" data-to="${act[0]}" aria-label="${act[1]} ${esc(r.name)}">${act[1]}</button><button class="rm" data-ic="trash" data-rm aria-label="ลบ ${esc(r.title)}" title="ลบงานนี้"></button></div></div>`).join('') +
     (rows.length > top.length ? `<button class="more" data-more>ดูอีก ${rows.length - top.length} งาน</button>` : '') || `<p>${NONE[jobFil]}</p>`;
   if (drawJobs.html !== html) $('jobTabs').innerHTML = drawJobs.html = html;
   drawAlertRow(); $('jobNow').hidden = !j && newJob !== view; if ($('jobNow').hidden) return;
@@ -2275,7 +2311,7 @@ function drawJobs() {
 function jobRowsAll() {               // รวมคิวเก่าที่จองไว้ก่อนมีระบบ Job
   const has = new Set(jobs.map(j => j.f.bk));
   return [...jobs.map(j => { const f = jobData(j), d = j.kind === 'job' && f.jDate ? f.jDate : iso(new Date(j.at)); const st = stateOf(j), time = j.kind === 'job' && f.jStart ? dayShort(d) + ' ' + f.jStart : dayShort(d);
-    return { id: j.id, on: cur[view] === j.id, late: lateNote(bookOf(j) || j.step >= START && j.kind === 'job' && f, st), start: st === 'wait' && span(bookOf(j))[0], bk: f.bk, no: j.kind === 'job' && f.jNo ? 'งานที่ ' + f.jNo : KINDS[j.kind], name: f[NAME[j.kind]] || 'ยังไม่ใส่ชื่อ', run: j.kind === 'job' ? j.run ? 'คนรับงาน ' + j.run : runs().length > 1 ? 'ยังไม่ระบุคนรับงาน' : '' : '', info: st === 'draft' && j.kind === 'job' && !f.jStart ? 'ยังไม่ใส่เวลา' : st === 'doing' ? (stepName(j) ? 'ขั้น' + stepName(j) + ' · ' : '') + time : st === 'done' && j.net ? time + ' · ' + baht(j.net) + ' บาท' : time, title: jobTitle(j), state: stateOf(j), date: d, sort: d + (f.jStart || ''), key: j.id, sub: [KINDS[j.kind], j.run, thaiIso(d), stateOf(j) === 'wait' ? range(books.find(b => b.id === f.bk)) : !j.done && stepName(j), j.net && baht(j.net) + ' บาท'] }; }),
+    return { id: j.id, on: cur[view] === j.id, late: lateNote(bookOf(j) || topOf(j) >= START && j.kind === 'job' && f, st), start: st === 'wait' && span(bookOf(j))[0], bk: f.bk, no: j.kind === 'job' && f.jNo ? 'งานที่ ' + f.jNo : KINDS[j.kind], name: f[NAME[j.kind]] || 'ยังไม่ใส่ชื่อ', run: j.kind === 'job' ? j.run ? 'คนรับงาน ' + j.run : runs().length > 1 ? 'ยังไม่ระบุคนรับงาน' : '' : '', step: st !== 'done' && stepName(j) ? 'ขั้น' + stepName(j) : '', info: st === 'draft' && j.kind === 'job' && !f.jStart ? 'ยังไม่ใส่เวลา' : st === 'done' && j.net ? time + ' · ' + baht(j.net) + ' บาท' : time, title: jobTitle(j), state: stateOf(j), date: d, sort: d + (f.jStart || ''), key: j.id, sub: [KINDS[j.kind], j.run, thaiIso(d), stateOf(j) === 'wait' ? range(books.find(b => b.id === f.bk)) : !j.done && stepName(j) && 'ขั้น' + stepName(j), j.net && baht(j.net) + ' บาท'] }; }),
     ...books.filter(b => !has.has(b.id)).map(b => ({ book: b.id, bk: b.id, late: lateNote(b, bookState(b)), start: bookState(b) === 'wait' && span(b)[0], no: b.jNo ? 'งานที่ ' + b.jNo : KINDS.job, name: b.jCustomer, info: dayShort(b.jDate) + ' ' + b.jStart, title: (b.jNo ? 'งานที่ ' + b.jNo + ' ' : '') + b.jCustomer, state: bookState(b), date: b.jDate, sort: b.jDate + b.jStart, key: b.id, sub: [KINDS.job, thaiIso(b.jDate), range(b), baht(bookNet(b)) + ' บาท'] }))]
     .sort((a, b) => b.sort.localeCompare(a.sort) || b.key - a.key);
 }
@@ -2294,7 +2330,7 @@ function questPrice() { const q = taken(), sum = k => q.reduce((n, x) => n + (+x
 function syncSlot() { const i = SLOTS.findIndex(s => s[0] === val('jStart')); if (i >= 0) setBonus(week().rows[0][i + 1]); }
 // ====== เหตุการณ์ ======
 $('nav').onclick = e => { const b = e.target.closest('button'); if (b && b.id === 'incomeBtn') openIncome(); else if (b) show(b.dataset.v); };
-$('steps').onclick = e => { const b = e.target.closest('button'); if (!b) return; step[view] = +b.dataset.i; enterStep(); if (job()) keep(); mode = VIEWS[view][step[view]].make().textFirst ? 'txt' : 'img'; render(); $('steps').children[step[view]].focus({ preventScroll: true }); };
+$('steps').onclick = e => { const b = e.target.closest('button'); if (!b) return; goStep(+b.dataset.i); $('steps').children[step[view]].focus({ preventScroll: true }); };
 document.querySelector('.form').addEventListener('click', e => { const b = e.target.closest('[data-fill] button'); if (b) { $(b.parentNode.dataset.fill).value = b.dataset.n; save(); render(); } });
 document.querySelector('.form').addEventListener('input', e => { if (e.target.closest('#addForm')) return; if (e.target.id === 'jDate') syncSlot(); save(); render(); });
 $('jHours').closest('.count2').onclick = e => { const b = e.target.closest('[data-add]'); if (!b) return; const n = num('jHours') + +b.dataset.add; $('jHours').value = n > 0 ? n : .5; save(); render(); };
@@ -2374,8 +2410,8 @@ document.querySelector('.form').addEventListener('change', e => {
   const t = typedOver, x = e.target.value.trim(); typedOver = null; if (!t || t.id !== e.target.id || !t.job || t.job.id !== cur[view]) return;
   const was = String(jobData(t.job)[t.id] || ''), last = VIEWS[view].length - 1; if (!was || !x || was === x || !(t.job.done || (last && step[view] === last))) return;
   if (!confirm('เก็บ ' + jobTitle(t.job) + ' ไว้เหมือนเดิม แล้วสร้าง Job ใหม่ให้ "' + x + '" ไหม?\n\nตกลง = สร้าง Job ใหม่\nยกเลิก = แก้ในงานเดิม')) return;
-  put({ ...t.job, done: view !== 'job' || t.job.done }); blank(view); $(t.id).value = x;
-  const n = { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft', ...runNew(view), ...snap(view) }; put(n); setCur(view, n.id); save(); render();
+  put({ ...t.job, done: view !== 'job' || t.job.done }); blank(view, ENTRY[view]); $(t.id).value = x;
+  const n = { id: newId(), kind: view, at: Date.now(), done: false, st: 'draft', ...runNew(view), ...snap(view), top: ENTRY[view] }; put(n); setCur(view, n.id); save(); render();
 });
 $('typesEdit').onclick = () => openTypes(false);
 $('typeAdd').onclick = addType;
